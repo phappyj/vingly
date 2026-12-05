@@ -1,0 +1,3201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TH29BK606P"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-TH29BK606P');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vingly — 공급자 대시보드</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='7' fill='%2300B37E'/><path d='M7 14L12 19L21 10' stroke='%230A0C10' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0C10;--ink-70:rgba(10,12,16,.70);--ink-40:rgba(10,12,16,.40);
+  --ink-14:rgba(10,12,16,.14);--ink-07:rgba(10,12,16,.07);
+  --canvas:#F4F3EF;--white:#fff;
+  --blue:#1D4ED8;--blue-bg:#EEF3FD;
+  --green:#00B37E;--green-bg:#E6FBF4;
+  --amber:#92400E;--amber-bg:#FFFBEB;
+  --red:#991B1B;--red-bg:#FEF2F2;
+  --sw:240px;--r:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard',sans-serif;background:var(--canvas);color:var(--ink);display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
+.sb{width:var(--sw);background:var(--white);border-right:1px solid var(--ink-14);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;transition:transform .3s}
+.sb-top{padding:18px 16px 14px;border-bottom:1px solid var(--ink-14)}
+.sb-brand{display:flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:12px}
+.sb-gem{width:28px;height:28px;border-radius:7px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.sb-wm{font:800 16px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.3px}
+.sb-role{font:700 10px/1 'Pretendard',sans-serif;color:var(--blue);background:var(--blue-bg);padding:2px 8px;border-radius:3px}
+.sb-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font:500 13px/1 'Pretendard',sans-serif;color:var(--ink-70);cursor:pointer;transition:all .15s;text-decoration:none;border:none;background:transparent;width:100%;font-family:inherit}
+.ni:hover{background:var(--ink-07);color:var(--ink)}
+.ni.act{background:var(--blue-bg);color:var(--blue);font-weight:600}
+.ni-ic{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.divr{height:1px;background:var(--ink-14);margin:6px 0}
+.sb-foot{padding:12px 14px;border-top:1px solid var(--ink-14)}
+.ua{display:flex;align-items:center;gap:10px}
+.ua-av{width:32px;height:32px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font:700 12px/1 'Pretendard',sans-serif;color:var(--blue);flex-shrink:0}
+.ua-name{font:600 13px/1 'Pretendard',sans-serif;color:var(--ink)}
+.ua-role{font:500 11px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-top:2px}
+.mn{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--white);border-bottom:1px solid var(--ink-14);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.tb-title{font:800 17px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.3px}
+.tb-r{display:flex;align-items:center;gap:10px}
+.icon-btn{width:34px;height:34px;border-radius:9px;background:var(--ink-07);border:1px solid var(--ink-14);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;position:relative}
+.ndot{width:7px;height:7px;background:#EF4444;border-radius:50%;position:absolute;top:5px;right:5px;border:2px solid var(--white)}
+.logout-btn{padding:7px 14px;border-radius:8px;background:var(--red-bg);color:var(--red);border:none;font:700 12px/1 'Pretendard',sans-serif;cursor:pointer}
+.content{padding:24px 28px;flex:1}
+.page{display:none}
+.page.act{display:block;animation:pageShow .18s ease}
+@keyframes pageShow{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.onboard-banner{background:linear-gradient(135deg,var(--blue) 0%,#1034A6 100%);border-radius:16px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;overflow:hidden}
+.ob-glow{position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+.ob-l{position:relative;z-index:1}
+.ob-tag{font:700 10px/1 'Pretendard',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:8px}
+.ob-title{font:800 20px/1.2 'Pretendard',sans-serif;color:#fff;letter-spacing:-.5px;margin-bottom:6px}
+.ob-desc{font:400 13px/1.5 'Pretendard',sans-serif;color:rgba(255,255,255,.6)}
+.ob-btn{padding:12px 22px;border-radius:10px;background:#fff;color:var(--blue);font:700 14px/1 'Pretendard',sans-serif;border:none;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;position:relative;z-index:1}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sc{background:var(--white);border:1px solid var(--ink-14);border-radius:var(--r);padding:16px 18px}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sc-label{font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40)}
+.sc-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.sc-val{font:800 26px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.8px;margin-bottom:5px}
+.sc-ch{font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40)}
+.card{background:var(--white);border:1px solid var(--ink-14);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card:last-child{margin-bottom:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.card-t{font:700 14px/1 'Pretendard',sans-serif;color:var(--ink)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+.tw table{min-width:640px}
+thead th{font:700 11px/1 'Pretendard',sans-serif;color:var(--ink-40);text-align:left;padding:8px 12px;border-bottom:1px solid var(--ink-14);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+tbody td{font:400 13px/1 'Pretendard',sans-serif;padding:12px;border-bottom:1px solid var(--ink-07);color:var(--ink);vertical-align:middle}
+tbody tr:last-child td{border:none}
+tbody tr:hover td{background:rgba(0,0,0,.015)}
+.td-b{font-weight:700}
+.badge{display:inline-flex;align-items:center;font:700 11px/1 'Pretendard',sans-serif;padding:3px 8px;border-radius:4px}
+.bg{background:var(--green-bg);color:var(--green)}
+.bam{background:var(--amber-bg);color:var(--amber)}
+.br{background:var(--red-bg);color:var(--red)}
+.br{background:var(--red-bg);color:var(--red)}
+.flow-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ink-07)}
+.flow-row:last-child{border:none;padding-top:12px;border-top:1px solid var(--ink-14);margin-top:2px}
+.fl-l{font:500 13px/1 'Pretendard',sans-serif;color:var(--ink-70)}
+.fl-l small{display:block;font:400 11px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-top:2px}
+.fl-r{font:700 14px/1 'Pretendard',sans-serif;color:var(--ink)}
+.fl-r.g{color:var(--green)}.fl-r.r{color:var(--red)}
+.act-btn{padding:5px 10px;border-radius:6px;font:600 11px/1 'Pretendard',sans-serif;cursor:pointer;font-family:inherit;border:1px solid var(--ink-14);background:transparent;transition:all .15s;margin-right:4px}
+.act-btn:hover{border-color:var(--blue);color:var(--blue)}
+.act-btn.r:hover{border-color:var(--red);color:var(--red)}
+.btn-primary{padding:10px 20px;border-radius:10px;background:var(--blue);color:#fff;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer;min-height:40px;transition:all .2s}
+.mob-top{display:none;background:var(--white);border-bottom:1px solid var(--ink-14);padding:0 20px;height:56px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.hb{display:flex;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:4px}
+.hb span{display:block;width:19px;height:2px;background:var(--ink);border-radius:2px}
+.sb-backdrop{display:none;position:fixed;inset:0;background:rgba(10,12,16,.44);z-index:49}
+.img-upload-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.img-slot{aspect-ratio:1;border-radius:10px;border:2px dashed var(--ink-14);background:var(--ink-07);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:all .2s}
+.img-slot:hover{border-color:var(--blue);background:var(--blue-bg)}
+.img-upload-grid.drag-over .img-slot{border-color:var(--green);background:var(--green-bg)}
+.img-slot img.preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f8f8f8}
+.img-slot .del-btn{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:none;cursor:pointer;font-size:11px;display:none;align-items:center;justify-content:center;z-index:2}
+.img-slot:hover .del-btn{display:flex}
+.img-guide{background:var(--amber-bg);border:1px solid rgba(217,119,6,.2);border-radius:9px;padding:10px 14px;margin-top:10px;font:400 12px/1.6 'Pretendard',sans-serif;color:#92400E}
+.img-guide strong{font-weight:700}
+.kp-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.kp-input{flex:1;padding:9px 12px;border-radius:8px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 13px/1 'Pretendard',sans-serif;font-family:inherit;outline:none}
+.kp-del{width:28px;height:28px;border-radius:6px;background:var(--red-bg);color:var(--red);border:none;cursor:pointer;font-size:14px;flex-shrink:0}
+.kp-add{padding:8px 14px;border-radius:8px;border:1.5px dashed var(--ink-14);background:transparent;font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);cursor:pointer;font-family:inherit;transition:all .2s;width:100%}
+.kp-add:hover{border-color:var(--green);color:var(--green)}
+.sec-title{font:700 12px/1 'Pretendard',sans-serif;color:var(--ink-40);letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px;padding-top:4px}
+.settle-filter{display:flex;align-items:center;gap:8px}
+.settle-filter input[type=month]{padding:8px 12px;border-radius:8px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:500 13px/1 'Pretendard',sans-serif;font-family:inherit;outline:none}
+.settle-summary{font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-top:10px;text-align:right}
+@media(max-width:768px){
+  .sb{transform:translateX(-100%)}
+  .sb.open{transform:translateX(0)}
+  .mn{margin-left:0}
+  .topbar{display:none}
+  .mob-top{display:flex}
+  .sb-backdrop.show{display:block}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .content{padding:14px 16px}
+  .onboard-banner{flex-direction:column;align-items:flex-start}
+
+  /* 모달·표가 화면을 넘치지 않게 */
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{font-size:12.5px}
+  th,td{padding:9px 8px}
+  .act-btn{padding:6px 10px;font-size:11.5px}
+  .badge{font-size:10.5px;padding:2px 6px}
+
+  /* 가독성 상향 */
+  .sc-label{font-size:12.5px}
+  .sc-val{font-size:22px}
+  .sc-ch{font-size:12px}
+  .card-t{font-size:14.5px}
+  .ob-title{font-size:17px}
+  .ob-desc{font-size:13px}
+  thead th{font-size:11.5px}
+  tbody td{font-size:13.5px}
+  .fl-l{font-size:13.5px}
+  .fl-r{font-size:14.5px}
+  .badge{font-size:11.5px}
+
+  /* 제품 등록 모달 */
+  #productModal > div{padding:20px 16px}
+  #sampleFields{grid-template-columns:1fr!important}
+}
+@media(max-width:420px){
+  .stat-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+
+
+<aside class="sb" id="sb">
+  <div class="sb-top">
+    <a class="sb-brand" href="index.html">
+      <div class="sb-gem">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
+          <rect width="28" height="28" rx="7" fill="#00B37E"/>
+          <path d="M7 14 L12 19 L21 10" stroke="#0A0C10" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="sb-wm">Vingly</span>
+    </a>
+    <div class="sb-role">공급자</div>
+  </div>
+  <nav class="sb-nav">
+    <button class="ni act" onclick="showPage('dashboard',this)"><span class="ni-ic">📊</span>대시보드</button>
+    <button class="ni" onclick="showPage('products',this)"><span class="ni-ic">📦</span>제품 관리</button>
+    <button class="ni" onclick="showPage('orders',this)"><span class="ni-ic">🚚</span>주문 관리</button>
+    <button class="ni" onclick="showPage('reports',this)"><span class="ni-ic">🚨</span>신고 확인</button>
+    <button class="ni" onclick="showPage('creators',this)"><span class="ni-ic">📱</span>크리에이터 현황</button>
+    <button class="ni" onclick="showPage('revenue',this)"><span class="ni-ic">💸</span>수익 및 비용</button>
+    <button class="ni" onclick="showPage('settle',this)"><span class="ni-ic">🏦</span>정산 관리</button>
+    <button class="ni" onclick="showPage('sample',this)"><span class="ni-ic">🎁</span>샘플 관리</button>
+    <div class="divr"></div>
+    <button class="ni" onclick="showPage('settings',this)"><span class="ni-ic">⚙️</span>내 설정</button>
+    <a class="ni" href="index.html"><span class="ni-ic">🏠</span>메인으로</a>
+  </nav>
+  <div class="sb-foot">
+    <div class="ua">
+      <div class="ua-av" id="sb-av">브</div>
+      <div><div class="ua-name" id="sb-name">브랜드</div><div class="ua-role" id="sb-plan-label">공급자</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
+
+<main class="mn">
+<!-- 공지 배너 (관리자 시스템설정에서 등록·노출기간 관리) -->
+<div id="vingly-notice-bar" style="display:none"></div>
+<script>
+(function () {
+  // 노출 대상: all / brand / creator / buyer
+  const NOTICE_TARGET = 'brand'
+  const SB_URL = 'https://hzrhpdqrrzhnhnaelaie.supabase.co'
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI'
+
+  // 유형별로 시각적 무게를 다르게 준다.
+  // 모두 같은 톤이면 긴급 공지도 그냥 스쳐 지나가므로, 긴급은 반전(진한 배경+흰 글씨)으로 처리.
+  const STYLE = {
+    info:    { bg:'#EEF3FD', fg:'#1D4ED8', bar:'#1D4ED8', icon:'ℹ️', label:'안내', bold:false },
+    warning: { bg:'#FFF7E6', fg:'#92400E', bar:'#D97706', icon:'⚠️', label:'주의', bold:false },
+    urgent:  { bg:'#B91C1C', fg:'#FFFFFF', bar:'#7F1D1D', icon:'🚨', label:'긴급', bold:true },
+  }
+
+  async function load() {
+    try {
+      // RLS가 노출기간·활성여부를 이미 걸러주므로 대상 필터만 추가로 적용
+      const res = await fetch(
+        `${SB_URL}/rest/v1/announcements?select=id,title,content,type,target&order=created_at.desc`,
+        { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } }
+      )
+      if (!res.ok) return
+      const rows = await res.json()
+      const list = (rows || []).filter(a => a.target === 'all' || a.target === NOTICE_TARGET)
+      if (!list.length) return
+
+      const bar = document.getElementById('vingly-notice-bar')
+      if (!bar) return
+
+      bar.innerHTML = list.map(a => {
+        const s = STYLE[a.type] || STYLE.info
+        // 긴급 공지(장애·점검)는 닫아도 새로고침 시 다시 보여준다.
+        // 중요한 안내를 놓친 채 결제·정산이 진행되는 것을 막기 위함.
+        const dismissed = a.type !== 'urgent' && localStorage.getItem('vingly_notice_' + a.id) === '1'
+        if (dismissed) return ''
+        return `
+        <div style="background:${s.bg};color:${s.fg};padding:${s.bold ? '14px 16px' : '12px 16px'};font:600 13.5px/1.5 'Pretendard',sans-serif;display:flex;align-items:center;gap:11px;border-left:5px solid ${s.bar};border-bottom:1px solid rgba(0,0,0,.06);${s.bold ? 'box-shadow:0 2px 8px rgba(185,28,28,.25)' : ''}">
+          <span style="flex-shrink:0;font-size:${s.bold ? '17px' : '15px'}">${s.icon}</span>
+          <div style="flex:1;min-width:0">
+            <span style="display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:4px;margin-right:7px;background:${s.bold ? 'rgba(255,255,255,.22)' : s.bar};color:${s.bold ? '#fff' : '#fff'};vertical-align:middle">${s.label}</span>
+            <span style="font-weight:${s.bold ? '800' : '700'};font-size:${s.bold ? '14px' : '13.5px'}">${a.title}</span>
+            ${a.content ? `<div style="font-weight:400;font-size:12.5px;margin-top:4px;opacity:${s.bold ? '.92' : '.8'}">${a.content}</div>` : ''}
+          </div>
+          <button onclick="this.parentElement.remove();localStorage.setItem('vingly_notice_${a.id}','1');if(!document.getElementById('vingly-notice-bar').children.length)document.getElementById('vingly-notice-bar').style.display='none'"
+            style="flex-shrink:0;background:transparent;border:none;color:inherit;cursor:pointer;font-size:15px;opacity:.5;padding:0 2px" title="이 공지 닫기">✕</button>
+        </div>`
+      }).join('')
+
+      if (bar.children.length) bar.style.display = 'block'
+    } catch (e) { /* 공지는 부가 기능이므로 실패해도 페이지에 영향 없음 */ }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load)
+  else load()
+})()
+</script>
+
+  <div class="mob-top">
+    <button class="hb" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    <div style="font:800 17px/1 'Pretendard',sans-serif" id="mob-title">대시보드</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="icon-btn" onclick="toggleNotif()" style="cursor:pointer;position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:17px">🔔<div class="ndot"></div></div>
+      <button class="logout-btn" onclick="doLogout()" style="padding:6px 11px;font-size:11.5px">로그아웃</button>
+    </div>
+  </div>
+  <div class="topbar">
+    <div class="tb-title" id="page-title">대시보드</div>
+    <div class="tb-r">
+      <div class="icon-btn" onclick="toggleNotif()" style="cursor:pointer;position:relative">🔔<div class="ndot"></div></div>
+      <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+
+  <div class="page act content" id="pg-dashboard">
+    <div class="onboard-banner" id="onboard-banner">
+      <div class="ob-glow"></div>
+      <div class="ob-l">
+        <div class="ob-tag">시작하기</div>
+        <div class="ob-title">첫 제품을 등록하면 크리에이터 매칭이 시작됩니다</div>
+        <div class="ob-desc">5분이면 등록 완료 · 크리에이터가 자동으로 연결됩니다</div>
+      </div>
+      <button class="ob-btn" onclick="showPage('products',document.querySelector('.ni:nth-child(2)'))">제품 등록하기 →</button>
+    </div>
+    <div class="stat-grid">
+      <div class="sc"><div class="sc-top"><div class="sc-label">이번 달 매출</div><div class="sc-ico" style="background:var(--blue-bg)">💰</div></div><div class="sc-val" id="home-month-sales">₩0</div><div class="sc-ch" id="home-month-sales-sub">제품 등록 후 시작됩니다</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">활동 크리에이터</div><div class="sc-ico" style="background:var(--green-bg)">📱</div></div><div class="sc-val" id="home-active-creators">0명</div><div class="sc-ch">제품 등록 시 매칭 시작</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">총 판매 건수</div><div class="sc-ico" style="background:var(--amber-bg)">🛒</div></div><div class="sc-val" id="home-total-orders">0건</div><div class="sc-ch" id="home-total-orders-sub">아직 판매 없음</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">정산 예정</div><div class="sc-ico" style="background:var(--red-bg)">📋</div></div><div class="sc-val" id="home-settle-pending">₩0</div><div class="sc-ch">14일 보류 후 · <span class="payout-sched-short">정식 오픈 후 지급</span></div></div>
+    </div>
+
+    <!-- 처리해야 할 일 — 각 탭을 일일이 열어보지 않아도 홈에서 바로 확인 -->
+    <div class="card" id="home-todo-card" style="display:none;margin-bottom:16px;border-color:var(--amber)">
+      <div class="card-h"><div class="card-t">⚡ 처리가 필요한 항목</div></div>
+      <div id="home-todo-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-h"><div class="card-t">🕒 최근 활동</div><a class="card-a" onclick="goPage('orders')">주문 전체보기</a></div>
+      <div id="home-activity-empty" style="text-align:center;padding:28px 0;color:rgba(10,12,16,.35);font-size:13px">최근 활동이 없습니다</div>
+      <div id="home-activity-list" style="display:none;flex-direction:column"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-t">제품별 판매 현황</div><button class="btn-primary" onclick="showPage('products',document.querySelector('.ni:nth-child(2)'))">+ 제품 등록</button></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>제품</th><th>가격</th><th>수수료율</th><th>상태</th></tr></thead>
+          <tbody id="dash-tbody"><tr><td colspan="4" style="text-align:center;padding:28px;color:rgba(10,12,16,.35);font-size:13px">등록된 제품이 없습니다</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="page content" id="pg-products">
+    <div class="card">
+      <div class="card-h"><div class="card-t">등록 제품</div><button class="btn-primary" onclick="openProductModal()">+ 새 제품 등록</button></div>
+      <div id="plan-usage-bar" style="display:none;margin:0 0 14px;padding:10px 14px;border-radius:10px;font:600 12.5px/1.4 'Pretendard',sans-serif"></div>
+      <div id="product-empty-loading" style="text-align:center;padding:40px 0;color:rgba(10,12,16,.35);font:600 14px/1 'Pretendard',sans-serif">불러오는 중...</div>
+      <div id="product-empty" style="display:none;text-align:center;padding:40px 0;color:rgba(10,12,16,.35)">
+        <div style="font-size:36px;margin-bottom:10px">📦</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px">등록된 제품이 없습니다</div>
+        <div style="font-size:13px">위 버튼으로 첫 제품을 등록하면 크리에이터 매칭이 시작됩니다</div>
+      </div>
+      <div class="tw" id="product-table-wrap" style="display:none">
+        <table>
+          <thead><tr><th>이미지</th><th>제품명</th><th>가격</th><th>수수료율</th><th>재고</th><th>상태</th><th>관리</th></tr></thead>
+          <tbody id="product-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="page content" id="pg-orders">
+    <div class="card">
+      <div class="card-h"><div class="card-t">주문 목록</div><div style="display:flex;align-items:center;gap:12px"><div id="order-total-count" style="font:600 12.5px/1 'Pretendard',sans-serif;color:var(--ink-40)"></div><button id="save-all-shipping-btn" class="act-btn green" onclick="saveAllShipping()" title="화면에 보이는 주문들의 배송상태·택배사·운송장번호를 한 번에 저장합니다">전체 저장</button></div></div>
+      <div id="order-toolbar" style="display:none;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+        <input id="order-search" type="text" placeholder="구매자명 또는 상품명 검색" oninput="debounceOrderSearch()" style="flex:1;min-width:180px;padding:9px 12px;border-radius:9px;border:1.5px solid var(--ink-14);font:400 13px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+        <select id="order-status-filter" onchange="orderFilterChanged()" style="padding:9px 12px;border-radius:9px;border:1.5px solid var(--ink-14);font:600 13px/1 'Pretendard',sans-serif;font-family:inherit">
+          <option value="">전체 (환불 제외)</option>
+          <option value="preparing">배송준비중</option>
+          <option value="shipping">배송중</option>
+          <option value="delivered">배송완료</option>
+          <option value="__cancelled">환불·취소된 주문</option>
+        </select>
+        <input id="order-date-from" type="date" onchange="orderFilterChanged()" style="padding:9px 10px;border-radius:9px;border:1.5px solid var(--ink-14);font:400 13px/1 'Pretendard',sans-serif;font-family:inherit">
+        <span style="color:var(--ink-40);font-size:12px">~</span>
+        <input id="order-date-to" type="date" onchange="orderFilterChanged()" style="padding:9px 10px;border-radius:9px;border:1.5px solid var(--ink-14);font:400 13px/1 'Pretendard',sans-serif;font-family:inherit">
+      </div>
+      <div id="order-loading" style="text-align:center;padding:40px 0;color:rgba(10,12,16,.35)">
+        <div style="font-size:14px;font-weight:600">불러오는 중...</div>
+      </div>
+      <div id="order-empty" style="display:none;text-align:center;padding:40px 0;color:rgba(10,12,16,.35)">
+        <div style="font-size:36px;margin-bottom:10px">🚚</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px">아직 결제 완료된 주문이 없습니다</div>
+        <div style="font-size:13px">구매가 발생하면 여기서 배송 상태를 관리할 수 있어요</div>
+      </div>
+      <div id="order-noresult" style="display:none;text-align:center;padding:40px 0;color:rgba(10,12,16,.35)">
+        <div style="font-size:14px;font-weight:600">검색 조건에 맞는 주문이 없습니다</div>
+      </div>
+      <div class="tw" id="order-table-wrap" style="display:none">
+        <table>
+          <thead><tr><th>주문일</th><th>상품명</th><th>수량</th><th>구매자</th><th>금액</th><th>크리에이터</th><th>지급 수수료</th><th>배송상태</th><th>택배사</th><th>운송장번호</th><th>관리</th></tr></thead>
+          <tbody id="order-tbody"></tbody>
+        </table>
+      </div>
+      <div id="order-pagination" style="display:none;justify-content:center;align-items:center;gap:12px;margin-top:16px">
+        <button onclick="orderPrevPage()" id="order-prev-btn" style="padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink-14);background:var(--white);cursor:pointer;font:600 12.5px/1 'Pretendard',sans-serif">← 이전</button>
+        <span id="order-page-label" style="font:600 12.5px/1 'Pretendard',sans-serif;color:var(--ink-70)"></span>
+        <button onclick="orderNextPage()" id="order-next-btn" style="padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink-14);background:var(--white);cursor:pointer;font:600 12.5px/1 'Pretendard',sans-serif">다음 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page content" id="pg-reports">
+    <div class="card">
+      <div class="card-h"><div class="card-t">내 제품 신고 · 문의</div><div style="font-size:12px;font-weight:700;color:var(--red)" id="brand-report-count">미처리 0건</div></div>
+      <div style="background:#FEF2F2;border-radius:9px;padding:10px 14px;margin-bottom:14px;font:500 12px/1.6 'Pretendard',sans-serif;color:#991B1B">⏰ 전자상거래법상 반품·환불은 접수 후 3영업일 이내 처리해야 해요. 처리가 늦어지면 3일 경과 시 관리자에게 별도 표시되니 빠르게 확인해주세요.</div>
+      <div style="background:var(--ink-07);border-radius:9px;padding:10px 14px;margin-bottom:14px;font:500 12px/1.6 'Pretendard',sans-serif;color:var(--ink-70)">💡 구매자와 문제를 해결하신 뒤 <strong>「✓ 완료 처리」</strong> 버튼을 눌러주세요. 환불이 필요한 건은 <strong>주문 관리</strong>에서 환불을 먼저 진행해주세요.</div>
+      <div id="brand-report-empty-loading" style="text-align:center;padding:40px 0;color:rgba(10,12,16,.35);font:600 14px/1 'Pretendard',sans-serif">불러오는 중...</div>
+      <div id="brand-report-empty" style="display:none;text-align:center;padding:40px 0;color:rgba(10,12,16,.35)">
+        <div style="font-size:36px;margin-bottom:10px">✅</div>
+        <div style="font-size:14px;font-weight:600">접수된 신고가 없습니다</div>
+      </div>
+      <div class="tw" id="brand-report-wrap" style="display:none">
+        <table>
+          <thead><tr><th>신고일</th><th>주문번호</th><th>사유</th><th>상세내용</th><th>연락처</th><th>상태</th><th>관리</th></tr></thead>
+          <tbody id="brand-report-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="page content" id="pg-creators">
+    <div class="card">
+      <div class="card-h"><div class="card-t">연결된 크리에이터</div><div style="font:400 12px/1 'Pretendard',sans-serif;color:var(--ink-40)">전환율 높은 순</div></div>
+      <div id="creators-empty-loading" style="text-align:center;padding:40px 0;color:rgba(10,12,16,.35);font:600 14px/1 'Pretendard',sans-serif">불러오는 중...</div>
+      <div id="creators-empty" style="display:none;text-align:center;padding:40px 0;color:rgba(10,12,16,.35)">
+        <div style="font-size:36px;margin-bottom:10px">📭</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px">아직 연결된 크리에이터가 없습니다</div>
+        <div style="font-size:13px">제품을 등록하면 크리에이터가 자동으로 매칭됩니다</div>
+      </div>
+      <div class="tw" id="creators-table-wrap" style="display:none">
+        <table>
+          <thead><tr><th>크리에이터</th><th>연결 제품 수</th><th>클릭 수</th><th>구매 전환 수</th><th>전환율</th></tr></thead>
+          <tbody id="creators-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="page content" id="pg-revenue">
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label style="font:700 13px/1 'Pretendard',sans-serif">조회 기간</label>
+        <input type="month" id="rev-month" style="padding:9px 12px;border-radius:9px;border:1.5px solid var(--ink-14);font:600 13px/1 'Pretendard',sans-serif;font-family:inherit">
+        <button class="act-btn green" id="rev-search-btn" onclick="loadCreatorsAndRevenue()">조회</button>
+        <button class="act-btn" onclick="revSetThisMonth()">이번 달</button>
+        <span style="font:400 12px/1.5 'Pretendard',sans-serif;color:var(--ink-40)">환불된 주문은 매출에서 제외됩니다</span>
+      </div>
+    </div>
+
+    <div class="stat-grid" style="grid-template-columns:repeat(5,1fr)">
+      <div class="sc"><div class="sc-top"><div class="sc-label" id="rev-total-label">매출</div><div class="sc-ico" style="background:var(--blue-bg)">💰</div></div><div class="sc-val" id="rev-total-val">₩0</div><div class="sc-ch" id="rev-total-sub">첫 판매를 기다리는 중</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">크리에이터 수수료</div><div class="sc-ico" style="background:var(--red-bg)">📤</div></div><div class="sc-val" id="rev-creator-fee-val">₩0</div><div class="sc-ch" id="rev-creator-count">판매 발생 크리에이터 0명</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">PG 수수료</div><div class="sc-ico" style="background:var(--amber-bg)">💳</div></div><div class="sc-val" id="rev-pg-fee-val">₩0</div><div class="sc-ch" id="rev-pg-fee-sub">결제대행사 3.4% + 부가세</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">Vingly 수수료</div><div class="sc-ico" style="background:var(--green-bg)">🏷️</div></div><div class="sc-val" id="rev-vingly-fee-val">₩0</div><div class="sc-ch" id="rev-vingly-fee-sub">확인 중</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">환불</div><div class="sc-ico" style="background:var(--red-bg)">↩️</div></div><div class="sc-val" id="rev-refund-val" style="color:var(--red)">₩0</div><div class="sc-ch" id="rev-refund-sub">환불 0건</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-t" id="rev-flow-title">수익 명세</div></div>
+      <div class="flow-row"><div class="fl-l">총 매출<small>환불 제외</small></div><div class="fl-r" id="rev-flow-total">₩0</div></div>
+      <div class="flow-row"><div class="fl-l">크리에이터 수수료</div><div class="fl-r r" id="rev-flow-creator">-₩0</div></div>
+      <div class="flow-row"><div class="fl-l" id="rev-flow-pg-label">PG 수수료 (3.4% + 부가세)</div><div class="fl-r r" id="rev-flow-pg">-₩0</div></div>
+      <div class="flow-row"><div class="fl-l">Vingly 거래 수수료<small id="rev-flow-vingly-sub">파일럿 무료 → 정식 후 1.5% 얼리버드</small></div><div class="fl-r g" id="rev-flow-vingly">₩0</div></div>
+      <div class="flow-row"><div class="fl-l" style="font-weight:700">정산 예정액</div><div class="fl-r" id="rev-flow-net" style="font-size:18px;font-weight:800">₩0</div></div>
+    </div>
+
+    <div class="card" id="rev-refund-card" style="display:none">
+      <div class="card-h"><div class="card-t">↩️ 해당 기간 환불 내역</div><div style="font:400 12px/1 'Pretendard',sans-serif;color:var(--ink-40)">매출에서 제외된 금액</div></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>환불일</th><th>제품</th><th>금액</th><th>유형</th><th>사유</th></tr></thead>
+          <tbody id="rev-refund-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="page content" id="pg-settle">
+    <div class="card">
+      <div class="card-h">
+        <div class="card-t">정산 내역</div>
+        <div class="settle-filter">
+          <input type="month" id="settle_month">
+          <button class="act-btn" onclick="loadSettlements()">조회</button>
+          <button class="btn-primary" style="padding:8px 16px;font-size:12px;min-height:34px" onclick="downloadSettlementCSV()">CSV 다운로드</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>정산일</th><th>크리에이터</th><th>금액</th><th>상태</th></tr></thead>
+          <tbody id="settle-tbody"><tr><td colspan="4" style="text-align:center;padding:28px;color:rgba(10,12,16,.35);font-size:13px">기간을 선택하고 조회해주세요</td></tr></tbody>
+        </table>
+      </div>
+      <div class="settle-summary" id="settle-summary"></div>
+    </div>
+  </div>
+
+  <div class="page content" id="pg-sample">
+    <div class="card">
+      <div class="card-h"><div class="card-t">샘플 신청 목록</div></div>
+      <div id="sample-empty-loading" style="text-align:center;padding:40px 0;color:rgba(10,12,16,.35);font:600 14px/1 'Pretendard',sans-serif">불러오는 중...</div>
+      <div id="sample-empty" style="display:none;text-align:center;padding:40px 0;color:rgba(10,12,16,.35)">
+        <div style="font-size:36px;margin-bottom:10px">🎁</div>
+        <div style="font-size:14px;font-weight:600">아직 샘플 신청이 없습니다</div>
+      </div>
+      <div class="tw" id="sample-table-wrap" style="display:none">
+        <table>
+          <thead><tr><th>신청일</th><th>크리에이터</th><th>제품</th><th>배송지</th><th>상태</th><th>운송장번호</th><th>처리</th></tr></thead>
+          <tbody id="sample-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="page content" id="pg-settings">
+    <div style="max-width:680px">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><div class="card-t">👤 기본 정보</div></div>
+
+        <!-- 이 칸들은 상품 상세의 "판매자 정보"에 그대로 공개된다.
+             전자상거래법 제20조 제2항에 따라 중개자가 판매자 신원을 알려야 하기 때문.
+             개인 연락처를 무심코 넣는 일이 생기지 않도록 먼저 알린다. -->
+        <div style="margin-bottom:14px;padding:11px 14px;background:var(--amber-bg);border-left:3px solid var(--amber);border-radius:0 9px 9px 0;font:500 12.5px/1.7 'Pretendard',sans-serif;color:#92400E">
+          👁️ <strong>여기 입력한 값은 상품 페이지에 그대로 공개됩니다.</strong><br>
+          전자상거래법상 구매자에게 판매자 정보를 알려야 하기 때문입니다.
+          개인 휴대폰·개인 이메일 대신 <strong>사업용 연락처</strong>를 입력해주세요.
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">브랜드명 (상호)</label><input type="text" id="set_name" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="브랜드명"></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">고객 문의 이메일 <span style="color:var(--amber);font-weight:700">(공개)</span></label><input type="email" id="set_email" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="help@yourbrand.com"><div id="login_email_hint" style="font:400 11px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-top:5px"></div></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">연락처</label><input type="tel" id="set_phone" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="010-0000-0000"></div>
+        </div>
+        <button onclick="saveProfile()" style="margin-top:14px;padding:10px 24px;border-radius:10px;background:var(--blue);color:#fff;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer">정보 저장</button>
+        <span id="profile_msg" style="font-size:12px;color:var(--green);margin-left:10px;display:none">✅ 저장됐습니다</span>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><div class="card-t">🏛️ 사업자 인증</div></div>
+        <div style="font:400 12.5px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:14px">국세청 사업자등록정보와 대조해서 실제 사업자인지 확인합니다. 구매자에게 신뢰를 주는 인증 절차예요.</div>
+        <div id="biz-verified-badge" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--green-bg);border-radius:10px;color:var(--green);font:700 13px/1 'Pretendard',sans-serif">✅ 사업자 인증 완료</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">사업자번호</label><input type="text" id="set_bizno" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="000-00-00000"></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">대표자명</label><input type="text" id="set_biz_rep" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="사업자등록증상 대표자명"></div>
+          <div style="grid-column:1/-1"><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">사업장 주소 <span style="color:#DC2626">*</span></label><input type="text" id="set_biz_addr" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="사업자등록증상 사업장 소재지"><div style="font:400 11.5px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-top:5px">전자상거래법상 구매자에게 공개해야 하는 정보로, 제품 상세 페이지의 판매자 정보에 표시됩니다.</div></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">개업일자</label><input type="date" id="set_biz_start" min="1950-01-01" max="2026-07-16" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none"></div>
+        </div>
+        <button onclick="verifyBusinessNumber()" id="biz-verify-btn" style="margin-top:14px;padding:10px 24px;border-radius:10px;background:var(--ink);color:#fff;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer">🔍 사업자 인증하기</button>
+        <span id="biz_verify_msg" style="font-size:12px;margin-left:10px;display:none"></span>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><div class="card-t">🏦 정산 계좌</div></div>
+        <div style="font:400 12.5px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:14px">판매 대금이 입금될 계좌입니다. <strong>정확히 입력하지 않으면 정산이 지연될 수 있습니다.</strong> 예금주는 사업자등록증상 명의와 일치해야 합니다.<br>정산금은 결제대행사(PG) 지급대행으로 입금됩니다. <strong class="payout-sched">지급 일정은 2027년 1월 정식 오픈 때 안내드려요</strong></div>
+        <div id="bank-warning" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--amber-bg);border-radius:10px;color:var(--amber);font:700 12.5px/1.5 'Pretendard',sans-serif">⚠️ 정산 계좌가 등록되지 않았습니다. 판매가 발생해도 정산을 받을 수 없으니 지금 등록해주세요.</div>
+        <div class="g3" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">은행</label>
+            <select id="set_bank" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+              <option value="">선택해주세요</option>
+              <option>국민은행</option><option>신한은행</option><option>우리은행</option><option>하나은행</option>
+              <option>농협은행</option><option>기업은행</option><option>SC제일은행</option><option>씨티은행</option>
+              <option>수협은행</option><option>대구은행</option><option>부산은행</option><option>경남은행</option>
+              <option>광주은행</option><option>전북은행</option><option>제주은행</option><option>새마을금고</option>
+              <option>신협</option><option>우체국</option><option>산업은행</option><option>카카오뱅크</option>
+              <option>케이뱅크</option><option>토스뱅크</option>
+            </select>
+          </div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">계좌번호</label><input type="text" id="set_account" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="- 없이 숫자만"></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">예금주</label><input type="text" id="set_holder" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="사업자등록증상 명의"></div>
+          <div class="toss-only" style="display:none"><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">본인인증용 휴대폰 <span style="font-weight:500;color:var(--ink-40)">(대표자 명의 · 공개 안 됨)</span></label><input type="tel" id="set_payout_phone" inputmode="numeric" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="01012345678"></div>
+        </div>
+        <div class="toss-only" style="display:none;margin-top:10px;font:400 11.5px/1.6 'Pretendard',sans-serif;color:var(--ink-40)">정산금은 결제대행사 토스페이먼츠가 직접 입금합니다. 계좌를 저장하면 토스페이먼츠가 위 휴대폰으로 <strong>본인인증 문자</strong>를 보내요. 인증을 마쳐야 정산금을 받을 수 있어요.</div>
+        <div id="toss-seller-box" style="display:none;margin-top:12px;padding:11px 14px;border-radius:10px;font:600 12.5px/1.6 'Pretendard',sans-serif"></div>
+        <button onclick="saveBankAccount()" style="margin-top:14px;padding:10px 24px;border-radius:10px;background:var(--blue);color:#fff;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer">계좌 저장</button>
+        <span id="bank_msg" style="font-size:12px;color:var(--green);margin-left:10px;display:none">✅ 저장됐습니다</span>
+      </div>
+      <div class="card" style="border-color:var(--red-bg)">
+        <div class="card-h"><div class="card-t" style="color:var(--red)">⚠️ 회원 탈퇴</div></div>
+        <div style="font:400 13px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:14px">탈퇴 시 등록된 제품, 수익 내역, 크리에이터 연결 정보가 모두 삭제됩니다.</div>
+        <button onclick="requestWithdrawal()" style="padding:10px 20px;border-radius:9px;background:var(--red-bg);color:var(--red);border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer">탈퇴 요청하기</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" style="position:fixed;bottom:24px;right:24px;z-index:999;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font:600 13px/1.5 'Pretendard',sans-serif;max-width:320px;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none"></div>
+
+<!-- 제품 등록/수정 모달 -->
+<div id="refundModal" style="display:none;position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.48);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:460px;padding:26px;position:relative;max-height:90vh;overflow-y:auto">
+    <button onclick="closeRefundModal()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--ink-07);border:none;cursor:pointer;font-size:14px">✕</button>
+    <div style="font:800 18px/1 'Pretendard',sans-serif;margin-bottom:8px">💸 환불 처리</div>
+    <div style="background:#FFFBEB;border-left:3px solid #D97706;border-radius:0 8px 8px 0;padding:11px 13px;font:500 12px/1.6 'Pretendard',sans-serif;color:#92400E;margin-bottom:20px">
+      환불 승인 시 <strong>구매자에게 결제 취소가 즉시 자동 처리</strong>됩니다.<br>
+      해당 주문의 정산(브랜드·크리에이터 몫)도 함께 무효 처리됩니다.<br>
+      <strong>환불은 취소할 수 없으니</strong> 유형과 사유를 정확히 입력해주세요.
+    </div>
+
+    <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">환불 유형 *</label>
+    <select id="refund_type" onchange="onRefundTypeChange()" style="width:100%;padding:11px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none;margin-bottom:10px">
+      <option value="">유형을 선택해주세요</option>
+      <option value="change_of_mind">단순변심 (구매자 사유)</option>
+      <option value="defect">상품 하자·불량</option>
+      <option value="not_delivered">미배송</option>
+      <option value="wrong_item">오배송</option>
+      <option value="seller_cancel">판매자 취소 (재고소진 등)</option>
+      <option value="other">기타</option>
+    </select>
+
+    <div id="refund_type_hint" style="display:none;font:500 12px/1.6 'Pretendard',sans-serif;color:var(--ink-70);background:var(--ink-07);padding:10px 12px;border-radius:8px;margin-bottom:14px"></div>
+
+    <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">상세 사유 <span style="font-weight:400;color:var(--ink-40)">(기록으로 보존됩니다)</span></label>
+    <textarea id="refund_reason" placeholder="예: 구매자 요청으로 반품 접수, 상품 수령 확인 후 환불 처리" style="width:100%;min-height:80px;padding:11px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1.5 'Pretendard',sans-serif;font-family:inherit;outline:none;resize:vertical;margin-bottom:12px"></textarea>
+
+    <div id="refund_err" style="display:none;font:600 12.5px/1.5 'Pretendard',sans-serif;color:var(--red);margin-bottom:12px"></div>
+
+    <div style="display:flex;gap:8px">
+      <button onclick="closeRefundModal()" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--ink-14);background:#fff;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer">취소</button>
+      <button id="refund_submit_btn" onclick="confirmRefund()" style="flex:1;padding:12px;border-radius:10px;border:none;background:var(--red);color:#fff;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer">환불 처리하기</button>
+    </div>
+  </div>
+</div>
+
+<div id="reportDetailModal" style="display:none;position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.48);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:460px;padding:26px;position:relative;max-height:90vh;overflow-y:auto">
+    <button onclick="closeReportDetail()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--ink-07);border:none;cursor:pointer;font-size:14px">✕</button>
+    <div style="font:800 18px/1 'Pretendard',sans-serif;margin-bottom:20px">🚨 신고 상세</div>
+    <div id="reportDetailBody"></div>
+  </div>
+</div>
+
+<div id="rejectModal" style="display:none;position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.48);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:420px;padding:26px;position:relative">
+    <button onclick="closeRejectModal()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--ink-07);border:none;cursor:pointer;font-size:14px">✕</button>
+    <div style="font:800 18px/1 'Pretendard',sans-serif;margin-bottom:8px">샘플 신청 거절</div>
+    <div style="font:400 13px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:20px">거절 사유는 크리에이터에게 그대로 표시됩니다. 명확한 사유는 불필요한 재문의를 줄여줍니다.</div>
+
+    <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">거절 사유 *</label>
+    <select id="reject_reason_select" onchange="onRejectReasonChange()" style="width:100%;padding:11px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none;margin-bottom:12px">
+      <option value="">사유를 선택해주세요</option>
+      <option value="샘플 재고가 소진되었습니다">샘플 재고 소진</option>
+      <option value="제품 컨셉과 채널 방향이 맞지 않습니다">채널 방향 불일치</option>
+      <option value="현재 팔로워 기준에 미치지 못합니다">팔로워 기준 미달</option>
+      <option value="샘플 신청 기간이 종료되었습니다">신청 기간 종료</option>
+      <option value="기타">기타 (직접 입력)</option>
+    </select>
+
+    <div id="reject_etc_wrap" style="display:none;margin-bottom:12px">
+      <textarea id="reject_reason_etc" placeholder="거절 사유를 입력해주세요" style="width:100%;min-height:80px;padding:11px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1.5 'Pretendard',sans-serif;font-family:inherit;outline:none;resize:vertical"></textarea>
+    </div>
+
+    <div id="reject_err" style="display:none;font:600 12.5px/1.5 'Pretendard',sans-serif;color:var(--red);margin-bottom:12px"></div>
+
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button onclick="closeRejectModal()" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--ink-14);background:#fff;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer">취소</button>
+      <button onclick="confirmReject()" style="flex:1;padding:12px;border-radius:10px;border:none;background:var(--red);color:#fff;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer">거절하기</button>
+    </div>
+  </div>
+</div>
+
+<div id="productModal" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.48);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:600px;padding:28px;position:relative;max-height:92vh;overflow-y:auto">
+    <button onclick="closeProductModal()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--ink-07);border:none;cursor:pointer;font-size:14px">✕</button>
+    <div id="modal-title" style="font:800 20px/1 'Pretendard',sans-serif;margin-bottom:24px">📦 제품 등록</div>
+
+    <div class="sec-title">기본 정보</div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px">
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">제품명 *</label>
+        <input id="p_name" type="text" placeholder="제품명 입력" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+      </div>
+      <div style="background:var(--amber-bg);border-left:3px solid var(--amber);border-radius:0 9px 9px 0;padding:12px 14px;margin-bottom:12px;font:400 12.5px/1.6 'Pretendard',sans-serif;color:#92400E">
+        🚚 <strong>배송비는 따로 받지 않습니다.</strong> Vingly는 구매자에게 "부가세·배송비 포함 가격"으로 안내하므로,
+        <strong>배송비를 판매가에 포함해서</strong> 입력해주세요. 빠뜨리면 그만큼 손해가 납니다.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">판매가 (원) *</label>
+          <input id="p_price" type="number" placeholder="예: 35000" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+          <div style="font:400 11.5px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-top:5px">부가세·배송비를 모두 포함한 금액으로 입력해주세요.</div>
+        </div>
+        <div>
+          <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">재고 수량</label>
+          <input id="p_stock" type="number" placeholder="예: 100" min="0" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">카테고리 *</label>
+          <select id="p_category" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--white);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+            <option value="">선택</option>
+            <option>뷰티 · 스킨케어</option><option>패션 · 의류</option><option>식품 · 건강</option>
+            <option>헬스 · 운동</option><option>생활 · 홈</option><option>디지털 · 전자</option><option>기타</option>
+          </select>
+        </div>
+        <div>
+          <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">크리에이터 수수료율 (%) *</label>
+          <input id="p_commission" type="number" placeholder="예: 15 (최소 10%)" min="10" max="50" oninput="updateGradeBonusHint()" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+          <div id="grade-bonus-hint" style="margin-top:8px;padding:9px 11px;background:#FFFBEB;border-left:3px solid #D97706;border-radius:0 7px 7px 0;font:500 12px/1.6 'Pretendard',sans-serif;color:#92400E">
+            상위 등급 크리에이터가 판매하면 <strong>등급 가산율이 추가로 적용</strong>됩니다. 잘 파는 크리에이터일수록 더 많은 판매를 만들어내므로, 성과에 비례한 보상 구조입니다.
+          </div>
+        </div>
+      </div>
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">제품 설명</label>
+        <textarea id="p_desc" placeholder="제품의 특징과 효능을 자세히 입력해주세요" rows="3" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1.5 'Pretendard',sans-serif;font-family:inherit;outline:none;resize:vertical"></textarea>
+      </div>
+    </div>
+
+    <div class="sec-title">제품 이미지 (최대 3장)</div>
+    <div class="img-upload-grid" id="imgUploadGrid" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleImageDrop(event)">
+      <div class="img-slot" id="slot-0" onclick="document.getElementById('img-input-0').click()">
+        <span style="font-size:24px">📷</span>
+        <span style="font:600 11px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-top:6px">대표 이미지</span>
+        <button class="del-btn" onclick="event.stopPropagation();removeImage(0)">✕</button>
+        <input type="file" id="img-input-0" accept="image/*" multiple style="display:none" onchange="handleImageUpload(0,this)">
+      </div>
+      <div class="img-slot" id="slot-1" onclick="document.getElementById('img-input-1').click()">
+        <span style="font-size:24px">📷</span>
+        <span style="font:600 11px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-top:6px">추가 이미지 1</span>
+        <button class="del-btn" onclick="event.stopPropagation();removeImage(1)">✕</button>
+        <input type="file" id="img-input-1" accept="image/*" style="display:none" onchange="handleImageUpload(1,this)">
+      </div>
+      <div class="img-slot" id="slot-2" onclick="document.getElementById('img-input-2').click()">
+        <span style="font-size:24px">📷</span>
+        <span style="font:600 11px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-top:6px">추가 이미지 2</span>
+        <button class="del-btn" onclick="event.stopPropagation();removeImage(2)">✕</button>
+        <input type="file" id="img-input-2" accept="image/*" style="display:none" onchange="handleImageUpload(2,this)">
+      </div>
+    </div>
+    <div style="font-size:11.5px;color:var(--ink-40);margin-top:6px;text-align:center">📎 클릭 또는 이 영역에 여러 장을 한 번에 끌어다 놓을 수 있어요 · 큰 사진은 자동으로 최적화돼요</div>
+    <div class="img-guide">
+      <strong>📐 이미지 권장 규격</strong><br>
+      • 비율: <strong>1:1 정사각형</strong> 권장 (예: 1000×1000px)<br>
+      • 형식: JPG, PNG, WEBP · 큰 사진은 자동으로 최적화되어 업로드돼요<br>
+      • 배경: 흰색 또는 단색 배경 권장 (크리에이터 피드에서 잘 보입니다)<br>
+      • 대표 이미지(첫 번째)가 제품 탐색 목록에 노출됩니다
+    </div>
+    <div style="margin-bottom:24px"></div>
+
+    <div class="sec-title">크리에이터 홍보 가이드</div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px">
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">핵심 판매 포인트 <span style="font-weight:400;color:var(--ink-40)">(크리에이터가 소개할 내용)</span></label>
+        <div id="kp-list">
+          <div class="kp-row"><input class="kp-input" placeholder="예: 무방부제, 천연 성분 100%" maxlength="50"><button class="kp-del" onclick="removeKP(this)">✕</button></div>
+          <div class="kp-row"><input class="kp-input" placeholder="예: 피부과 테스트 완료" maxlength="50"><button class="kp-del" onclick="removeKP(this)">✕</button></div>
+        </div>
+        <button class="kp-add" onclick="addKP()">+ 포인트 추가 (최대 5개)</button>
+      </div>
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">타겟 고객</label>
+        <input id="p_target" type="text" placeholder="예: 20~30대 피부 고민 있는 여성, 운동하는 직장인" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+      </div>
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px">크리에이터에게 한마디</label>
+        <textarea id="p_creator_msg" placeholder="예: 사용 전후 사진을 함께 보여주시면 효과적입니다. 성분/효능을 강조해서 소개해주세요!" rows="2" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1.5 'Pretendard',sans-serif;font-family:inherit;outline:none;resize:vertical"></textarea>
+      </div>
+    </div>
+
+    <div class="sec-title">반품 · 교환 안내</div>
+    <div style="background:var(--blue-bg);border-radius:9px;padding:12px 14px;margin-bottom:10px;font:400 12.5px/1.6 'Pretendard',sans-serif;color:var(--ink-70)">
+      📋 전자상거래법상 <strong>수령 후 7일 이내 단순변심 반품</strong>과 <strong>상품 하자 시 3개월 이내 반품</strong>은 판매자가 임의로 제한할 수 없는 소비자의 법적 권리입니다. 아래에는 그 외 세부 안내사항만 추가해주세요 (예: 위생용품 특성상 개봉 시 반품 제한 등).
+    </div>
+    <div>
+      <textarea id="p_return_policy" placeholder="예: 화장품 특성상 개봉/사용 후에는 반품이 제한될 수 있습니다. 반품 시 왕복 배송비는 구매자 부담입니다." rows="2" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1.5 'Pretendard',sans-serif;font-family:inherit;outline:none;resize:vertical;margin-bottom:20px"></textarea>
+    </div>
+
+    <div class="sec-title">상품정보제공고시</div>
+    <div style="background:var(--blue-bg);border-radius:9px;padding:12px 14px;margin-bottom:12px;font:400 12.5px/1.6 'Pretendard',sans-serif;color:var(--ink-70)">
+      📋 전자상거래법상 <strong>판매자가 제공해야 하는 법정 정보</strong>입니다. 입력하신 내용은 제품 상세 페이지에 그대로 표시되며, 입력하지 않은 항목은 표시되지 않습니다. 소비자 분쟁 시 판매자 책임 범위를 정하는 근거가 되니 정확히 적어주세요.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">제조사 / 수입자</label>
+        <input id="p_manufacturer" type="text" placeholder="예: (주)○○코스메틱" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+      </div>
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">원산지</label>
+        <input id="p_origin" type="text" placeholder="예: 대한민국 / 중국" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+      </div>
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">제조연월 / 유통기한</label>
+        <input id="p_manufacture_info" type="text" placeholder="예: 2026.05 제조 / 제조일로부터 2년" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+      </div>
+      <div>
+        <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">A/S 책임자 및 연락처</label>
+        <input id="p_as_contact" type="text" placeholder="예: 고객센터 02-000-0000" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+      </div>
+    </div>
+    <div>
+      <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">품질보증기준</label>
+      <input id="p_warranty" type="text" placeholder="예: 소비자분쟁해결기준에 따름" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none;margin-bottom:20px">
+    </div>
+
+    <div class="sec-title">샘플 제공 설정 <span style="text-transform:none;font-weight:400;color:var(--ink-40)">(선택)</span></div>
+    <div style="background:var(--ink-07);border-radius:12px;padding:16px;margin-bottom:24px">
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:14px">
+        <input type="checkbox" id="p_sample_available" onchange="toggleSampleFields(this.checked)" style="width:18px;height:18px;cursor:pointer">
+        <span style="font:700 14px/1 'Pretendard',sans-serif">크리에이터에게 샘플을 제공합니다</span>
+      </label>
+      <div id="sampleFields" style="display:none;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">제공 수량</label>
+          <input id="p_sample_qty" type="number" min="1" placeholder="예: 10" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--white);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+        </div>
+        <div>
+          <label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">최소 팔로워 조건</label>
+          <input id="p_sample_min_followers" type="number" min="0" placeholder="예: 1000" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--white);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+        </div>
+        <div style="grid-column:1/-1">
+          <label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">신청 마감일</label>
+          <input id="p_sample_deadline" type="date" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--white);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+        </div>
+      </div>
+    </div>
+
+    <div id="product_err" style="font:600 13px/1 'Pretendard',sans-serif;color:var(--red);display:none;margin-bottom:12px"></div>
+    <button id="saveBtn" onclick="saveProduct()" style="width:100%;padding:14px;border-radius:10px;background:var(--blue);color:#fff;border:none;font:700 15px/1 'Pretendard',sans-serif;cursor:pointer;min-height:50px">등록하기</button>
+  </div>
+</div>
+
+<div id="notifPanel" style="display:none;position:fixed;top:70px;right:16px;z-index:300;background:#fff;border:1px solid rgba(10,12,16,.14);border-radius:16px;width:320px;max-height:420px;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.12)">
+  <div style="padding:14px 18px;border-bottom:1px solid rgba(10,12,16,.07);font:700 14px/1 'Pretendard',sans-serif;position:sticky;top:0;background:#fff">알림</div>
+  <div id="notif-body">
+    <div style="padding:28px 18px;text-align:center;color:rgba(10,12,16,.35)"><div style="font-size:24px;margin-bottom:8px">🔔</div><div style="font:500 13px/1.5 'Pretendard',sans-serif">아직 알림이 없습니다</div></div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+  const supabase = createClient(
+    'https://hzrhpdqrrzhnhnaelaie.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI'
+  )
+
+  // 로딩 표시 해제 — 데이터 도착 전엔 "없습니다" 대신 "불러오는 중"이 보이게 하기 위함
+  function hideLoading(id) {
+    const el = document.getElementById(id + '-loading')
+    if (el) el.style.display = 'none'
+  }
+
+  // 메뉴 위치(nth-child)는 구분선 등으로 쉽게 어긋나므로 onclick 내용으로 버튼을 찾는다
+  window.goPage = function(pageId) {
+    const btn = [...document.querySelectorAll('.ni')].find(b => (b.getAttribute('onclick') || '').includes(`'${pageId}'`))
+    showPage(pageId, btn || null)
+  }
+
+  // 홈 화면 요약 — 각 탭을 일일이 열어보지 않아도 처리할 일과 최근 흐름을 한눈에
+  window.loadHomeSummary = async function() {
+    const user = window._vinglyUser
+    if (!user) return
+
+    const [sampleRes, reportRes, orderRes] = await Promise.all([
+      supabase.from('samples').select('id,status,created_at,creator,product').eq('brand', user.id).order('created_at', { ascending: false }).limit(30),
+      supabase.from('orders').select('id').eq('brand', user.id).limit(200),
+      supabase.from('orders').select('id,amount,quantity,buyer_name,created_at,product,shipping_status,status').eq('brand', user.id).in('status', ['confirmed', 'settled']).order('created_at', { ascending: false }).limit(5),
+    ])
+
+    const samples = sampleRes.data || []
+    const recentOrders = orderRes.data || []
+
+    // 신고는 내 주문에 달린 것만 (reports는 order_id로 연결됨)
+    let pendingReports = 0
+    try {
+      const myOrderIds = (reportRes.data || []).map(o => o.id)
+      if (myOrderIds.length) {
+        const { data: reps } = await supabase.from('reports').select('id,status,order_id').in('order_id', myOrderIds)
+        pendingReports = (reps || []).filter(r => r.status === 'pending' || r.status === 'reviewing').length
+      }
+    } catch (e) { /* ignore */ }
+
+    const pendingSamples = samples.filter(s => s.status === 'requested' || s.status === 'pending').length
+    const readyToShip = recentOrders.filter(o => (o.shipping_status || 'preparing') === 'preparing').length
+
+    // ── 처리가 필요한 항목 ──
+    const todos = []
+    if (pendingReports > 0) {
+      todos.push({ icon: '🚨', text: `미처리 신고 ${pendingReports}건`, sub: '전자상거래법상 3영업일 이내 처리 필요', page: 'reports', urgent: true })
+    }
+    if (pendingSamples > 0) {
+      todos.push({ icon: '🎁', text: `샘플 신청 ${pendingSamples}건 대기`, sub: '승인 또는 거절 처리가 필요합니다', page: 'sample' })
+    }
+    if (readyToShip > 0) {
+      todos.push({ icon: '📦', text: `배송 준비중 주문 ${readyToShip}건`, sub: '운송장번호를 등록해주세요', page: 'orders' })
+    }
+
+    const todoCard = document.getElementById('home-todo-card')
+    const todoList = document.getElementById('home-todo-list')
+    if (todoCard && todoList) {
+      todoCard.style.display = todos.length ? 'block' : 'none'
+      todoList.innerHTML = todos.map(t => `
+        <div onclick="goPage('${t.page}')" style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:${t.urgent ? 'var(--red-bg)' : 'var(--ink-07)'};cursor:pointer">
+          <span style="font-size:18px">${t.icon}</span>
+          <div style="flex:1">
+            <div style="font:700 13.5px/1.3 'Pretendard',sans-serif;color:${t.urgent ? 'var(--red)' : 'var(--ink)'}">${t.text}</div>
+            <div style="font:400 12px/1.4 'Pretendard',sans-serif;color:var(--ink-40);margin-top:2px">${t.sub}</div>
+          </div>
+          <span style="color:var(--ink-40);font-size:14px">→</span>
+        </div>`).join('')
+    }
+
+    // ── 최근 활동 (최근 주문 5건) ──
+    const actEmpty = document.getElementById('home-activity-empty')
+    const actList = document.getElementById('home-activity-list')
+    if (!actEmpty || !actList) return
+
+    if (recentOrders.length === 0) {
+      actEmpty.style.display = 'block'
+      actList.style.display = 'none'
+      return
+    }
+
+    const pids = [...new Set(recentOrders.map(o => o.product).filter(Boolean))]
+    let pmap = {}
+    if (pids.length) {
+      const { data: ps } = await supabase.from('products').select('id,name').in('id', pids)
+      ;(ps || []).forEach(p => { pmap[p.id] = p.name })
+    }
+
+    const SHIP_LABEL = { preparing: '배송 준비중', shipping: '배송중', delivered: '배송완료' }
+    const timeAgo = (d) => {
+      const diff = Date.now() - new Date(d).getTime()
+      const h = Math.floor(diff / 3600000)
+      if (h < 1) return '방금 전'
+      if (h < 24) return `${h}시간 전`
+      return `${Math.floor(h / 24)}일 전`
+    }
+
+    actEmpty.style.display = 'none'
+    actList.style.display = 'flex'
+    actList.innerHTML = recentOrders.map(o => `
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--ink-07)">
+        <span style="font-size:16px">🛒</span>
+        <div style="flex:1;min-width:0">
+          <div style="font:600 13.5px/1.3 'Pretendard',sans-serif">${pmap[o.product] || '제품'} ${Number(o.quantity || 1) > 1 ? `<span style="color:var(--blue);font-weight:800">${o.quantity}개</span> ` : ''}· ₩${Number(o.amount || 0).toLocaleString()}</div>
+          <div style="font:400 12px/1.4 'Pretendard',sans-serif;color:var(--ink-40);margin-top:2px">${o.buyer_name || '구매자'} · ${SHIP_LABEL[o.shipping_status || 'preparing']}</div>
+        </div>
+        <span style="font:400 11.5px/1 'Pretendard',sans-serif;color:var(--ink-40);white-space:nowrap">${timeAgo(o.created_at)}</span>
+      </div>`).join('')
+  }
+
+
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) { location.replace('login.html') }
+  else {
+    const user = session.user
+    if (user.user_metadata?.role !== 'brand') { location.replace('login.html') }
+    else {
+      const name = user.user_metadata?.company_name || user.user_metadata?.name || user.email || '브랜드'
+      const { data: userRow } = await supabase.from('users').select('plan, early_bird').eq('id', user.id).single()
+      const plan = userRow?.plan || 'pilot'
+      window._supabase = supabase
+      window._vinglyUser = { id: user.id, email: user.email, name, role: 'brand', plan, early_bird: !!userRow?.early_bird }
+      await window.loadPayoutSchedule(supabase)
+
+      // 모듈 스크립트는 이미 DOM이 완성된 뒤에 실행되므로 DOMContentLoaded를 기다릴 필요가 없음
+      ;(() => {
+        const sbName = document.getElementById('sb-name')
+        const sbAv = document.getElementById('sb-av')
+        if (sbName) sbName.textContent = name
+        if (sbAv) sbAv.textContent = name[0]
+
+        // 아래 로딩 함수들이 참조하는 캐시 변수(let 선언)가 이 지점보다 뒤에 정의돼 있어
+        // 곧바로 호출하면 "Cannot access ... before initialization" 오류가 난다.
+        // setTimeout(0)으로 현재 스크립트 실행이 모두 끝난 뒤에 시작하도록 미룬다.
+        const runAllLoaders = () => {
+          loadProducts()
+          loadOrders()
+          loadReports()
+          loadSamples()
+          loadCreatorsAndRevenue()
+          loadNotifications()
+          loadHomeSummary()
+        }
+        setTimeout(runAllLoaders, 0)
+
+        const settleMonth = document.getElementById('settle_month')
+        if (settleMonth) {
+          const now = new Date()
+          settleMonth.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+        }
+
+        // 새로고침 없이도 최신 상태 유지 — 탭이 보이는 동안 20초마다 자동 갱신
+        setInterval(() => {
+          if (document.visibilityState !== 'visible') return
+          runAllLoaders()
+        }, 20000)
+
+        // 탭을 잠깐 벗어났다가 돌아왔을 때도 즉시 한 번 갱신
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') runAllLoaders()
+        })
+      })()
+    }
+  }
+
+  let editingProductId = null
+  let uploadedImages = [null, null, null]
+
+  let BRAND_PLANS_CACHE = null
+  async function getBrandPlans() {
+    if (BRAND_PLANS_CACHE) return BRAND_PLANS_CACHE
+    const { data } = await supabase.from('brand_plans').select('*')
+    BRAND_PLANS_CACHE = {}
+    ;(data || []).forEach(p => { BRAND_PLANS_CACHE[p.id] = p })
+    return BRAND_PLANS_CACHE
+  }
+
+  async function loadProducts() {
+    const user = window._vinglyUser
+    if (!user) { hideLoading('product-empty'); return }
+
+    // 상품 등록/수정 모달의 "등급 가산율" 안내에 쓸 등급 정보 캐싱
+    if (!window._creatorGrades) {
+      try {
+        const { data: gr } = await supabase.from('creator_grades').select('id, name, commission_bonus_pct').order('min_sales', { ascending: true })
+        window._creatorGrades = gr || []
+      } catch (e) { window._creatorGrades = [] }
+    }
+
+    const { data: products } = await supabase.from('products').select('*').eq('brand_user', user.id).order('created_at', { ascending: false })
+
+    const count = products ? products.length : 0
+    const plans = await getBrandPlans()
+    const planInfo = plans[user.plan] || plans.pilot
+    const sbPlanEl = document.getElementById('sb-plan-label')
+    if (sbPlanEl && planInfo) {
+      // 얼리버드는 영구 우대 요율이 적용되므로 항상 보이게 해서 혜택을 인지시킨다
+      sbPlanEl.innerHTML = `공급자 · ${planInfo.name}` +
+        (user.early_bird ? ' <span style="font-size:10px;background:linear-gradient(135deg,#00B37E,#C9911D);color:#fff;padding:1px 6px;border-radius:4px;font-weight:800;vertical-align:middle">얼리버드</span>' : '')
+    }
+    const limit = planInfo ? planInfo.product_limit : null
+    const usageEl = document.getElementById('plan-usage-bar')
+    if (usageEl) {
+      usageEl.style.display = 'block'
+      if (limit === null || limit === undefined) {
+        // 무제한 플랜이어도 몇 개 등록했는지는 보여준다 (등록 현황 파악용)
+        usageEl.style.background = 'var(--ink-07)'
+        usageEl.style.color = 'var(--ink-70)'
+        usageEl.textContent = `${planInfo ? planInfo.name : '파일럿'} 플랜: 제품 ${count}개 등록 중 (등록 한도 없음)`
+      } else {
+        const nearLimit = count >= limit
+        usageEl.style.background = nearLimit ? 'var(--red-bg)' : 'var(--ink-07)'
+        usageEl.style.color = nearLimit ? 'var(--red)' : 'var(--ink-70)'
+        usageEl.textContent = nearLimit
+          ? `${planInfo.name} 플랜 제품 등록 한도(${limit}개)에 도달했습니다. 더 등록하려면 플랜 업그레이드가 필요해요.`
+          : `${planInfo.name} 플랜: 제품 ${count}/${limit}개 등록 중`
+      }
+    }
+
+    const hasProducts = products && products.length > 0
+    hideLoading('product-empty')
+    document.getElementById('product-empty').style.display = hasProducts ? 'none' : 'block'
+    document.getElementById('product-table-wrap').style.display = hasProducts ? 'block' : 'none'
+    document.getElementById('onboard-banner').style.display = hasProducts ? 'none' : 'flex'
+
+    if (!hasProducts) return
+
+    const thumbHtml = (p) => {
+      const imgs = p.images || []
+      const src = imgs[0] || p.image_url
+      return src
+        ? `<img src="${src}" style="width:48px;height:48px;border-radius:8px;object-fit:contain;background:#f8f8f8;border:1px solid var(--ink-07)">`
+        : `<div style="width:48px;height:48px;border-radius:8px;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:20px">📦</div>`
+    }
+
+    // 재고는 품절 직전을 미리 알아야 배송 사고를 막을 수 있으므로 색으로 구분한다
+    const stockHtml = (p) => {
+      const s = Number(p.stock)
+      if (p.stock === null || p.stock === undefined || Number.isNaN(s)) {
+        return '<span style="color:var(--ink-40)">-</span>'
+      }
+      if (s === 0) return '<span style="color:var(--red);font-weight:800">품절</span>'
+      if (s <= 5) return `<span style="color:var(--amber);font-weight:700">${s}개 ⚠️</span>`
+      return `<span style="font-weight:600">${s}개</span>`
+    }
+
+    document.getElementById('product-tbody').innerHTML = products.map(p => {
+      const isActive = p.status === 'active'
+      return `
+      <tr${isActive ? '' : ' style="background:var(--ink-07)"'}>
+        <td>${thumbHtml(p)}</td>
+        <td class="td-b"${isActive ? '' : ' style="color:var(--ink-40)"'}>${p.name}</td>
+        <td>₩${Number(p.price).toLocaleString()}</td>
+        <td>${p.commission_rate}%</td>
+        <td>${stockHtml(p)}</td>
+        <td><span class="badge ${isActive ? 'bg' : 'bam'}">${isActive ? '판매중' : '판매중지'}</span></td>
+        <td style="white-space:nowrap">
+          <a class="act-btn" href="product-detail.html?id=${p.id}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">미리보기</a>
+          <button class="act-btn" onclick="editProduct('${p.id}')">수정</button>
+          ${isActive
+            ? `<button class="act-btn" onclick="toggleProductStatus('${p.id}','inactive')" title="크리에이터·구매자에게 노출되지 않습니다">판매중지</button>`
+            : `<button class="act-btn green" onclick="toggleProductStatus('${p.id}','active')">판매재개</button>`}
+          <button class="act-btn r" onclick="deleteProduct('${p.id}')">삭제</button>
+        </td>
+      </tr>`
+    }).join('')
+
+    const dashTbody = document.getElementById('dash-tbody')
+    if (dashTbody) {
+      dashTbody.innerHTML = products.map(p => `
+        <tr>
+          <td>${thumbHtml(p)}</td>
+          <td class="td-b">${p.name}</td>
+          <td>₩${Number(p.price).toLocaleString()}</td>
+          <td>${p.commission_rate}%</td>
+          <td><span class="badge bg">판매중</span></td>
+        </tr>`).join('')
+    }
+    window._products = products
+  }
+
+  const COURIERS = ['CJ대한통운', '한진택배', '롯데택배', '로젠택배', '우체국택배', '경동택배', '기타']
+  const SHIP_STATUS_LABEL = { preparing: '배송 준비중', shipping: '배송중', delivered: '배송완료' }
+
+  async function loadNotifications() {
+    const user = window._vinglyUser
+    if (!user) return
+
+    const { data: samples } = await supabase
+      .from('samples')
+      .select('id,status,created_at,product,creator')
+      .eq('brand', user.id)
+      .eq('status', 'requested')
+      .order('created_at', { ascending: false })
+
+    const { data: myOrders } = await supabase
+      .from('orders')
+      .select('id,status,created_at,product,creator,amount,order_id:id')
+      .eq('brand', user.id)
+      .in('status', ['confirmed', 'settled'])
+      .order('created_at', { ascending: false })
+      .limit(20)
+
+    let myOrderIds = new Set((myOrders || []).map(o => o.id))
+
+    const { data: reports } = await supabase
+      .from('reports')
+      .select('id,status,created_at,order_id,reason')
+      .order('created_at', { ascending: false })
+
+    const myReports = (reports || []).filter(r => myOrderIds.has(r.order_id) && (r.status === 'pending' || r.status === 'reviewing'))
+
+    // 서버(Edge Function)에서 만든 알림도 함께 보여준다 — 품절 안내 등은 여기에만 들어온다.
+    // 신규 주문 알림은 위에서 orders로 이미 만들고 있으므로 중복을 피해 제외한다.
+    let serverNotis = []
+    try {
+      const { data: nd } = await supabase
+        .from('notifications')
+        .select('id,title,body,created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(20)
+      serverNotis = (nd || []).filter(n => !String(n.title || '').includes('새 주문'))
+    } catch (e) { console.error('알림 조회 실패:', e) }
+
+    const items = [
+      ...(samples || []).map(s => ({ type: 'sample', id: 's_' + s.id, refId: s.id, created_at: s.created_at, product: s.product, creator: s.creator })),
+      ...myReports.map(r => ({ type: 'report', id: 'r_' + r.id, refId: r.id, created_at: r.created_at, reason: r.reason })),
+      ...(myOrders || []).map(o => ({ type: 'order', id: 'o_' + o.id, refId: o.id, created_at: o.created_at, product: o.product, amount: o.amount })),
+      ...serverNotis.map(n => ({ type: 'system', id: 'n_' + n.id, created_at: n.created_at, title: n.title, body: n.body })),
+    ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+
+    // 벨이 데스크탑·모바일 두 곳이라 빨간 점(.ndot)도 2개다.
+    // querySelector로 첫 번째만 잡으면 한쪽 점이 영영 안 꺼지거나 안 켜진다 → 전부 갱신한다.
+    const dots = [...document.querySelectorAll('.ndot')]
+    const setDots = (show) => dots.forEach(d => { d.style.display = show ? 'block' : 'none' })
+    const body = document.getElementById('notif-body')
+    if (!body) return
+
+    if (items.length === 0) {
+      setDots(false)
+      return
+    }
+
+    const productIds = [...new Set(items.filter(i => i.product).map(i => i.product))]
+    const creatorIds = [...new Set(items.filter(i => i.creator).map(i => i.creator))]
+    let productMap = {}, creatorMap = {}
+    if (productIds.length) {
+      const { data: prods } = await supabase.from('products').select('id,name').in('id', productIds)
+      ;(prods || []).forEach(p => { productMap[p.id] = p.name })
+    }
+    if (creatorIds.length) {
+      const { data: creators } = await supabase.from('users').select('id,company_name').in('id', creatorIds)
+      ;(creators || []).forEach(c => { creatorMap[c.id] = c.company_name })
+    }
+
+    const seenKey = 'vingly_notif_seen_' + user.id
+    const seenIds = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'))
+    const hasUnseen = items.some(i => !seenIds.has(i.id))
+    setDots(hasUnseen)
+
+    body.innerHTML = items.map(i => {
+      const isNew = !seenIds.has(i.id)
+      let title, detail
+      if (i.type === 'sample') {
+        title = '🎁 새 샘플 신청이 들어왔어요'
+        detail = `${creatorMap[i.creator] || '크리에이터'} · ${productMap[i.product] || '-'}`
+      } else if (i.type === 'order') {
+        title = `💰 새 판매가 발생했어요! ₩${Number(i.amount || 0).toLocaleString()}`
+        detail = productMap[i.product] || ''
+      } else if (i.type === 'system') {
+        title = '📢 ' + (i.title || '알림')
+        detail = i.body || ''
+      } else {
+        title = '🚨 새 신고가 접수됐어요'
+        detail = i.reason || ''
+      }
+      return `
+        <div style="padding:12px 18px;border-bottom:1px solid rgba(10,12,16,.06);cursor:pointer;${isNew ? 'background:#EFF6FF' : ''}" onclick="goToNotifTarget('${i.type}')">
+          <div style="font:700 13px/1.4 'Pretendard',sans-serif">${title}</div>
+          <div style="font:500 12px/1.4 'Pretendard',sans-serif;color:var(--ink-40);margin-top:3px">${detail}</div>
+        </div>`
+    }).join('')
+  }
+
+  window.goToNotifTarget = function(type) {
+    const pageId = type === 'sample' ? 'sample' : type === 'order' ? 'orders' : type === 'system' ? 'products' : 'reports'
+    const btn = document.querySelector(`.ni[onclick*="showPage('${pageId}'"]`)
+    showPage(pageId, btn)
+    toggleNotif()
+  }
+
+  window.markNotifsSeen = async function() {
+    const user = window._vinglyUser
+    if (!user) return
+    const { data: samples } = await supabase.from('samples').select('id').eq('brand', user.id).eq('status', 'requested')
+    const { data: recentOrders } = await supabase.from('orders').select('id').eq('brand', user.id).in('status', ['confirmed', 'settled']).order('created_at', { ascending: false }).limit(20)
+    const { data: myOrders } = await supabase.from('orders').select('id').eq('brand', user.id)
+    const myOrderIds = new Set((myOrders || []).map(o => o.id))
+    const { data: reports } = await supabase.from('reports').select('id,order_id,status')
+    const myReportIds = (reports || []).filter(r => myOrderIds.has(r.order_id) && (r.status === 'pending' || r.status === 'reviewing')).map(r => r.id)
+    // 서버(Edge Function) 알림도 읽음 목록에 포함해야 한다.
+    // 빠져 있으면 품절 알림 같은 게 계속 "신규"로 남아 파란 배경과 빨간 점이 안 꺼진다.
+    let serverIds = []
+    try {
+      const { data: nd } = await supabase
+        .from('notifications')
+        .select('id,title')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(20)
+      serverIds = (nd || [])
+        .filter(n => !String(n.title || '').includes('새 주문'))
+        .map(n => 'n_' + n.id)
+    } catch (e) { console.error('알림 읽음 처리 조회 실패:', e) }
+
+    const ids = [
+      ...(samples || []).map(s => 's_' + s.id),
+      ...myReportIds.map(id => 'r_' + id),
+      ...(recentOrders || []).map(o => 'o_' + o.id),
+      ...serverIds,
+    ]
+    localStorage.setItem('vingly_notif_seen_' + user.id, JSON.stringify(ids))
+    document.querySelectorAll('.ndot').forEach(d => { d.style.display = 'none' })
+  }
+
+  window.revSetThisMonth = function() {
+    const el = document.getElementById('rev-month')
+    if (el) {
+      const n = new Date()
+      el.value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`
+      loadCreatorsAndRevenue()
+    }
+  }
+
+  async function loadCreatorsAndRevenue() {
+    const user = window._vinglyUser
+    if (!user) { hideLoading('creators-empty'); return }
+
+    // 조회 중임을 버튼에 표시 (반응이 없으면 더 느리게 느껴지므로)
+    const searchBtn = document.getElementById('rev-search-btn')
+    if (searchBtn) { searchBtn.textContent = '조회 중...'; searchBtn.disabled = true }
+    const finishLoading = () => { if (searchBtn) { searchBtn.textContent = '조회'; searchBtn.disabled = false } }
+
+    // 조회 기간 (기본: 이번 달)
+    const monthEl = document.getElementById('rev-month')
+    const now = new Date()
+    if (monthEl && !monthEl.value) {
+      monthEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    }
+    const [selYear, selMonth] = (monthEl?.value || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`)
+      .split('-').map(Number)
+    const isThisMonth = selYear === now.getFullYear() && selMonth === now.getMonth() + 1
+    const periodLabel = isThisMonth ? '이번 달' : `${selYear}년 ${selMonth}월`
+
+    // 매출 계산용(정상 주문) + 환불 내역용(취소 주문)을 함께 조회
+    const { data: orders } = await supabase
+      .from('orders')
+      .select('id,product,amount,creator_fee,vingly_fee_amount,creator,created_at,status,cancelled_at,cancel_type,cancel_reason')
+      .eq('brand', user.id)
+      .in('status', ['confirmed', 'settled', 'cancelled'])
+
+    const allRows = orders || []
+    const inPeriod = (dateStr) => {
+      if (!dateStr) return false
+      const d = new Date(dateStr)
+      return d.getFullYear() === selYear && d.getMonth() === selMonth - 1
+    }
+
+    const allOrders = allRows.filter(o => o.status !== 'cancelled')
+    const monthOrders = allOrders.filter(o => inPeriod(o.created_at))
+    // 환불은 "환불된 시점" 기준으로 집계 (주문일이 아니라 실제 환불 처리일)
+    const monthRefunds = allRows.filter(o => o.status === 'cancelled' && inPeriod(o.cancelled_at || o.created_at))
+
+    const totalSales = monthOrders.reduce((s, o) => s + Number(o.amount || 0), 0)
+    const creatorFeeSum = monthOrders.reduce((s, o) => s + Number(o.creator_fee || 0), 0)
+    // 실제 정산(confirm-payment)과 같은 계산: PG = 주문별 round(금액 × 요율 × 1.1), 빙글리 수수료 = 주문별 round(공급가 × 1.1)
+    let pgRate = 3.4
+    try {
+      const { data: pr } = await supabase.from('app_settings').select('value').eq('key', 'pg_fee_rate').maybeSingle()
+      const v = Number(String(pr?.value ?? '').replace(/"/g, ''))
+      if (Number.isFinite(v) && v > 0 && v < 20) pgRate = v
+    } catch (e) { /* 기본값 */ }
+    const pgFee = monthOrders.reduce((s, o) => s + Math.round(Number(o.amount || 0) * pgRate / 100 * 1.1), 0)
+    const vinglyFeeSum = monthOrders.reduce((s, o) => s + Math.round(Number(o.vingly_fee_amount || 0) * 1.1), 0)
+    { const a = document.getElementById('rev-pg-fee-sub'); if (a) a.textContent = `결제대행사 ${pgRate}% + 부가세` }
+    { const b = document.getElementById('rev-flow-pg-label'); if (b) b.textContent = `PG 수수료 (${pgRate}% + 부가세)` }
+    const netAmount = totalSales - creatorFeeSum - pgFee - vinglyFeeSum
+    const distinctCreators = new Set(monthOrders.map(o => o.creator).filter(Boolean))
+    const refundTotal = monthRefunds.reduce((s, o) => s + Number(o.amount || 0), 0)
+
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val }
+    setText('rev-total-label', periodLabel + ' 매출')
+    setText('rev-flow-title', periodLabel + ' 수익 명세')
+    setText('rev-total-val', '₩' + totalSales.toLocaleString())
+    setText('rev-total-sub', monthOrders.length > 0 ? `${periodLabel} ${monthOrders.length}건 판매` : '판매 내역 없음')
+    setText('rev-creator-fee-val', '₩' + creatorFeeSum.toLocaleString())
+    setText('rev-creator-count', `판매 발생 크리에이터 ${distinctCreators.size}명`)
+    setText('rev-pg-fee-val', '₩' + pgFee.toLocaleString())
+    setText('rev-refund-val', '-₩' + refundTotal.toLocaleString())
+    setText('rev-refund-sub', `환불 ${monthRefunds.length}건`)
+    setText('rev-flow-total', '₩' + totalSales.toLocaleString())
+    setText('rev-flow-creator', '-₩' + creatorFeeSum.toLocaleString())
+    setText('rev-flow-pg', '-₩' + pgFee.toLocaleString())
+    setText('rev-flow-net', '₩' + netAmount.toLocaleString())
+
+    // 환불 내역 표 — 매출에서 빠진 금액을 여기서 확인할 수 있게
+    const refundCard = document.getElementById('rev-refund-card')
+    if (refundCard) {
+      refundCard.style.display = monthRefunds.length > 0 ? 'block' : 'none'
+      if (monthRefunds.length > 0) {
+        const CT = window._cancelTypeLabel || {
+          change_of_mind: '단순변심', defect: '상품하자', not_delivered: '미배송',
+          wrong_item: '오배송', seller_cancel: '판매자취소', other: '기타',
+        }
+        const pids = [...new Set(monthRefunds.map(o => o.product).filter(Boolean))]
+        let pmap = {}
+        if (pids.length) {
+          const { data: ps } = await supabase.from('products').select('id,name').in('id', pids)
+          ;(ps || []).forEach(p => { pmap[p.id] = p.name })
+        }
+        document.getElementById('rev-refund-tbody').innerHTML = monthRefunds.map(o => `
+          <tr>
+            <td class="td-m" style="white-space:nowrap">${o.cancelled_at ? new Date(o.cancelled_at).toLocaleDateString('ko-KR') : '-'}</td>
+            <td class="td-b">${pmap[o.product] || '-'}</td>
+            <td style="color:var(--red);font-weight:700">-₩${Number(o.amount || 0).toLocaleString()}</td>
+            <td><span class="badge bam">${CT[o.cancel_type] || '기타'}</span></td>
+            <td style="max-width:200px;white-space:normal;font-size:12.5px">${o.cancel_reason || '-'}</td>
+          </tr>`).join('')
+      }
+    }
+
+    // 홈 화면 상단 통계 카드 (제품 등록 전엔 계속 ₩0으로 고정돼있던 문제 수정)
+    setText('home-month-sales', '₩' + totalSales.toLocaleString())
+    const monthSalesSubEl = document.getElementById('home-month-sales-sub')
+    if (monthSalesSubEl) monthSalesSubEl.textContent = monthOrders.length > 0 ? `이번 달 ${monthOrders.length}건 판매` : '제품 등록 후 시작됩니다'
+    setText('home-active-creators', distinctCreators.size + '명')
+    setText('home-total-orders', allOrders.length + '건')
+    setText('home-total-orders-sub', allOrders.length > 0 ? `누적 ₩${allOrders.reduce((s, o) => s + Number(o.amount || 0), 0).toLocaleString()}` : '아직 판매 없음')
+
+    const { data: pendingBrandSettlements } = await supabase
+      .from('settlements')
+      .select('amount')
+      .eq('brand', user.id)
+      .eq('recipient_role', 'brand')
+      .eq('status', 'pending')
+    const settlePending = (pendingBrandSettlements || []).reduce((s, r) => s + Number(r.amount || 0), 0)
+    setText('home-settle-pending', '₩' + settlePending.toLocaleString())
+
+    // Vingly 거래 수수료 — 실제 app_settings 값을 읽어 현재 적용 요율을 정확히 안내한다
+    // (기존엔 합계가 0원이면 무조건 "파일럿 무료"로 표시해, 수수료가 켜져있어도 잘못 안내되던 문제)
+    let feeActive = false, feeRate = null
+    try {
+      const { data: fs } = await supabase.from('app_settings').select('key,value')
+        .in('key', ['vingly_fee_active', 'vingly_fee_standard_rate', 'vingly_fee_early_bird_rate'])
+      const m = {}
+      ;(fs || []).forEach(r => { m[r.key] = r.value })
+      feeActive = String(m.vingly_fee_active) === 'true'
+      feeRate = user.early_bird ? Number(m.vingly_fee_early_bird_rate) : Number(m.vingly_fee_standard_rate)
+    } catch (e) { /* 설정 조회 실패 시 안내만 생략 */ }
+
+    const rateText = feeActive && feeRate
+      ? `${feeRate}% + 부가세 적용 중${user.early_bird ? ' (얼리버드 영구 혜택)' : ''}`
+      : '파일럿 기간 무료'
+
+    const vinglyEl = document.getElementById('rev-flow-vingly')
+    if (vinglyEl) {
+      vinglyEl.textContent = (vinglyFeeSum > 0 ? '-' : '') + '₩' + vinglyFeeSum.toLocaleString()
+      vinglyEl.className = 'fl-r ' + (vinglyFeeSum > 0 ? 'r' : 'g')
+    }
+    const vinglySubEl = document.getElementById('rev-flow-vingly-sub')
+    if (vinglySubEl) vinglySubEl.textContent = rateText
+
+    const vinglyCardVal = document.getElementById('rev-vingly-fee-val')
+    const vinglyCardSub = document.getElementById('rev-vingly-fee-sub')
+    if (vinglyCardVal) {
+      vinglyCardVal.textContent = '₩' + vinglyFeeSum.toLocaleString()
+      vinglyCardVal.style.color = vinglyFeeSum > 0 ? 'var(--red)' : 'var(--ink)'
+    }
+    if (vinglyCardSub) {
+      vinglyCardSub.textContent = rateText
+      vinglyCardSub.style.color = feeActive ? 'var(--ink-40)' : 'var(--green)'
+    }
+
+    // ── 연결된 크리에이터 ──
+    const { data: products } = await supabase.from('products').select('id').eq('brand_user', user.id)
+    const productIds = (products || []).map(p => p.id)
+
+    let links = []
+    if (productIds.length) {
+      const { data: linkData } = await supabase
+        .from('links')
+        .select('creator,product,click_count,conversion_count')
+        .in('product', productIds)
+      links = linkData || []
+    }
+
+    hideLoading('creators-empty')
+    const emptyEl = document.getElementById('creators-empty')
+    const wrapEl = document.getElementById('creators-table-wrap')
+    const hasCreators = links.length > 0
+    if (emptyEl) emptyEl.style.display = hasCreators ? 'none' : 'block'
+    if (wrapEl) wrapEl.style.display = hasCreators ? 'block' : 'none'
+
+    if (hasCreators) {
+      const byCreator = {}
+      links.forEach(l => {
+        if (!byCreator[l.creator]) byCreator[l.creator] = { products: new Set(), clicks: 0, conversions: 0 }
+        byCreator[l.creator].products.add(l.product)
+        byCreator[l.creator].clicks += Number(l.click_count || 0)
+        byCreator[l.creator].conversions += Number(l.conversion_count || 0)
+      })
+      const creatorIds = Object.keys(byCreator)
+      const { data: creatorUsers } = await supabase.from('users').select('id,company_name,category,follower_count,channel_url,test_grade_override').in('id', creatorIds)
+      const infoMap = {}
+      ;(creatorUsers || []).forEach(c => { infoMap[c.id] = c })
+
+      // 채널 정보
+      const channelsMap = {}
+      try {
+        const { data: chData } = await supabase.from('creator_channels').select('*').in('creator', creatorIds)
+        ;(chData || []).forEach(ch => {
+          if (!channelsMap[ch.creator]) channelsMap[ch.creator] = []
+          channelsMap[ch.creator].push(ch)
+        })
+      } catch (e) {}
+
+      // 등급 정보 (샘플 관리와 동일한 기준)
+      const gradeMap = {}
+      try {
+        const { data: gradeRows } = await supabase.from('creator_grades').select('id,name,min_sales,show_badge').order('min_sales', { ascending: false })
+        const grades = gradeRows || []
+        for (const cid of creatorIds) {
+          const overrideId = infoMap[cid]?.test_grade_override
+          let g = overrideId ? grades.find(x => x.id === overrideId) : null
+          if (!g) {
+            const { count } = await supabase.from('orders').select('id, links!inner(creator)', { count: 'exact', head: true }).eq('links.creator', cid).in('status', ['confirmed', 'settled'])
+            g = grades.find(x => (count || 0) >= x.min_sales)
+          }
+          gradeMap[cid] = g || { name: 'New', show_badge: false }
+        }
+      } catch (e) {}
+
+      const normalizeUrl = (u) => {
+        if (!u) return ''
+        let t = String(u).trim()
+        if (!t) return ''
+        if (!/^https?:\/\//i.test(t)) t = 'https://' + t.replace(/^\/+/, '')
+        try {
+          const host = new URL(t).hostname
+          if (!host || !host.includes('.') || !/[a-z]/i.test(host)) return ''
+          return t
+        } catch (e) { return '' }
+      }
+
+      // 전환율 높은 순으로 정렬 — 어느 크리에이터가 실제로 성과를 내는지 바로 보이게
+      creatorIds.sort((a, b) => {
+        const ra = byCreator[a].clicks ? byCreator[a].conversions / byCreator[a].clicks : 0
+        const rb = byCreator[b].clicks ? byCreator[b].conversions / byCreator[b].clicks : 0
+        if (rb !== ra) return rb - ra
+        return byCreator[b].conversions - byCreator[a].conversions
+      })
+
+      document.getElementById('creators-tbody').innerHTML = creatorIds.map(cid => {
+        const c = byCreator[cid]
+        const info = infoMap[cid] || {}
+        const grade = gradeMap[cid] || { name: 'New', show_badge: false }
+        const rate = c.clicks > 0 ? ((c.conversions / c.clicks) * 100).toFixed(1) : '0.0'
+
+        const gradeChip = grade.show_badge
+          ? `<span title="${grade.name} 등급 · 공식 파트너" style="font-size:11px;background:linear-gradient(135deg,#00B37E,#C9911D);color:#fff;padding:2px 7px;border-radius:5px;font-weight:800;vertical-align:middle">👑 ${grade.name}</span>`
+          : `<span title="${grade.name} 등급" style="font-size:11px;background:var(--ink-07);color:var(--ink-70);padding:2px 7px;border-radius:5px;font-weight:700;vertical-align:middle">${grade.name}</span>`
+
+        const channels = channelsMap[cid] || []
+        let channelsHtml
+        if (channels.length > 0) {
+          channelsHtml = channels.map(ch => {
+            const f = ch.follower_count != null ? Number(ch.follower_count).toLocaleString() + '명' : '팔로워 미등록'
+            const href = normalizeUrl(ch.url)
+            const link = href
+              ? `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:underline">보기</a>`
+              : `<span style="color:var(--ink-40)">URL 미등록</span>`
+            return `${ch.platform} ${f} ${link}`
+          }).join('<br>')
+        } else {
+          const f = info.follower_count != null ? `팔로워 ${Number(info.follower_count).toLocaleString()}명` : '채널 정보 없음'
+          const href = normalizeUrl(info.channel_url)
+          channelsHtml = href
+            ? `${f} <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:underline">보기</a>`
+            : f
+        }
+
+        return `
+        <tr>
+          <td>
+            <div class="td-b">${info.company_name || '이름 미등록'} ${gradeChip}</div>
+            ${info.category ? `<div style="font-size:11.5px;color:var(--ink-40);margin-top:2px">${info.category}</div>` : ''}
+            <div style="font-size:11.5px;color:var(--ink-40);margin-top:2px;line-height:1.6">${channelsHtml}</div>
+          </td>
+          <td>${c.products.size}개</td>
+          <td>${c.clicks.toLocaleString()}회</td>
+          <td>${c.conversions.toLocaleString()}건</td>
+          <td><span style="font-weight:700;color:${Number(rate) > 0 ? 'var(--green)' : 'var(--ink-40)'}">${rate}%</span></td>
+        </tr>`
+      }).join('')
+    }
+
+    finishLoading()
+  }
+
+  const ORDER_PAGE_SIZE = 30
+  let orderPage = 0
+  let orderSearchTimer = null
+
+  window.debounceOrderSearch = function() {
+    clearTimeout(orderSearchTimer)
+    orderSearchTimer = setTimeout(() => { orderPage = 0; loadOrders() }, 350)
+  }
+  window.orderFilterChanged = function() { orderPage = 0; loadOrders() }
+  window.orderPrevPage = function() { if (orderPage > 0) { orderPage--; loadOrders() } }
+  window.orderNextPage = function() { orderPage++; loadOrders() }
+
+  async function loadOrders() {
+    const user = window._vinglyUser
+    if (!user) return
+
+    const search = document.getElementById('order-search')?.value.trim() || ''
+    const statusFilter = document.getElementById('order-status-filter')?.value || ''
+    const dateFrom = document.getElementById('order-date-from')?.value || ''
+    const dateTo = document.getElementById('order-date-to')?.value || ''
+
+    // 검색어가 있으면 상품명으로도 찾기 위해 매칭되는 상품 ID 먼저 조회
+    let matchingProductIds = []
+    if (search) {
+      const { data: matchedProducts } = await supabase.from('products').select('id').eq('brand_user', user.id).ilike('name', `%${search}%`)
+      matchingProductIds = (matchedProducts || []).map(p => p.id)
+    }
+
+    let query = supabase.from('orders').select('*', { count: 'exact' })
+      .eq('brand', user.id)
+
+    // 환불·취소 주문은 기본 목록에서는 빼되, 전용 필터로 언제든 조회 가능하게 함
+    // (전자상거래법상 환불 기록은 5년 보존 대상이라 반드시 다시 찾아볼 수 있어야 함)
+    if (statusFilter === '__cancelled') {
+      query = query.eq('status', 'cancelled')
+    } else {
+      query = query.in('status', ['confirmed', 'settled'])
+      if (statusFilter) query = query.eq('shipping_status', statusFilter)
+    }
+    if (dateFrom) query = query.gte('created_at', dateFrom)
+    if (dateTo) query = query.lte('created_at', dateTo + 'T23:59:59')
+    if (search) {
+      const orParts = [`buyer_name.ilike.%${search}%`]
+      if (matchingProductIds.length) orParts.push(`product.in.(${matchingProductIds.join(',')})`)
+      query = query.or(orParts.join(','))
+    }
+
+    const from = orderPage * ORDER_PAGE_SIZE
+    const to = from + ORDER_PAGE_SIZE - 1
+    query = query.order('created_at', { ascending: false }).range(from, to)
+
+    const { data: orders, count, error } = await query
+    document.getElementById('order-loading').style.display = 'none'
+    if (error) { console.error('주문 조회 실패:', error); document.getElementById('order-empty').style.display = 'block'; return }
+
+    const totalCount = count || 0
+    const totalPages = Math.max(1, Math.ceil(totalCount / ORDER_PAGE_SIZE))
+    const isFiltered = !!(search || statusFilter || dateFrom || dateTo)
+
+    document.getElementById('order-total-count').textContent = totalCount > 0 ? `총 ${totalCount.toLocaleString()}건` : ''
+
+    // 필터 툴바는 주문이 하나라도 있거나, 필터가 걸려있으면 계속 노출
+    const toolbarEl = document.getElementById('order-toolbar')
+    if (toolbarEl) toolbarEl.style.display = (totalCount > 0 || isFiltered) ? 'flex' : 'none'
+
+    const hasOrders = orders && orders.length > 0
+    document.getElementById('order-empty').style.display = (!hasOrders && !isFiltered) ? 'block' : 'none'
+    document.getElementById('order-noresult').style.display = (!hasOrders && isFiltered) ? 'block' : 'none'
+    document.getElementById('order-table-wrap').style.display = hasOrders ? 'block' : 'none'
+    document.getElementById('order-pagination').style.display = totalCount > ORDER_PAGE_SIZE ? 'flex' : 'none'
+    document.getElementById('order-page-label').textContent = `${orderPage + 1} / ${totalPages} 페이지`
+    document.getElementById('order-prev-btn').disabled = orderPage === 0
+    document.getElementById('order-next-btn').disabled = orderPage >= totalPages - 1
+    document.getElementById('order-prev-btn').style.opacity = orderPage === 0 ? '0.4' : '1'
+    document.getElementById('order-next-btn').style.opacity = orderPage >= totalPages - 1 ? '0.4' : '1'
+
+    if (!hasOrders) return
+
+    // 상품명 + 크리에이터명 조회 (서로 무관하므로 병렬 실행 — 순차 실행 시 로딩이 눈에 띄게 느려짐)
+    const productIds = [...new Set(orders.map(o => o.product).filter(Boolean))]
+    const creatorIds = [...new Set(orders.map(o => o.creator).filter(Boolean))]
+    let productMap = {}, creatorMap = {}
+    const [prodRes, creatorRes] = await Promise.all([
+      productIds.length ? supabase.from('products').select('id,name').in('id', productIds) : Promise.resolve({ data: [] }),
+      creatorIds.length ? supabase.from('users').select('id,company_name').in('id', creatorIds) : Promise.resolve({ data: [] }),
+    ])
+    ;(prodRes.data || []).forEach(p => { productMap[p.id] = p.name })
+    ;(creatorRes.data || []).forEach(c => { creatorMap[c.id] = c.company_name })
+
+    const CANCEL_TYPE_LABEL = {
+      change_of_mind: '단순변심',
+      defect: '상품하자',
+      not_delivered: '미배송',
+      wrong_item: '오배송',
+      seller_cancel: '판매자취소',
+      other: '기타',
+    }
+    window._cancelTypeLabel = CANCEL_TYPE_LABEL
+
+    // 저장 시 "운송장이 새로 들어왔는지" 비교할 기준값. 이게 없으면 전체 저장을 누를 때마다
+    // 이미 발송한 건에도 배송 메일이 다시 나간다.
+    window._shipSnapshot = {}
+    orders.forEach(o => { window._shipSnapshot[o.id] = { tracking_number: o.tracking_number || '' } })
+
+    document.getElementById('order-tbody').innerHTML = orders.map(o => {
+      const shipStatus = o.shipping_status || 'preparing'
+      const dateStr = o.created_at ? new Date(o.created_at).toLocaleDateString('ko-KR') : '-'
+      const isCancelled = o.status === 'cancelled'
+
+      // 환불된 주문은 배송정보 수정이 의미 없으므로 읽기전용 + 환불 내역 표시
+      if (isCancelled) {
+        const cancelDate = o.cancelled_at ? new Date(o.cancelled_at).toLocaleDateString('ko-KR') : '-'
+        const typeLabel = CANCEL_TYPE_LABEL[o.cancel_type] || '기타'
+        return `
+        <tr style="background:rgba(153,27,27,.04)">
+          <td>${dateStr}</td>
+          <td class="td-b" style="text-decoration:line-through;color:var(--ink-40)">${productMap[o.product] || '-'}</td>
+          <td style="color:var(--ink-40)">${o.quantity || 1}개</td>
+          <td>${o.buyer_name || '-'}</td>
+          <td style="text-decoration:line-through;color:var(--ink-40)">₩${Number(o.amount).toLocaleString()}</td>
+          <td>${creatorMap[o.creator] || '-'}</td>
+          <td style="color:var(--ink-40)">정산 무효</td>
+          <td colspan="3">
+            <span style="font-size:11px;background:var(--red-bg);color:var(--red);padding:3px 8px;border-radius:5px;font-weight:800">환불완료 · ${typeLabel}</span>
+            <span style="font-size:11.5px;color:var(--ink-40);margin-left:6px">${cancelDate}</span>
+            ${o.cancel_reason ? `<div style="font-size:11.5px;color:var(--ink-40);margin-top:4px">사유: ${o.cancel_reason}</div>` : ''}
+          </td>
+          <td>-</td>
+        </tr>`
+      }
+
+      return `
+      <tr>
+        <td>${dateStr}</td>
+        <td class="td-b">${productMap[o.product] || '-'}</td>
+        <td>${Number(o.quantity || 1) > 1
+          ? `<span style="background:var(--blue-bg);color:var(--blue);padding:3px 9px;border-radius:6px;font-weight:800">${o.quantity}개</span>`
+          : '1개'}</td>
+        <td>${o.buyer_name || '-'}</td>
+        <td>₩${Number(o.amount).toLocaleString()}</td>
+        <td>${creatorMap[o.creator] || '-'}</td>
+        <td style="color:var(--green);font-weight:700">₩${Number(o.creator_fee || 0).toLocaleString()}</td>
+        <td>
+          <select id="ship-status-${o.id}" style="padding:6px 8px;border-radius:7px;border:1.5px solid var(--ink-14);font:600 12.5px/1 'Pretendard',sans-serif;font-family:inherit">
+            ${Object.entries(SHIP_STATUS_LABEL).map(([v, label]) =>
+              `<option value="${v}" ${v === shipStatus ? 'selected' : ''}>${label}</option>`).join('')}
+          </select>
+        </td>
+        <td>
+          <select id="courier-${o.id}" style="padding:6px 8px;border-radius:7px;border:1.5px solid var(--ink-14);font:400 12.5px/1 'Pretendard',sans-serif;font-family:inherit">
+            <option value="">선택</option>
+            ${COURIERS.map(c => `<option value="${c}" ${o.courier === c ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </td>
+        <td><input id="tracking-${o.id}" type="text" value="${o.tracking_number || ''}" placeholder="운송장번호" style="width:130px;padding:6px 8px;border-radius:7px;border:1.5px solid var(--ink-14);font:400 12.5px/1 'Pretendard',sans-serif;font-family:inherit"></td>
+        <td style="white-space:nowrap">
+          <button class="act-btn green" onclick="saveShipping('${o.id}')">저장</button>
+          <button class="act-btn" style="background:var(--red-bg);color:var(--red)" onclick="openRefundModal('${o.id}')">환불</button>
+        </td>
+      </tr>`
+    }).join('')
+  }
+
+  /* 배송 시작 메일 — 운송장을 넣어도 구매자가 모르면 "언제 와요?" 문의가 전부 운영자에게 온다.
+     메일 실패가 저장을 되돌리면 안 되므로 조용히 로그만 남긴다. */
+  async function notifyShipped(orderId) {
+    try {
+      const { data: sess } = await supabase.auth.getSession()
+      const token = sess?.session?.access_token
+      if (!token) return
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/notify-shipped', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ orderId }),
+      })
+      if (!res.ok) console.error('배송 메일 발송 실패:', orderId, await res.text())
+    } catch (e) {
+      console.error('배송 메일 호출 실패:', orderId, e)
+    }
+  }
+
+  window.saveShipping = async function(orderId, silent) {
+    const shipping_status = document.getElementById(`ship-status-${orderId}`).value
+    const courier = document.getElementById(`courier-${orderId}`).value
+    const tracking_number = document.getElementById(`tracking-${orderId}`).value.trim()
+
+    // 저장 전 값과 비교해, 운송장이 "새로" 입력된 건에만 메일을 보낸다.
+    // 안 그러면 전체 저장을 누를 때마다 구매자에게 같은 메일이 반복해서 간다.
+    const prev = (window._shipSnapshot || {})[orderId] || {}
+    const isNewTracking = !!tracking_number && tracking_number !== (prev.tracking_number || '')
+
+    const { data, error } = await supabase
+      .from('orders')
+      .update({ shipping_status, courier: courier || null, tracking_number: tracking_number || null })
+      .eq('id', orderId)
+      .select()
+
+    if (!error && data && data.length > 0 && isNewTracking) {
+      if (!window._shipSnapshot) window._shipSnapshot = {}
+      window._shipSnapshot[orderId] = { tracking_number }
+      notifyShipped(orderId)
+    }
+
+    if (silent) {
+      if (error) return { ok: false, msg: error.message }
+      if (!data || data.length === 0) return { ok: false, msg: '권한 문제로 저장되지 않음' }
+      return { ok: true }
+    }
+
+    if (error) {
+      alert('저장에 실패했습니다: ' + error.message)
+    } else if (!data || data.length === 0) {
+      // RLS 정책 때문에 조용히 0건 업데이트된 경우 (에러는 안 나지만 실제로 저장 안 됨)
+      alert('배송 정보가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원(vingly.official@gmail.com)으로 문의해주세요.')
+      console.error('[Vingly] orders UPDATE 0건 — brand_can_update_own_orders RLS 정책 확인 필요')
+    } else {
+      showToast('배송 정보가 저장됐습니다 ✓')
+      loadOrders()
+    }
+  }
+
+  // 화면에 보이는 주문들의 배송정보를 한 번에 저장 — 여러 건 처리 시 매번 저장 버튼 누르는 불편 해소
+  window.saveAllShipping = async function() {
+    const rows = [...document.querySelectorAll('[id^="ship-status-"]')]
+    if (rows.length === 0) { alert('저장할 주문이 없습니다.'); return }
+
+    const btn = document.getElementById('save-all-shipping-btn')
+    if (btn) { btn.textContent = '저장 중...'; btn.disabled = true }
+
+    const orderIds = rows.map(el => el.id.replace('ship-status-', ''))
+    const results = await Promise.all(orderIds.map(id => saveShipping(id, true)))
+    const failed = results.filter(r => !r.ok)
+
+    if (btn) { btn.textContent = '전체 저장'; btn.disabled = false }
+
+    if (failed.length === 0) {
+      showToast(`${orderIds.length}건의 배송 정보가 저장됐습니다 ✓`)
+    } else {
+      alert(`${orderIds.length - failed.length}건 저장 완료, ${failed.length}건 실패했습니다.\n\n실패 사유: ${failed[0].msg}`)
+    }
+    loadOrders()
+  }
+
+  let _reportsCache = {}
+
+  // ── 환불 처리 ──
+  // 실제 결제 취소(돈)는 Toss 대시보드에서 수동 처리하고, 여기서는 Vingly 내부 기록을 맞춘다.
+  // 단순변심(구매자 배송비 부담)과 상품하자(판매자 부담)는 법적 취급이 달라 반드시 구분 기록.
+  window.openRefundModal = function(orderId) {
+    document.getElementById('refundModal').dataset.orderId = orderId
+    document.getElementById('refund_type').value = ''
+    document.getElementById('refund_reason').value = ''
+    document.getElementById('refund_err').style.display = 'none'
+    document.getElementById('refund_type_hint').style.display = 'none'
+    document.getElementById('refundModal').style.display = 'flex'
+  }
+
+  window.closeRefundModal = function() {
+    document.getElementById('refundModal').style.display = 'none'
+  }
+
+  window.onRefundTypeChange = function() {
+    const v = document.getElementById('refund_type').value
+    const hint = document.getElementById('refund_type_hint')
+    const HINTS = {
+      change_of_mind: '단순변심은 수령 후 <strong>7일 이내</strong>만 가능하며, 반품 배송비는 <strong>구매자 부담</strong>입니다.',
+      defect: '상품 하자는 수령일로부터 <strong>3개월 이내</strong>(하자를 안 날로부터 30일) 가능하며, 배송비는 <strong>판매자 부담</strong>입니다.',
+      not_delivered: '미배송 건은 전액 환불 대상이며 배송비는 <strong>판매자 부담</strong>입니다.',
+      wrong_item: '오배송은 판매자 귀책으로 배송비 <strong>판매자 부담</strong>입니다.',
+      seller_cancel: '판매자 사정에 의한 취소입니다. 반복 시 판매가 제한될 수 있습니다.',
+      other: '기타 사유는 상세 내용을 반드시 남겨주세요.',
+    }
+    if (v && HINTS[v]) {
+      hint.innerHTML = HINTS[v]
+      hint.style.display = 'block'
+    } else {
+      hint.style.display = 'none'
+    }
+  }
+
+  window.confirmRefund = async function() {
+    const orderId = document.getElementById('refundModal').dataset.orderId
+    const cancelType = document.getElementById('refund_type').value
+    const cancelReason = document.getElementById('refund_reason').value.trim()
+    const errEl = document.getElementById('refund_err')
+
+    if (!cancelType) {
+      errEl.textContent = '환불 유형을 선택해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+    if (cancelType === 'other' && !cancelReason) {
+      errEl.textContent = '기타 사유는 상세 내용을 입력해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+
+    const btn = document.getElementById('refund_submit_btn')
+    btn.textContent = '처리 중...'
+    btn.disabled = true
+
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) { alert('로그인이 만료됐습니다. 다시 로그인해주세요.'); return }
+
+    try {
+      // 토스 IP 정책상 대한민국에서 온 요청만 통과한다. Supabase는 부르는 사람과 가까운 지역에서
+      // 함수를 실행하므로, 해외 접속자도 서울(ap-northeast-2)에서 돌도록 고정한다.
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/refund-order?forceFunctionRegion=ap-northeast-2', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI',
+          'Authorization': 'Bearer ' + session.access_token
+        },
+        body: JSON.stringify({ orderId, cancelType, cancelReason })
+      })
+      const data = await res.json().catch(() => ({}))
+
+      btn.textContent = '환불 처리하기'
+      btn.disabled = false
+
+      if (!res.ok) {
+        // 토스 결제취소 자체가 실패한 경우 — 정산은 그대로 유지되므로 재시도 가능
+        errEl.innerHTML = (data.message || '환불 처리에 실패했습니다.') +
+          '<br><span style="font-weight:500">결제 취소가 완료되지 않아 주문은 그대로 유지됩니다. 잠시 후 다시 시도하거나 문제가 반복되면 고객지원으로 문의해주세요.</span>'
+        errEl.style.display = 'block'
+        return
+      }
+      closeRefundModal()
+      if (data.warning) {
+        alert('⚠️ ' + data.warning)
+      } else {
+        alert('환불이 완료됐습니다.\n\n구매자에게 결제 취소가 처리됐으며, 해당 주문의 정산도 무효 처리됐습니다.\n※ 카드사에 따라 실제 환급까지 영업일 기준 3~5일이 소요될 수 있습니다.')
+      }
+      loadOrders()
+    } catch (e) {
+      btn.textContent = '환불 처리하기'
+      btn.disabled = false
+      errEl.textContent = '네트워크 오류: ' + e.message
+      errEl.style.display = 'block'
+    }
+  }
+
+  async function loadReports() {
+    const user = window._vinglyUser
+    if (!user) { hideLoading('brand-report-empty'); return }
+    // 이 브랜드의 주문에 대한 신고만 조회 (다른 브랜드 신고 내역 노출 방지)
+    const { data: myOrderIds } = await supabase.from('orders').select('id').eq('brand', user.id)
+    const orderIdList = (myOrderIds || []).map(o => o.id)
+    if (!orderIdList.length) {
+      hideLoading('brand-report-empty')
+      const emptyEl0 = document.getElementById('brand-report-empty')
+      const wrapEl0 = document.getElementById('brand-report-wrap')
+      if (emptyEl0) emptyEl0.style.display = 'block'
+      if (wrapEl0) wrapEl0.style.display = 'none'
+      return
+    }
+    const { data: reports } = await supabase.from('reports').select('*').in('order_id', orderIdList).order('created_at', { ascending: false })
+    const allReports = reports || []
+
+    let orderRefMap = {}
+    if (allReports.length) {
+      const orderIds = [...new Set(allReports.map(r => r.order_id).filter(Boolean))]
+      if (orderIds.length) {
+        const { data: refOrders } = await supabase.from('orders').select('id,toss_order_id').in('id', orderIds)
+        ;(refOrders || []).forEach(o => { orderRefMap[o.id] = o.toss_order_id })
+      }
+    }
+
+    hideLoading('brand-report-empty')
+    const emptyEl = document.getElementById('brand-report-empty')
+    const wrap = document.getElementById('brand-report-wrap')
+    const countEl = document.getElementById('brand-report-count')
+    const pendingCount = allReports.filter(r => r.status === 'pending' || r.status === 'reviewing').length
+    if (countEl) countEl.textContent = `미처리 ${pendingCount}건`
+
+    const hasReports = allReports.length > 0
+    if (emptyEl) emptyEl.style.display = hasReports ? 'none' : 'block'
+    if (wrap) wrap.style.display = hasReports ? 'block' : 'none'
+    if (!hasReports) return
+
+    const statusLabel = { pending: '접수됨', reviewing: '확인중', resolved: '처리완료', dismissed: '기각' }
+    const reasonLabel = { '상품 미배송': '📦 미배송', '상품 불량': '⚠️ 상품불량', '설명과 다름': '❓ 설명 상이', '환불 요청': '💸 환불요청', '기타': '기타' }
+
+    // 상세보기 모달에서 쓸 수 있도록 캐싱
+    _reportsCache = {}
+    allReports.forEach(r => { _reportsCache[r.id] = { ...r, orderRef: orderRefMap[r.order_id] || '-' } })
+
+    const now = Date.now()
+
+    document.getElementById('brand-report-tbody').innerHTML = allReports.map(r => {
+      const desc = r.description || ''
+      const descShort = desc.length > 28 ? desc.slice(0, 28) + '…' : desc
+      const isPending = r.status === 'pending' || r.status === 'reviewing'
+
+      // 주문번호는 뒷자리만 — 전체는 상세보기에서 확인 (모바일에서 자리를 다 차지하던 문제)
+      const fullRef = orderRefMap[r.order_id] || '-'
+      const shortRef = fullRef.length > 12 ? '…' + fullRef.slice(-8) : fullRef
+
+      // 접수 후 3일 경과한 미처리 건은 눈에 띄게 표시 (전자상거래법상 3영업일 내 처리 의무)
+      const daysPassed = r.created_at ? Math.floor((now - new Date(r.created_at).getTime()) / 86400000) : 0
+      const overdue = isPending && daysPassed >= 3
+      const overdueChip = overdue
+        ? `<div style="margin-top:4px"><span style="font-size:10.5px;background:var(--red-bg);color:var(--red);padding:2px 6px;border-radius:4px;font-weight:800">🚨 ${daysPassed}일 경과</span></div>`
+        : ''
+
+      return `
+      <tr style="${overdue ? 'background:rgba(153,27,27,.04)' : ''}">
+        <td class="td-m" style="white-space:nowrap">${r.created_at ? new Date(r.created_at).toLocaleDateString('ko-KR') : '-'}${overdueChip}</td>
+        <td class="td-m" title="${fullRef}" style="white-space:nowrap">${shortRef}</td>
+        <td class="td-b" style="white-space:nowrap">${reasonLabel[r.reason] || r.reason}</td>
+        <td style="max-width:200px;white-space:normal">
+          ${desc ? `${descShort} <button onclick="openReportDetail('${r.id}')" style="border:none;background:var(--blue-bg);color:var(--blue);font:700 11px/1 'Pretendard',sans-serif;padding:3px 8px;border-radius:5px;cursor:pointer;margin-left:4px;white-space:nowrap">전체보기</button>` : '<span style="color:var(--ink-40)">내용 없음</span>'}
+        </td>
+        <td style="white-space:nowrap">${r.reporter_phone || '-'}</td>
+        <td><span class="badge ${isPending ? 'bam' : 'bg'}">${statusLabel[r.status] || r.status}</span></td>
+        <td style="white-space:nowrap">
+          ${isPending
+            ? `<button class="act-btn green" onclick="resolveReport('${r.id}')" title="이 신고를 처리 완료 상태로 변경합니다">✓ 완료 처리</button>`
+            : `<span style="font-size:11.5px;color:var(--ink-40)">${r.resolved_at ? new Date(r.resolved_at).toLocaleDateString('ko-KR') + ' 처리' : '처리됨'}</span>`}
+        </td>
+      </tr>`
+    }).join('')
+  }
+
+  window.openReportDetail = function(reportId) {
+    const r = _reportsCache[reportId]
+    if (!r) return
+    const statusLabel = { pending: '접수됨', reviewing: '확인중', resolved: '처리완료', dismissed: '기각' }
+    const isPending = r.status === 'pending' || r.status === 'reviewing'
+    const daysPassed = r.created_at ? Math.floor((Date.now() - new Date(r.created_at).getTime()) / 86400000) : 0
+
+    document.getElementById('reportDetailBody').innerHTML = `
+      ${isPending && daysPassed >= 3 ? `<div style="background:var(--red-bg);color:var(--red);padding:10px 12px;border-radius:8px;font:700 12.5px/1.5 'Pretendard',sans-serif;margin-bottom:16px">🚨 접수 후 ${daysPassed}일 경과 — 전자상거래법상 3영업일 이내 처리해야 합니다</div>` : ''}
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><div style="font:600 11.5px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:4px">접수일</div><div style="font:500 13.5px/1 'Pretendard',sans-serif">${r.created_at ? new Date(r.created_at).toLocaleString('ko-KR') : '-'}</div></div>
+        <div><div style="font:600 11.5px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:4px">주문번호</div><div style="font:500 13px/1.4 'Pretendard',sans-serif;word-break:break-all">${r.orderRef}</div></div>
+        <div><div style="font:600 11.5px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:4px">신고 사유</div><div style="font:700 13.5px/1 'Pretendard',sans-serif">${r.reason || '-'}</div></div>
+        <div><div style="font:600 11.5px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:4px">상세 내용</div><div style="font:400 13.5px/1.7 'Pretendard',sans-serif;background:var(--ink-07);padding:12px 14px;border-radius:8px;white-space:pre-wrap">${r.description || '(작성된 내용 없음)'}</div></div>
+        <div><div style="font:600 11.5px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:4px">신고자 연락처</div><div style="font:500 13.5px/1 'Pretendard',sans-serif">${r.reporter_phone || '-'}</div></div>
+        <div><div style="font:600 11.5px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:4px">상태</div><div><span class="badge ${isPending ? 'bam' : 'bg'}">${statusLabel[r.status] || r.status}</span></div></div>
+      </div>
+      ${isPending ? `<button onclick="resolveReport('${r.id}'); closeReportDetail()" style="width:100%;margin-top:20px;padding:12px;border-radius:10px;border:none;background:var(--green);color:#fff;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer">✓ 완료 처리하기</button>` : ''}
+    `
+    document.getElementById('reportDetailModal').style.display = 'flex'
+  }
+
+  window.closeReportDetail = function() {
+    document.getElementById('reportDetailModal').style.display = 'none'
+  }
+
+  window.resolveReport = async function(reportId) {
+    // 되돌릴 수 없는 작업이므로 무엇이 일어나는지 명확히 알리고 확인받는다
+    if (!confirm('이 신고를 처리 완료로 변경할까요?\n\n구매자와의 문제를 실제로 해결하신 뒤에 눌러주세요.\n(환불이 필요한 건이라면 주문 관리에서 환불 처리를 먼저 해주세요)\n\n※ 완료 처리 후에는 되돌릴 수 없습니다.')) return
+
+    const { data, error } = await supabase
+      .from('reports')
+      .update({ status: 'resolved', resolved_at: new Date().toISOString() })
+      .eq('id', reportId)
+      .select()
+    if (error) {
+      alert('처리 실패: ' + error.message)
+    } else if (!data || data.length === 0) {
+      alert('신고 처리가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원(vingly.official@gmail.com)으로 문의해주세요.')
+      console.error('[Vingly] reports UPDATE 0건 — brand_can_update_own_reports RLS 정책 확인 필요')
+    } else {
+      showToast('신고가 처리 완료로 변경됐습니다 ✓')
+      loadReports()
+      loadHomeSummary()
+    }
+  }
+
+  let _samplesCache = [], _sampleProductMap = {}, _sampleCreatorMap = {}, _sampleCreatorInfoMap = {}, _sampleCreatorChannelsMap = {}, _sampleCreatorGradeMap = {}
+
+  async function loadSamples() {
+    const user = window._vinglyUser
+    if (!user) { hideLoading('sample-empty'); return }
+    const { data: samples } = await supabase
+      .from('samples')
+      .select('*')
+      .eq('brand', user.id)
+      .order('created_at', { ascending: false })
+    const allSamples = samples || []
+
+    let productMap = {}, creatorMap = {}, creatorInfoMap = {}, creatorChannelsMap = {}
+    if (allSamples.length) {
+      const productIds = [...new Set(allSamples.map(s => s.product).filter(Boolean))]
+      const creatorIds = [...new Set(allSamples.map(s => s.creator).filter(Boolean))]
+      if (productIds.length) {
+        const { data: prods } = await supabase.from('products').select('id,name').in('id', productIds)
+        ;(prods || []).forEach(p => { productMap[p.id] = p.name })
+      }
+      if (creatorIds.length) {
+        const { data: creators } = await supabase.from('users').select('id,company_name,follower_count,channel_url,category,test_grade_override').in('id', creatorIds)
+        ;(creators || []).forEach(c => {
+          creatorMap[c.id] = c.company_name
+          creatorInfoMap[c.id] = c
+        })
+        const { data: channels } = await supabase.from('creator_channels').select('*').in('creator', creatorIds)
+        ;(channels || []).forEach(ch => {
+          if (!creatorChannelsMap[ch.creator]) creatorChannelsMap[ch.creator] = []
+          creatorChannelsMap[ch.creator].push(ch)
+        })
+      }
+
+      // 등급 기반 신청 우선순위 정렬 + 공식 파트너 뱃지 표시 — 재고 부족할 때 상위 등급 크리에이터 요청이 먼저 보이도록
+      // (승인/거절은 여전히 브랜드가 직접 결정, 이건 검토 순서/표시만 조정)
+      try {
+        const { data: gradeRows } = await supabase.from('creator_grades').select('id, name, min_sales, sample_priority, show_badge, commission_bonus_pct').order('min_sales', { ascending: false })
+        const grades = gradeRows || []
+        const priorityCache = {}
+        const gradeInfoCache = {}
+        for (const cid of creatorIds) {
+          const overrideId = creatorInfoMap[cid]?.test_grade_override
+          let g
+          if (overrideId) {
+            g = grades.find(g => g.id === overrideId)
+          }
+          if (!g) {
+            const { count } = await supabase.from('orders').select('id, links!inner(creator)', { count: 'exact', head: true }).eq('links.creator', cid).in('status', ['confirmed', 'settled'])
+            const salesCount = count || 0
+            g = grades.find(g => salesCount >= g.min_sales)
+          }
+          g = g || { sample_priority: 0, show_badge: false, name: 'New' }
+          priorityCache[cid] = g.sample_priority || 0
+          gradeInfoCache[cid] = g
+        }
+        _sampleCreatorGradeMap = gradeInfoCache
+        allSamples.sort((a, b) => {
+          const aPending = a.status === 'requested' ? 1 : 0
+          const bPending = b.status === 'requested' ? 1 : 0
+          if (aPending !== bPending) return bPending - aPending // 대기중인 신청을 위로
+          if (aPending && bPending) {
+            const pDiff = (priorityCache[b.creator] || 0) - (priorityCache[a.creator] || 0)
+            if (pDiff !== 0) return pDiff // 대기중인 것끼리는 등급 우선순위 높은 순
+          }
+          return new Date(b.created_at) - new Date(a.created_at)
+        })
+      } catch (e) {
+        console.error('샘플 우선순위 정렬 실패, 기본 정렬로 표시:', e)
+      }
+    }
+
+    _samplesCache = allSamples
+    _sampleProductMap = productMap
+    _sampleCreatorMap = creatorMap
+    _sampleCreatorInfoMap = creatorInfoMap
+    _sampleCreatorChannelsMap = creatorChannelsMap
+    renderSamples(allSamples, productMap, creatorMap, creatorInfoMap, creatorChannelsMap)
+  }
+
+  function renderSamples(samples, productMap, creatorMap, creatorInfoMap, creatorChannelsMap) {
+    hideLoading('sample-empty')
+    const emptyEl = document.getElementById('sample-empty')
+    const wrap = document.getElementById('sample-table-wrap')
+    const hasSamples = samples.length > 0
+    if (emptyEl) emptyEl.style.display = hasSamples ? 'none' : 'block'
+    if (wrap) wrap.style.display = hasSamples ? 'block' : 'none'
+    if (!hasSamples) return
+
+    const statusLabel = { requested: '신청됨', approved: '승인됨', rejected: '거절됨', sent: '발송완료' }
+    const statusBadge = { requested: 'bam', approved: 'bg', rejected: 'br', sent: 'bg' }
+
+    document.getElementById('sample-tbody').innerHTML = samples.map(s => {
+      const info = creatorInfoMap[s.creator] || {}
+      const channels = (creatorChannelsMap && creatorChannelsMap[s.creator]) || []
+      const catText = info.category ? `${info.category}` : ''
+
+      // https:// 없이 저장된 URL은 브라우저가 상대경로로 해석해 사이트 내부로 튕기므로 보정.
+      // 단 "11" 같은 값은 브라우저가 IP로 해석해 엉뚱한 곳으로 가므로, 도메인 형태가 아니면 링크를 만들지 않음.
+      const normalizeUrl = (u) => {
+        if (!u) return ''
+        let t = String(u).trim()
+        if (!t) return ''
+        if (!/^https?:\/\//i.test(t)) t = 'https://' + t.replace(/^\/+/, '')
+        try {
+          const host = new URL(t).hostname
+          if (!host || !host.includes('.') || !/[a-z]/i.test(host)) return ''
+          return t
+        } catch (e) { return '' }
+      }
+
+      let channelsHtml
+      if (channels.length > 0) {
+        channelsHtml = channels.map(ch => {
+          const followerTxt = ch.follower_count != null ? Number(ch.follower_count).toLocaleString() + '명' : '팔로워 미등록'
+          const href = normalizeUrl(ch.url)
+          const link = href
+            ? `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:underline">보기</a>`
+            : `<span style="color:var(--ink-40)" title="크리에이터가 올바른 채널 주소를 등록하지 않았습니다">URL 미등록</span>`
+          return `${ch.platform} ${followerTxt} ${link}`
+        }).join('<br>')
+      } else {
+        const followerText = info.follower_count != null ? `팔로워 ${Number(info.follower_count).toLocaleString()}명` : '채널 정보 없음'
+        const href = normalizeUrl(info.channel_url)
+        const channelLink = href
+          ? `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);text-decoration:underline">채널 보기</a>`
+          : (info.channel_url ? `<span style="color:var(--ink-40)">URL 미등록</span>` : '')
+        channelsHtml = `${followerText} ${channelLink}`
+      }
+
+      // 등급을 항상 표시 — 정렬이 등급순인데 등급이 안 보이면 왜 이 순서인지 알 수 없음
+      const grade = _sampleCreatorGradeMap[s.creator]
+      const gradeName = grade?.name || 'New'
+      const isPartner = !!grade?.show_badge
+      const gradeChip = isPartner
+        ? `<span title="${gradeName} 등급 · 공식 파트너" style="font-size:11px;background:linear-gradient(135deg,#00B37E,#C9911D);color:#fff;padding:2px 7px;border-radius:5px;font-weight:800;vertical-align:middle">👑 ${gradeName}</span>`
+        : `<span title="${gradeName} 등급" style="font-size:11px;background:var(--ink-07);color:var(--ink-70);padding:2px 7px;border-radius:5px;font-weight:700;vertical-align:middle">${gradeName}</span>`
+
+      return `
+      <tr id="sample-row-${s.id}">
+        <td>${s.created_at ? new Date(s.created_at).toLocaleDateString('ko-KR') : '-'}</td>
+        <td>
+          <div class="td-b">${creatorMap[s.creator] || '-'} ${gradeChip}</div>
+          <div style="font-size:11.5px;color:var(--ink-40);margin-top:2px">${catText}</div>
+          <div style="font-size:11.5px;color:var(--ink-40);margin-top:2px;line-height:1.6">${channelsHtml}</div>
+        </td>
+        <td>${productMap[s.product] || '-'}</td>
+        <td class="td-m" style="max-width:180px;white-space:normal">${s.shipping_address || '-'}</td>
+        <td>
+          <span class="badge ${statusBadge[s.status] || 'bg'}">${statusLabel[s.status] || s.status}</span>
+          ${s.status === 'rejected' && s.brand_note ? `<div style="font-size:12.5px;font-weight:600;color:#C0392B;margin-top:6px;padding:4px 8px;background:rgba(192,57,43,.08);border-radius:6px;display:inline-block">사유: ${s.brand_note}</div>` : ''}
+        </td>
+        <td>${s.tracking_number ? `${s.courier || ''} ${s.tracking_number}`.trim() : '-'}</td>
+        <td id="sample-actions-${s.id}">
+          ${s.status === 'requested'
+            ? `<button class="act-btn green" onclick="setSampleStatus('${s.id}','approved')">승인</button>
+               <button class="act-btn red" onclick="setSampleStatus('${s.id}','rejected')">거절</button>`
+            : s.status === 'approved'
+              ? `<button class="act-btn green" onclick="markSampleSent('${s.id}')">발송 처리</button>`
+              : '-'}
+        </td>
+      </tr>`
+    }).join('')
+  }
+
+  function patchSampleRow(sampleId, changes) {
+    const idx = _samplesCache.findIndex(s => s.id === sampleId)
+    if (idx === -1) return
+    _samplesCache[idx] = { ..._samplesCache[idx], ...changes }
+    renderSamples(_samplesCache, _sampleProductMap, _sampleCreatorMap, _sampleCreatorInfoMap, _sampleCreatorChannelsMap)
+  }
+
+  window.openRejectModal = function(sampleId) {
+    const modal = document.getElementById('rejectModal')
+    if (!modal) return
+    modal.dataset.sampleId = sampleId
+    document.getElementById('reject_reason_select').value = ''
+    document.getElementById('reject_reason_etc').value = ''
+    document.getElementById('reject_etc_wrap').style.display = 'none'
+    document.getElementById('reject_err').style.display = 'none'
+    modal.style.display = 'flex'
+  }
+
+  window.closeRejectModal = function() {
+    const modal = document.getElementById('rejectModal')
+    if (modal) modal.style.display = 'none'
+  }
+
+  window.onRejectReasonChange = function() {
+    const val = document.getElementById('reject_reason_select').value
+    document.getElementById('reject_etc_wrap').style.display = val === '기타' ? 'block' : 'none'
+  }
+
+  window.confirmReject = function() {
+    const sel = document.getElementById('reject_reason_select').value
+    const etc = document.getElementById('reject_reason_etc').value.trim()
+    const errEl = document.getElementById('reject_err')
+
+    if (!sel) {
+      errEl.textContent = '거절 사유를 선택해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+    if (sel === '기타' && !etc) {
+      errEl.textContent = '기타 사유를 입력해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+
+    const note = sel === '기타' ? etc : sel
+    const sampleId = document.getElementById('rejectModal').dataset.sampleId
+    closeRejectModal()
+    setSampleStatus(sampleId, 'rejected', note)
+  }
+
+  window.setSampleStatus = async function(sampleId, status, rejectNote) {
+    // 거절은 모달에서 사유를 받아 다시 호출됨 (rejectNote가 넘어옴)
+    if (status === 'rejected' && rejectNote === undefined) {
+      openRejectModal(sampleId)
+      return
+    }
+    const brand_note = status === 'rejected' ? (rejectNote || null) : null
+
+    // 낙관적 업데이트 — 버튼을 바로 처리중 표시로 바꿔서 반응이 즉시 보이게
+    const actionsEl = document.getElementById(`sample-actions-${sampleId}`)
+    if (actionsEl) actionsEl.innerHTML = '처리 중...'
+
+    const updatePayload = { status }
+    if (status === 'rejected') updatePayload.brand_note = brand_note || null
+
+    const { data, error } = await supabase.from('samples').update(updatePayload).eq('id', sampleId).select()
+    if (error) {
+      alert('처리 실패: ' + error.message)
+      loadSamples()
+    } else if (!data || data.length === 0) {
+      alert('샘플 처리가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원(vingly.official@gmail.com)으로 문의해주세요.')
+      console.error('[Vingly] samples UPDATE 0건 — brand_can_update_own_product_samples RLS 정책 확인 필요')
+      loadSamples()
+    } else {
+      showToast(status === 'approved' ? '샘플 신청을 승인했습니다 ✓' : `샘플 신청을 거절했습니다${brand_note ? ' (사유: ' + brand_note + ')' : ''}`)
+      patchSampleRow(sampleId, updatePayload)
+    }
+  }
+
+  window.markSampleSent = async function(sampleId) {
+    const tracking = prompt('운송장번호를 입력해주세요 (발송 처리를 위해 필수 입력입니다)')
+    if (tracking === null) return // 취소 시 처리 중단
+    if (tracking.trim() === '') {
+      alert('운송장번호를 입력해야 발송 처리가 됩니다.')
+      return // 빈 값이면 처리 중단
+    }
+
+    const actionsEl = document.getElementById(`sample-actions-${sampleId}`)
+    if (actionsEl) actionsEl.innerHTML = '처리 중...'
+
+    const trackingValue = tracking.trim()
+    const { data, error } = await supabase
+      .from('samples')
+      .update({ status: 'sent', tracking_number: trackingValue })
+      .eq('id', sampleId)
+      .select()
+    if (error) {
+      alert('처리 실패: ' + error.message)
+      loadSamples()
+    } else if (!data || data.length === 0) {
+      alert('발송 처리가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원(vingly.official@gmail.com)으로 문의해주세요.')
+      console.error('[Vingly] samples UPDATE 0건(발송) — brand_can_update_own_product_samples RLS 정책 확인 필요')
+      loadSamples()
+    } else {
+      showToast('발송 처리됐습니다 ✓')
+      patchSampleRow(sampleId, { status: 'sent', tracking_number: trackingValue })
+    }
+  }
+
+  window.editProduct = function(id) {
+    const p = (window._products || []).find(x => x.id === id)
+    if (!p) return
+    editingProductId = id
+    uploadedImages = [...(p.images || [null, null, null])]
+    while (uploadedImages.length < 3) uploadedImages.push(null)
+    document.getElementById('modal-title').textContent = '📦 제품 수정'
+    document.getElementById('saveBtn').textContent = '수정 저장'
+    document.getElementById('p_name').value = p.name
+    document.getElementById('p_price').value = p.price
+    document.getElementById('p_stock').value = p.stock || ''
+    document.getElementById('p_category').value = p.category
+    document.getElementById('p_commission').value = p.commission_rate
+    document.getElementById('p_desc').value = p.description || ''
+    document.getElementById('p_target').value = p.target_audience || ''
+    document.getElementById('p_creator_msg').value = p.creator_message || ''
+    document.getElementById('p_return_policy').value = p.return_policy || ''
+    document.getElementById('p_manufacturer').value = p.manufacturer || ''
+    document.getElementById('p_origin').value = p.origin || ''
+    document.getElementById('p_manufacture_info').value = p.manufacture_info || ''
+    document.getElementById('p_as_contact').value = p.as_contact || ''
+    document.getElementById('p_warranty').value = p.warranty || ''
+    document.getElementById('p_sample_available').checked = !!p.sample_available
+    document.getElementById('p_sample_qty').value = p.sample_qty || ''
+    document.getElementById('p_sample_min_followers').value = p.sample_min_followers || ''
+    document.getElementById('p_sample_deadline').value = p.sample_deadline || ''
+    updateGradeBonusHint()
+    {
+      const deadlineEl = document.getElementById('p_sample_deadline')
+      const maxDate = new Date(); maxDate.setFullYear(maxDate.getFullYear() + 2)
+      deadlineEl.min = new Date().toISOString().slice(0, 10)
+      deadlineEl.max = maxDate.toISOString().slice(0, 10)
+    }
+    toggleSampleFields(!!p.sample_available)
+    uploadedImages.forEach((url, i) => {
+      const slot = document.getElementById(`slot-${i}`)
+      const existing = slot.querySelector('img.preview')
+      if (existing) existing.remove()
+      if (url) {
+        const img = document.createElement('img')
+        img.src = url; img.className = 'preview'
+        slot.appendChild(img)
+      }
+    })
+    const kpList = document.getElementById('kp-list')
+    kpList.innerHTML = ''
+    const kps = p.key_points && p.key_points.length > 0 ? p.key_points : ['', '']
+    kps.forEach(kp => {
+      const row = document.createElement('div')
+      row.className = 'kp-row'
+      row.innerHTML = `<input class="kp-input" placeholder="핵심 포인트 입력" maxlength="50" value="${kp}"><button class="kp-del" onclick="removeKP(this)">✕</button>`
+      kpList.appendChild(row)
+    })
+    document.getElementById('productModal').style.display = 'flex'
+  }
+
+  window.saveProduct = async function() {
+    const name = document.getElementById('p_name').value.trim()
+    const price = parseInt(document.getElementById('p_price').value)
+    const stock = parseInt(document.getElementById('p_stock').value) || 0
+    const category = document.getElementById('p_category').value
+    const commission = parseFloat(document.getElementById('p_commission').value)
+    const desc = document.getElementById('p_desc').value.trim()
+    const target = document.getElementById('p_target').value.trim()
+    const creatorMsg = document.getElementById('p_creator_msg').value.trim()
+    const returnPolicy = document.getElementById('p_return_policy').value.trim()
+    const manufacturer = document.getElementById('p_manufacturer').value.trim()
+    const origin = document.getElementById('p_origin').value.trim()
+    const manufactureInfo = document.getElementById('p_manufacture_info').value.trim()
+    const asContact = document.getElementById('p_as_contact').value.trim()
+    const warranty = document.getElementById('p_warranty').value.trim()
+    const kps = [...document.querySelectorAll('.kp-input')].map(i => i.value.trim()).filter(Boolean)
+    const sampleAvailable = document.getElementById('p_sample_available').checked
+    const sampleQty = parseInt(document.getElementById('p_sample_qty').value) || null
+    const sampleMinFollowers = parseInt(document.getElementById('p_sample_min_followers').value) || null
+    const sampleDeadline = document.getElementById('p_sample_deadline').value || null
+    const errEl = document.getElementById('product_err')
+
+    if (!name || !price || !category || !commission) {
+      errEl.textContent = '필수 항목을 모두 입력해주세요.'; errEl.style.display = 'block'; return
+    }
+    if (commission < 10) {
+      errEl.textContent = '크리에이터 수수료율은 최소 10% 이상이어야 합니다. (업계 표준 기준 — 너무 낮으면 크리에이터가 판매하지 않습니다)'
+      errEl.style.display = 'block'
+      return
+    }
+    if (commission > 50) {
+      errEl.textContent = '크리에이터 수수료율은 최대 50%까지 설정할 수 있습니다. 입력하신 값을 다시 확인해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+
+    const btn = document.getElementById('saveBtn')
+    btn.textContent = '저장 중...'; btn.style.opacity = '.7'; btn.style.pointerEvents = 'none'
+
+    const user = window._vinglyUser
+    if (!user) return
+
+    // 이 탭이 열려있는 동안 다른 탭에서 다른 계정으로 로그인했을 수 있음 —
+    // 그럴 경우 이 페이지에 저장된 내 정보(user.id)가 실제 로그인 계정과 달라질 수 있어 반드시 재확인
+    const { data: userCheck } = await supabase.auth.getUser()
+    const actualUid = userCheck?.user?.id
+    if (!actualUid || actualUid !== user.id) {
+      errEl.textContent = '로그인 정보가 바뀐 것 같아요. 다른 탭에서 다른 계정으로 로그인하지 않으셨나요? 이 페이지를 새로고침한 뒤 다시 시도해주세요.'
+      errEl.style.display = 'block'
+      btn.textContent = editingProductId ? '수정 저장' : '등록하기'; btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'
+      return
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const input = document.getElementById(`img-input-${i}`)
+      const file = input.files[0]
+      if (file) {
+        if (file.size > 8 * 1024 * 1024) {
+          errEl.textContent = `이미지 ${i+1}: 파일이 너무 큽니다. 다른 사진으로 시도해주세요.`; errEl.style.display = 'block'
+          btn.textContent = editingProductId ? '수정 저장' : '등록하기'; btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; return
+        }
+        const ext = file.name.split('.').pop()
+        const fileName = `${user.id}/${Date.now()}_${i}.${ext}`
+        const { error: ue } = await supabase.storage.from('products').upload(fileName, file, { upsert: true })
+        if (!ue) {
+          const { data: ud } = supabase.storage.from('products').getPublicUrl(fileName)
+          uploadedImages[i] = ud.publicUrl
+        }
+      }
+    }
+
+    const images = uploadedImages.filter(Boolean)
+    const image_url = images[0] || null
+    const productData = { name, price, stock, category, commission_rate: commission, description: desc, target_audience: target, creator_message: creatorMsg, return_policy: returnPolicy, manufacturer, origin, manufacture_info: manufactureInfo, as_contact: asContact, warranty, key_points: kps, images, image_url, status: 'active', sample_available: sampleAvailable, sample_qty: sampleQty, sample_min_followers: sampleMinFollowers, sample_deadline: sampleDeadline }
+
+    let error
+    let savedRows = null
+    if (editingProductId) {
+      const res = await supabase.from('products').update(productData).eq('id', editingProductId).select()
+      error = res.error
+      savedRows = res.data
+    } else {
+      const res = await supabase.from('products').insert({ ...productData, brand_user: user.id }).select()
+      error = res.error
+      savedRows = res.data
+    }
+
+    // RLS 정책 때문에 에러 없이 0건 처리되는 경우가 있어, 저장된 줄 알고 넘어가면 안 됨
+    if (!error && (!savedRows || savedRows.length === 0)) {
+      error = { message: '저장되지 않았습니다. 잠시 후 다시 시도해주시고, 반복되면 고객지원으로 문의해주세요.' }
+    }
+
+    btn.textContent = editingProductId ? '수정 저장' : '등록하기'; btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'
+
+    if (error) {
+      errEl.textContent = error.message.includes('PLAN_LIMIT_EXCEEDED')
+        ? `현재 플랜의 제품 등록 한도에 도달했습니다. 더 등록하려면 플랜 업그레이드가 필요해요.`
+        : '저장 실패: ' + error.message
+      errEl.style.display = 'block'
+      return
+    }
+    closeProductModal(); await loadProducts()
+  }
+
+  window.deleteProduct = async function(id) {
+    if (!confirm('이 제품을 삭제하시겠습니까?\n\n※ 주문·링크 이력이 있는 제품은 기록 보존을 위해 삭제할 수 없습니다.\n   이 경우 "판매중지"로 전환해주세요.')) return
+
+    const { error } = await supabase.from('products').delete().eq('id', id)
+
+    if (error) {
+      // 외래키 제약(주문/링크가 연결된 경우) — 거래기록 보존을 위해 삭제가 막히는 게 정상
+      const isFK = /foreign key|violates|23503/i.test(error.message || '')
+      if (isFK) {
+        if (confirm('이 제품은 주문 또는 링크 이력이 있어 삭제할 수 없습니다.\n(전자상거래법상 거래기록 보존 대상)\n\n대신 "판매중지" 상태로 전환할까요?\n판매중지하면 크리에이터·구매자에게 노출되지 않습니다.')) {
+          await toggleProductStatus(id, 'inactive')
+        }
+      } else {
+        alert('삭제에 실패했습니다: ' + error.message)
+      }
+      return
+    }
+    showToast('제품이 삭제됐습니다 ✓')
+    await loadProducts()
+  }
+
+  // 판매중지 / 재개 — 삭제가 불가능한 제품(거래이력 있음)의 대안이자 일시 품절 대응용
+  window.toggleProductStatus = async function(id, newStatus) {
+    const label = newStatus === 'inactive' ? '판매중지' : '판매재개'
+    const { data, error } = await supabase
+      .from('products')
+      .update({ status: newStatus })
+      .eq('id', id)
+      .select()
+
+    if (error) {
+      alert(label + ' 처리에 실패했습니다: ' + error.message)
+      return
+    }
+    if (!data || data.length === 0) {
+      alert(label + '이(가) 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원으로 문의해주세요.')
+      console.error('[Vingly] products UPDATE 0건 — RLS 정책 확인 필요')
+      return
+    }
+    showToast(`${label} 처리됐습니다 ✓`)
+    await loadProducts()
+  }
+
+  // 이미지 압축 — 긴 변 1600px 넘으면 리사이즈, JPEG 85% 품질로 재인코딩
+  function compressImage(file, maxDim = 1600, quality = 0.85) {
+    return new Promise((resolve) => {
+      if (!file.type.startsWith('image/')) { resolve(file); return }
+      const img = new Image()
+      const url = URL.createObjectURL(file)
+      img.onload = () => {
+        URL.revokeObjectURL(url)
+        let { width, height } = img
+        if (width <= maxDim && height <= maxDim && file.size <= 1.5 * 1024 * 1024) {
+          resolve(file) // 이미 충분히 작으면 그대로 사용
+          return
+        }
+        const scale = Math.min(1, maxDim / Math.max(width, height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(width * scale)
+        canvas.height = Math.round(height * scale)
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        canvas.toBlob((blob) => {
+          if (!blob) { resolve(file); return }
+          const newName = file.name.replace(/\.[^.]+$/, '') + '.jpg'
+          resolve(new File([blob], newName, { type: 'image/jpeg' }))
+        }, 'image/jpeg', quality)
+      }
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file) }
+      img.src = url
+    })
+  }
+
+  function setSlotFile(idx, file) {
+    // 실제 업로드 시점(saveProduct)에서 input.files를 그대로 읽으므로,
+    // DataTransfer를 이용해 압축된 파일을 input에 다시 넣어준다
+    const input = document.getElementById(`img-input-${idx}`)
+    const dt = new DataTransfer()
+    dt.items.add(file)
+    input.files = dt.files
+
+    const slot = document.getElementById(`slot-${idx}`)
+    let img = slot.querySelector('img.preview')
+    if (!img) { img = document.createElement('img'); img.className = 'preview'; slot.appendChild(img) }
+    const reader = new FileReader()
+    reader.onload = (e) => { img.src = e.target.result }
+    reader.readAsDataURL(file)
+  }
+
+  // 파일 여러 개를 빈 슬롯(우선) 또는 지정 슬롯부터 순서대로 채움
+  async function distributeFiles(fileList, startIdx = 0) {
+    const files = [...fileList].filter(f => f.type.startsWith('image/'))
+    if (!files.length) return
+
+    const tooLarge = files.filter(f => f.size > 15 * 1024 * 1024)
+    if (tooLarge.length) {
+      alert('일부 이미지가 너무 큽니다 (15MB 초과). 다른 사진으로 시도해주세요.')
+    }
+    const validFiles = files.filter(f => f.size <= 15 * 1024 * 1024)
+
+    // 빈 슬롯을 우선 채우되, 지정된 시작 위치도 존중
+    const order = [startIdx, 0, 1, 2].filter((v, i, arr) => arr.indexOf(v) === i)
+    const targetSlots = []
+    for (const i of order) {
+      if (targetSlots.length >= validFiles.length) break
+      const hasImage = document.getElementById(`slot-${i}`).querySelector('img.preview')
+      if (!hasImage || i === startIdx) targetSlots.push(i)
+    }
+    while (targetSlots.length < validFiles.length && targetSlots.length < 3) {
+      const next = [0, 1, 2].find(i => !targetSlots.includes(i))
+      if (next === undefined) break
+      targetSlots.push(next)
+    }
+
+    for (let i = 0; i < Math.min(validFiles.length, targetSlots.length); i++) {
+      const compressed = await compressImage(validFiles[i])
+      setSlotFile(targetSlots[i], compressed)
+    }
+  }
+
+  window.handleImageUpload = function(idx, input) {
+    if (!input.files || !input.files.length) return
+    distributeFiles(input.files, idx)
+  }
+
+  window.handleImageDrop = function(e) {
+    e.preventDefault()
+    document.getElementById('imgUploadGrid').classList.remove('drag-over')
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      distributeFiles(e.dataTransfer.files, 0)
+    }
+  }
+
+  window.removeImage = function(idx) {
+    const slot = document.getElementById(`slot-${idx}`)
+    const img = slot.querySelector('img.preview')
+    if (img) img.remove()
+    document.getElementById(`img-input-${idx}`).value = ''
+    uploadedImages[idx] = null
+  }
+
+  window.doLogout = async function() {
+    if (window._supabase) await window._supabase.auth.signOut()
+    location.replace('login.html')
+  }
+
+  /* ===== 자동 로그아웃 (개인정보보호법 제29조 안전조치의무 / 접근통제) =====
+     일정 시간 조작이 없으면 자동으로 접속을 차단해야 함. 업계 표준 2시간 적용.
+
+     ⚠️ setTimeout만 쓰면 탭을 닫는 순간 타이머가 사라져서,
+     며칠 뒤 다시 열어도 세션이 그대로 살아있는 문제가 있었다.
+     → 마지막 활동 시각을 저장해두고 "페이지를 열 때마다" 경과 시간을 검사한다.
+     (실제 위험은 오히려 이쪽 — 폰에서 로그인해두고 잊어버리는 경우) */
+  ;(function initIdleLogout() {
+    const IDLE_LIMIT_MS = 2 * 60 * 60 * 1000  // 2시간
+    const WARN_BEFORE_MS = 2 * 60 * 1000  // 만료 2분 전 경고
+    const LAST_ACTIVE_KEY = 'vingly_brand_last_active'
+    let idleTimer = null, warnTimer = null, warnEl = null
+
+    function markActive() {
+      try { localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now())) } catch (e) {}
+    }
+
+    function getIdleElapsed() {
+      try {
+        const last = Number(localStorage.getItem(LAST_ACTIVE_KEY) || 0)
+        return last ? Date.now() - last : 0
+      } catch (e) { return 0 }
+    }
+
+    function removeWarning() {
+      if (warnEl) { warnEl.remove(); warnEl = null }
+    }
+
+    function showWarning() {
+      removeWarning()
+      warnEl = document.createElement('div')
+      warnEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;background:#0A0C10;color:#fff;padding:14px 20px;border-radius:12px;font:600 13.5px/1.5 Pretendard,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.28);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px)'
+      warnEl.innerHTML = '<span>보안을 위해 곧 자동 로그아웃됩니다.</span>'
+      const btn = document.createElement('button')
+      btn.textContent = '계속 사용하기'
+      btn.style.cssText = 'padding:7px 13px;border-radius:8px;border:none;background:#00B37E;color:#fff;font:700 12.5px/1 Pretendard,sans-serif;cursor:pointer;flex-shrink:0'
+      btn.onclick = () => { removeWarning(); markActive(); resetTimers() }
+      warnEl.appendChild(btn)
+      document.body.appendChild(warnEl)
+    }
+
+    async function forceLogout(silent) {
+      removeWarning()
+      try { localStorage.removeItem(LAST_ACTIVE_KEY) } catch (e) {}
+      try {
+        const sb = window._supabase
+        if (sb) await sb.auth.signOut()
+      } catch (e) {}
+      if (!silent) alert('장시간 사용하지 않아 보안을 위해 로그아웃되었습니다.\n다시 로그인해주세요.')
+      location.replace('login.html')
+    }
+
+    function resetTimers() {
+      clearTimeout(idleTimer); clearTimeout(warnTimer)
+      const warnAt = Math.max(IDLE_LIMIT_MS - WARN_BEFORE_MS, Math.floor(IDLE_LIMIT_MS * 0.5))
+      warnTimer = setTimeout(showWarning, warnAt)
+      idleTimer = setTimeout(() => forceLogout(false), IDLE_LIMIT_MS)
+    }
+
+    ;['click', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        if (warnEl) return
+        markActive()
+        resetTimers()
+      }, { passive: true })
+    })
+
+    // 탭을 다시 열거나 화면에 돌아왔을 때도 경과 시간을 재검사
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return
+      if (getIdleElapsed() >= IDLE_LIMIT_MS) forceLogout(false)
+      else { markActive(); resetTimers() }
+    })
+
+    // 페이지 진입 시점 검사 — 탭을 닫아둔 사이 시간이 지났으면 즉시 로그아웃.
+    // 단, 기록이 아예 없으면(방금 로그인했거나 첫 방문) 통과시킨다.
+    let last = 0
+    try { last = Number(localStorage.getItem(LAST_ACTIVE_KEY) || 0) } catch (e) {}
+    if (last && (Date.now() - last) >= IDLE_LIMIT_MS) {
+      forceLogout(true)
+      return
+    }
+
+    // 테스트용: 콘솔에서 vinglySetIdleTimeout(2) 실행 시 2분으로 단축
+    window.vinglySetIdleTimeout = function(minutes) {
+      window.__vinglyIdleOverride = minutes * 60 * 1000
+      console.log(`[Vingly] 자동 로그아웃 시간이 ${minutes}분으로 변경됐습니다.`)
+      markActive()
+      clearTimeout(idleTimer); clearTimeout(warnTimer)
+      warnTimer = setTimeout(showWarning, Math.floor(window.__vinglyIdleOverride * 0.5))
+      idleTimer = setTimeout(() => forceLogout(false), window.__vinglyIdleOverride)
+    }
+
+    markActive()
+    resetTimers()
+  })()
+
+  window.requestWithdrawal = async function() {
+    const user = window._vinglyUser
+    if (!user) return
+    if (!confirm('정말 탈퇴하시겠습니까?\n\n탈퇴 시 1개월 내에 재가입이 불가합니다.')) return
+
+    try {
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/withdraw-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI',
+        },
+        body: JSON.stringify({ userId: user.id, email: user.email }),
+      })
+      const result = await res.json()
+      if (result.error) {
+        alert('탈퇴 처리에 실패했습니다: ' + result.error)
+        return
+      }
+      alert('탈퇴가 완료됐습니다. 그동안 이용해주셔서 감사합니다.')
+      if (window._supabase) await window._supabase.auth.signOut()
+      location.replace('login.html')
+    } catch (e) {
+      alert('탈퇴 처리 중 오류가 발생했습니다: ' + e.message)
+    }
+  }
+
+  /* ===== 정산 관리 (CSV 다운로드) ===== */
+  const SETTLE_STATUS_LABEL = { pending: '대기중', processing: '처리중', completed: '정산완료', paid: '정산완료', failed: '실패', voided: '환불로 무효' }
+  let _settlements = []
+
+  function settleStatusLabel(s) { return SETTLE_STATUS_LABEL[s] || s || '-' }
+  function settleStatusClass(s) {
+    if (s === 'voided') return 'br'
+    return (s === 'completed' || s === 'paid') ? 'bg' : 'bam'
+  }
+
+  function getMonthRange(yearMonth) {
+    const [y, m] = yearMonth.split('-').map(Number)
+    const start = new Date(Date.UTC(y, m - 1, 1)).toISOString()
+    const end = new Date(Date.UTC(y, m, 1)).toISOString()
+    return { start, end }
+  }
+
+  function renderSettlements(rows) {
+    const tbody = document.getElementById('settle-tbody')
+    const summary = document.getElementById('settle-summary')
+    if (!rows || rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:28px;color:rgba(10,12,16,.35);font-size:13px">해당 기간 정산 내역이 없습니다</td></tr>`
+      summary.textContent = ''
+      return
+    }
+    tbody.innerHTML = rows.map(r => `
+      <tr${r.status === 'voided' ? ' style="background:rgba(153,27,27,.04)"' : ''}>
+        <td>${new Date(r.created_at).toLocaleDateString('ko-KR')}</td>
+        <td class="td-b">${r.creator_name}</td>
+        <td${r.status === 'voided' ? ' style="text-decoration:line-through;color:var(--ink-40)"' : ''}>₩${Number(r.amount).toLocaleString()}</td>
+        <td><span class="badge ${settleStatusClass(r.status)}">${settleStatusLabel(r.status)}</span></td>
+      </tr>`).join('')
+
+    // 환불로 무효화된 건은 실제 받을 금액이 아니므로 합계에서 제외하고 따로 표기
+    const validRows = rows.filter(r => r.status !== 'voided')
+    const voidedRows = rows.filter(r => r.status === 'voided')
+    const total = validRows.reduce((sum, r) => sum + Number(r.amount || 0), 0)
+    const voidedTotal = voidedRows.reduce((sum, r) => sum + Number(r.amount || 0), 0)
+    summary.innerHTML = `총 ${validRows.length}건 · ₩${total.toLocaleString()}` +
+      (voidedRows.length ? ` <span style="color:var(--red);font-weight:600">(환불 무효 ${voidedRows.length}건 · ₩${voidedTotal.toLocaleString()} 제외)</span>` : '')
+  }
+
+  window.loadSettlements = async function() {
+    const user = window._vinglyUser
+    if (!user) return
+    const monthInput = document.getElementById('settle_month').value
+    if (!monthInput) { alert('조회할 월을 선택해주세요.'); return }
+
+    const { start, end } = getMonthRange(monthInput)
+
+    const { data: settlements, error } = await supabase
+      .from('settlements')
+      .select('id, brand, creator, amount, status, created_at')
+      .eq('brand', user.id)
+      .eq('recipient_role', 'brand')
+      .gte('created_at', start)
+      .lt('created_at', end)
+      .order('created_at', { ascending: false })
+
+    if (error) { alert('정산 내역을 불러오지 못했습니다: ' + error.message); return }
+
+    let rows = settlements || []
+    if (rows.length > 0) {
+      const creatorIds = [...new Set(rows.map(s => s.creator))]
+      const { data: creators } = await supabase.from('users').select('*').in('id', creatorIds)
+      const nameMap = {}
+      ;(creators || []).forEach(c => {
+        nameMap[c.id] = c.name || c.full_name || c.company_name || c.email || c.id
+      })
+      rows = rows.map(s => ({ ...s, creator_name: nameMap[s.creator] || s.creator }))
+    }
+
+    _settlements = rows
+    renderSettlements(rows)
+  }
+
+  window.downloadSettlementCSV = function() {
+    const monthInput = document.getElementById('settle_month').value
+    if (!monthInput) { alert('다운로드할 월을 선택해주세요.'); return }
+    if (!_settlements || _settlements.length === 0) { alert('다운로드할 정산 내역이 없습니다. 먼저 조회해주세요.'); return }
+
+    const header = ['정산일', '크리에이터', '금액', '상태']
+    const lines = _settlements.map(r => [
+      new Date(r.created_at).toLocaleDateString('ko-KR'),
+      r.creator_name,
+      r.amount,
+      settleStatusLabel(r.status)
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+
+    const csv = '\uFEFF' + [header.join(','), ...lines].join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `vingly_정산내역_${monthInput}.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+</script>
+
+<script>
+let _toastTimer = null
+function showToast(msg) {
+  const toast = document.getElementById('toast')
+  if (!toast) return
+  clearTimeout(_toastTimer)
+  toast.textContent = msg; toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'
+  const duration = Math.min(6000, Math.max(3000, msg.length * 90)) // 메시지 길수록 오래 표시
+  _toastTimer = setTimeout(() => { toast.style.transform = 'translateY(80px)'; toast.style.opacity = '0' }, duration)
+}
+
+function toggleSidebar() {
+  document.getElementById('sb').classList.toggle('open')
+  document.getElementById('sbBackdrop').classList.toggle('show')
+}
+function closeSidebar() {
+  document.getElementById('sb').classList.remove('open')
+  document.getElementById('sbBackdrop').classList.remove('show')
+}
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('act'))
+  document.getElementById('pg-'+id).classList.add('act')
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('act'))
+  if (btn) btn.classList.add('act')
+  const titles = {dashboard:'대시보드',products:'제품 관리',orders:'주문 관리',reports:'신고 확인',creators:'크리에이터 현황',revenue:'수익 및 비용',settle:'정산 관리',sample:'샘플 관리',settings:'내 설정'}
+  document.getElementById('page-title').textContent = titles[id] || ''
+  document.getElementById('mob-title').textContent = titles[id] || ''
+  closeSidebar()
+  if (id === 'settings') {
+    const user = window._vinglyUser || {}
+    const el = document.getElementById('set_name')
+    if (el) el.value = user.name || ''
+    // 공개용 문의 이메일은 loadBrandSettingsData가 DB에서 읽어 채운다.
+    // 여기서 로그인 이메일을 넣으면 개인 메일이 그대로 공개될 수 있다.
+    const hint = document.getElementById('login_email_hint')
+    if (hint) hint.textContent = user.email ? `로그인 계정: ${user.email} (공개되지 않음)` : ''
+    if (typeof window.loadBrandSettingsData === 'function') window.loadBrandSettingsData()
+  }
+  if (id === 'settle' && typeof window.loadSettlements === 'function') {
+    window.loadSettlements()
+  }
+}
+window.loadBrandSettingsData = async function() {
+  const supabase = window._supabase
+  const user = window._vinglyUser
+  if (!supabase || !user) return
+  const { data, error } = await supabase.from('users').select('company_name, phone, email, business_number, representative_name, business_address, business_start_date, business_verified, business_status, bank_name, account_number, account_holder, payout_phone, toss_seller_id, toss_seller_status, toss_seller_error, toss_seller_synced_at').eq('id', user.id).single()
+  if (error) { console.error('설정 정보 불러오기 실패:', error); return }
+  if (!data) return
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || '' }
+  setVal('set_name', data.company_name || user.name)
+  setVal('set_email', data.email)
+  setVal('set_phone', data.phone)
+  setVal('set_bizno', data.business_number)
+  setVal('set_biz_rep', data.representative_name)
+  setVal('set_biz_addr', data.business_address)
+  setVal('set_bank', data.bank_name)
+  setVal('set_account', data.account_number)
+  setVal('set_holder', data.account_holder)
+  setVal('set_payout_phone', data.payout_phone || data.phone)
+  // 지급 방식: toss(토스 지급대행)일 때만 본인인증 칸과 안내를 보여준다. 수동 기간엔 예전 화면 그대로.
+  try {
+    const { data: pm } = await supabase.from('app_settings').select('value').eq('key', 'payout_mode').maybeSingle()
+    window._payoutMode = String(pm?.value || 'manual').replace(/^"|"$/g, '')
+  } catch (e) { window._payoutMode = 'manual' }
+  document.querySelectorAll('.toss-only').forEach(el => { el.style.display = window._payoutMode === 'toss' ? '' : 'none' })
+  if (window._payoutMode === 'toss') renderTossSeller(data)
+
+  // 계좌 미등록 시 경고 — 등록 안 하면 판매가 나도 정산을 받을 수 없음
+  const bankWarn = document.getElementById('bank-warning')
+  if (bankWarn) {
+    const hasBank = data.bank_name && data.account_number && data.account_holder
+    bankWarn.style.display = hasBank ? 'none' : 'block'
+  }
+  if (data.business_start_date) {
+    // YYYYMMDD → YYYY-MM-DD (date input 형식)
+    const d = data.business_start_date
+    setVal('set_biz_start', d.length === 8 ? `${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}` : d)
+  }
+  const badge = document.getElementById('biz-verified-badge')
+  if (badge) badge.style.display = data.business_verified ? 'block' : 'none'
+}
+
+window.verifyBusinessNumber = async function() {
+  const supabase = window._supabase
+  const user = window._vinglyUser
+  const btn = document.getElementById('biz-verify-btn')
+  const msg = document.getElementById('biz_verify_msg')
+  if (!supabase || !user) return
+
+  const businessNumber = document.getElementById('set_bizno')?.value.trim()
+  const representativeName = document.getElementById('set_biz_rep')?.value.trim()
+  const startDateRaw = document.getElementById('set_biz_start')?.value // YYYY-MM-DD
+
+  if (!businessNumber || !representativeName || !startDateRaw) {
+    alert('사업자번호, 대표자명, 개업일자를 모두 입력해주세요.')
+    return
+  }
+
+  // 인증 전 먼저 입력값 저장 (인증 실패해도 다음에 다시 시도할 수 있게)
+  await supabase.from('users').update({
+    business_number: businessNumber,
+    representative_name: representativeName,
+    business_start_date: startDateRaw.replace(/-/g, ''),
+  }).eq('id', user.id)
+
+  btn.textContent = '확인 중...'; btn.disabled = true
+  msg.style.display = 'none'
+
+  try {
+    const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/verify-business-number', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI',
+      },
+      body: JSON.stringify({
+        userId: user.id,
+        businessNumber,
+        representativeName,
+        startDate: startDateRaw.replace(/-/g, ''),
+      }),
+    })
+    const result = await res.json()
+
+    if (result.error) {
+      msg.style.color = 'var(--red)'
+      msg.textContent = '❌ ' + result.error
+    } else if (result.verified) {
+      msg.style.color = 'var(--green)'
+      msg.textContent = '✅ ' + result.message
+      const badge = document.getElementById('biz-verified-badge')
+      if (badge) badge.style.display = 'block'
+    } else {
+      msg.style.color = 'var(--red)'
+      msg.textContent = '❌ ' + result.message
+    }
+    msg.style.display = 'inline'
+  } catch (e) {
+    msg.style.display = 'inline'
+    msg.style.color = 'var(--red)'
+    msg.textContent = '❌ 인증 서버 연결 실패: ' + e.message
+  }
+
+  btn.textContent = '🔍 사업자 인증하기'; btn.disabled = false
+}
+window.saveBankAccount = async function() {
+  const supabase = window._supabase
+  const user = window._vinglyUser
+  if (!supabase || !user) return
+
+  const bank_name = document.getElementById('set_bank')?.value || ''
+  const account_number = (document.getElementById('set_account')?.value || '').replace(/[^0-9]/g, '')
+  const account_holder = (document.getElementById('set_holder')?.value || '').trim()
+  const payout_phone = (document.getElementById('set_payout_phone')?.value || '').replace(/[^0-9]/g, '')
+
+  if (!bank_name || !account_number || !account_holder) {
+    alert('은행, 계좌번호, 예금주를 모두 입력해주세요.\n\n하나라도 비어있으면 정산이 불가능합니다.')
+    return
+  }
+  const tossMode = window._payoutMode === 'toss'
+  if (tossMode && !/^01[016789][0-9]{7,8}$/.test(payout_phone)) {
+    alert('본인인증용 휴대폰 번호를 확인해주세요.\n\n토스페이먼츠가 이 번호로 본인인증 문자를 보내야 정산금을 받을 수 있어요. (대표자 명의 휴대폰)')
+    return
+  }
+  if (account_number.length < 8) {
+    alert('계좌번호를 다시 확인해주세요. (숫자만 입력, 최소 8자리)')
+    return
+  }
+
+  const { data, error } = await supabase
+    .from('users')
+    .update(tossMode ? { bank_name, account_number, account_holder, payout_phone } : { bank_name, account_number, account_holder })
+    .eq('id', user.id)
+    .select()
+
+  if (error) {
+    alert('계좌 저장에 실패했습니다: ' + error.message)
+    return
+  }
+  // RLS로 조용히 0건 업데이트되는 경우를 반드시 잡아야 함 (저장된 줄 알고 넘어가면 정산 사고)
+  if (!data || data.length === 0) {
+    alert('계좌가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원(vingly.official@gmail.com)으로 문의해주세요.')
+    console.error('[Vingly] users UPDATE 0건(계좌) — RLS 정책 확인 필요')
+    return
+  }
+
+  const msg = document.getElementById('bank_msg')
+  if (msg) { msg.style.display = 'inline'; setTimeout(() => { msg.style.display = 'none' }, 2500) }
+  const bankWarn = document.getElementById('bank-warning')
+  if (bankWarn) bankWarn.style.display = 'none'
+  if (tossMode) await syncTossSeller()
+}
+
+// ── 토스 지급대행 셀러 등록 ─────────────────────────────────
+// 계좌를 저장하면 토스페이먼츠에 "정산 받을 사람"으로 등록한다.
+// 토스 계약 전이면 서버가 조용히 넘기고, 계좌 저장 자체는 이미 끝난 상태다.
+const TOSS_SELLER_VIEW = {
+  APPROVAL_REQUIRED:  ['amber', '📱 토스페이먼츠가 본인인증 문자를 보냈어요. 휴대폰에서 인증을 마치면 정산금을 받을 수 있어요.'],
+  PARTIALLY_APPROVED: ['green', '✅ 정산 받을 준비 완료 — 판매 대금은 토스페이먼츠가 위 계좌로 직접 입금해요.'],
+  APPROVED:           ['green', '✅ 정산 받을 준비 완료 — 판매 대금은 토스페이먼츠가 위 계좌로 직접 입금해요.'],
+  KYC_REQUIRED:       ['amber', '📋 정산액이 커서 토스페이먼츠 추가 심사가 필요해요. 이메일로 온 안내를 확인해주세요.'],
+}
+function renderTossSeller(d) {
+  const box = document.getElementById('toss-seller-box')
+  if (!box || !d) return
+  let tone = '', text = ''
+  if (d.toss_seller_error) { tone = 'red'; text = '⚠️ ' + d.toss_seller_error }
+  else if (d.toss_seller_id && !d.toss_seller_synced_at) { tone = 'amber'; text = '🔄 계좌 정보가 바뀌었어요. [계좌 저장]을 한 번 더 눌러 토스에 반영해주세요.' }
+  else if (TOSS_SELLER_VIEW[d.toss_seller_status]) { [tone, text] = TOSS_SELLER_VIEW[d.toss_seller_status] }
+  if (!text) { box.style.display = 'none'; return }
+  const bg = { green: 'var(--green-bg)', amber: 'var(--amber-bg)', red: 'var(--red-bg)' }[tone]
+  const fg = { green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)' }[tone]
+  box.style.cssText += `;display:block;background:${bg};color:${fg}`
+  box.textContent = text
+}
+async function syncTossSeller() {
+  const supabase = window._supabase
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) return
+    const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/toss-payout?forceFunctionRegion=ap-northeast-2', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI',
+        'Authorization': 'Bearer ' + session.access_token
+      },
+      body: JSON.stringify({ action: 'sync-seller' })
+    })
+    if (res.status === 404) return // 함수 배포 전
+    const out = await res.json().catch(() => ({}))
+    if (out.pending) return        // 토스 계약 전 — 계좌는 저장됐으니 조용히 넘어간다
+    if (!out.ok && out.message) alert(out.message)
+  } catch (e) {
+    console.warn('토스 셀러 등록 호출 실패(계좌는 저장됨):', e)
+  }
+  // 서버가 기록한 최신 상태로 다시 그린다
+  const user = window._vinglyUser
+  const { data } = await supabase.from('users').select('toss_seller_id, toss_seller_status, toss_seller_error, toss_seller_synced_at').eq('id', user.id).single()
+  renderTossSeller(data)
+}
+
+async function saveProfile() {
+  const supabase = window._supabase
+  const user = window._vinglyUser
+  const msg = document.getElementById('profile_msg')
+  if (!supabase || !user) return
+  const name = document.getElementById('set_name')?.value.trim()
+  const phone = document.getElementById('set_phone')?.value.trim() || null
+  const business_number = document.getElementById('set_bizno')?.value.trim() || null
+  const business_address = document.getElementById('set_biz_addr')?.value.trim() || null
+
+  // 고객 문의 이메일 — 상품 페이지에 공개되는 값이다.
+  // 로그인 이메일(Supabase Auth)과는 별개라 여기서 바꿔도 로그인에는 영향이 없다.
+  const email = document.getElementById('set_email')?.value.trim() || null
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    alert('고객 문의 이메일 형식이 올바르지 않습니다.\n이 주소는 상품 페이지에 공개되니 정확히 입력해주세요.')
+    return
+  }
+
+  const { data: savedProfile, error } = await supabase.from('users').update({ company_name: name, phone, business_number, business_address, email }).eq('id', user.id).select()
+  if (error) {
+    alert('저장 실패: ' + error.message)
+    return
+  }
+  if (!savedProfile || savedProfile.length === 0) {
+    alert('정보가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원(vingly.official@gmail.com)으로 문의해주세요.')
+    console.error('[Vingly] users UPDATE 0건(프로필) — RLS 정책 확인 필요')
+    return
+  }
+  await supabase.auth.updateUser({ data: { company_name: name } })
+  window._vinglyUser.name = name
+  const sbName = document.getElementById('sb-name')
+  if (sbName) sbName.textContent = name
+
+  msg.style.display = 'inline'
+  setTimeout(() => msg.style.display = 'none', 2500)
+}
+function updateGradeBonusHint() {
+  const hintEl = document.getElementById('grade-bonus-hint')
+  const input = document.getElementById('p_commission')
+  if (!hintEl || !input) return
+
+  const base = Number(input.value)
+
+  // 10% 미만 / 50% 초과는 저장이 차단되므로 입력 즉시 알려줌
+  if (input.value !== '' && (base < 10 || base > 50)) {
+    input.style.borderColor = 'var(--red)'
+    hintEl.style.background = '#FEF2F2'
+    hintEl.style.borderLeftColor = '#991B1B'
+    hintEl.style.color = '#991B1B'
+    hintEl.innerHTML = base < 10
+      ? '⚠️ 크리에이터 수수료율은 <strong>최소 10% 이상</strong>이어야 등록할 수 있습니다. (업계 표준 기준 — 너무 낮으면 크리에이터가 판매하지 않습니다)'
+      : '⚠️ 크리에이터 수수료율은 <strong>최대 50%</strong>까지 설정할 수 있습니다. 입력하신 값을 다시 확인해주세요.'
+    return
+  }
+
+  input.style.borderColor = ''
+  hintEl.style.background = '#FFFBEB'
+  hintEl.style.borderLeftColor = '#D97706'
+  hintEl.style.color = '#92400E'
+
+  const grades = (window._creatorGrades || []).filter(g => Number(g.commission_bonus_pct || 0) > 0)
+
+  if (!base || grades.length === 0) {
+    hintEl.innerHTML = '상위 등급 크리에이터가 판매하면 <strong>등급 가산율이 추가로 적용</strong>됩니다. 잘 파는 크리에이터일수록 더 많은 판매를 만들어내므로, 성과에 비례한 보상 구조입니다.'
+    return
+  }
+
+  const maxBonus = Math.max(...grades.map(g => Number(g.commission_bonus_pct || 0)))
+  const rows = grades
+    .slice()
+    .sort((a, b) => Number(a.commission_bonus_pct) - Number(b.commission_bonus_pct))
+    .map(g => `${g.name} 등급 ${(base + Number(g.commission_bonus_pct)).toFixed(1)}%`)
+    .join(' · ')
+
+  hintEl.innerHTML = `입력하신 <strong>${base}%</strong>는 기본 수수료율입니다. 상위 등급 크리에이터가 판매하면 등급 가산율이 더해져 <strong>최대 ${(base + maxBonus).toFixed(1)}%</strong>까지 지급될 수 있습니다.<br><span style="opacity:.85">(${rows})</span>`
+}
+
+function openProductModal() {
+  window.editingProductId = null; window.uploadedImages = [null, null, null]
+  document.getElementById('modal-title').textContent = '📦 제품 등록'
+  document.getElementById('saveBtn').textContent = '등록하기'
+  document.getElementById('product_err').style.display = 'none'
+  ;['p_name','p_price','p_stock','p_category','p_commission','p_desc','p_target','p_creator_msg',
+    'p_return_policy','p_manufacturer','p_origin','p_manufacture_info','p_as_contact','p_warranty'
+   ].forEach(id => { const el = document.getElementById(id); if (el) el.value = '' })
+  updateGradeBonusHint()
+  document.getElementById('p_sample_available').checked = false
+  document.getElementById('p_sample_qty').value = ''
+  document.getElementById('p_sample_min_followers').value = ''
+  document.getElementById('p_sample_deadline').value = ''
+  const deadlineEl = document.getElementById('p_sample_deadline')
+  const todayStr = new Date().toISOString().slice(0, 10)
+  const maxDate = new Date(); maxDate.setFullYear(maxDate.getFullYear() + 2)
+  deadlineEl.min = todayStr
+  deadlineEl.max = maxDate.toISOString().slice(0, 10)
+  toggleSampleFields(false)
+  ;[0,1,2].forEach(i => { const slot = document.getElementById(`slot-${i}`); const img = slot?.querySelector('img.preview'); if (img) img.remove(); const input = document.getElementById(`img-input-${i}`); if (input) input.value = '' })
+  document.getElementById('kp-list').innerHTML = `
+    <div class="kp-row"><input class="kp-input" placeholder="예: 무방부제, 천연 성분 100%" maxlength="50"><button class="kp-del" onclick="removeKP(this)">✕</button></div>
+    <div class="kp-row"><input class="kp-input" placeholder="예: 피부과 테스트 완료" maxlength="50"><button class="kp-del" onclick="removeKP(this)">✕</button></div>`
+  document.getElementById('productModal').style.display = 'flex'
+}
+function toggleSampleFields(checked) {
+  document.getElementById('sampleFields').style.display = checked ? 'grid' : 'none'
+}
+function closeProductModal() { document.getElementById('productModal').style.display = 'none'; window.editingProductId = null }
+function addKP() {
+  const list = document.getElementById('kp-list')
+  if (list.children.length >= 5) return
+  const row = document.createElement('div'); row.className = 'kp-row'
+  row.innerHTML = `<input class="kp-input" placeholder="핵심 포인트 입력" maxlength="50"><button class="kp-del" onclick="removeKP(this)">✕</button>`
+  list.appendChild(row)
+}
+function removeKP(btn) { const list = document.getElementById('kp-list'); if (list.children.length <= 1) return; btn.closest('.kp-row').remove() }
+function toggleNotif() {
+  const el = document.getElementById('notifPanel'); if (!el) return
+  const opening = el.style.display !== 'block'
+  el.style.display = opening ? 'block' : 'none'
+  if (opening && typeof markNotifsSeen === 'function') markNotifsSeen()
+}
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('notifPanel')
+  if (!panel || panel.style.display !== 'block') return
+  // 벨 아이콘이 데스크탑·모바일 두 곳에 있어서, 첫 번째 하나만 검사하면
+  // 모바일에서 열자마자 바로 닫히는 문제가 있었다 → 모든 벨을 확인한다
+  const bells = [...document.querySelectorAll('.icon-btn')]
+  if (bells.some(b => b.contains(e.target))) return
+  if (panel.contains(e.target)) return
+  panel.style.display = 'none'
+})
+</script>
+<script>
+// 지급 일정 표시 — app_settings 의 payout_* 값을 읽어 .payout-sched 칸에 쓴다 (토스 지급대행 일정)
+window._payoutSched = { short: '오픈 후 안내', first: '', firstIso: '2027-01-04', before: true, pre: '지급 일정은 2027년 1월 정식 오픈 때 안내드려요' }
+window.loadPayoutSchedule = async function (sb) {
+  const days = '일월화수목금토'
+  try {
+    const { data } = await sb.from('app_settings').select('key,value')
+      .in('key', ['payout_start_date', 'payout_cycle', 'payout_weekday', 'payout_monthdays'])
+    const c = Object.fromEntries((data || []).map(r => [r.key, String(r.value).replace(/^"|"$/g, '')]))
+    const short = c.payout_cycle === 'monthly'
+      ? `매월 ${String(c.payout_monthdays || '1').split(',').map(s => s.trim()).join('·')}일 지급`
+      : `매주 ${days[Number(c.payout_weekday || 1)] || '월'}요일 지급`
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(c.payout_start_date || '') ? c.payout_start_date : '2027-01-04'
+    const k = new Date(new Date(iso + 'T00:00:00+09:00').getTime() + 9 * 3600 * 1000)
+    const first = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일(${days[k.getUTCDay()]})`
+    const before = Date.now() < new Date(iso + 'T00:00:00+09:00').getTime()
+    // 첫 지급일 전(정식 오픈 전)에는 결제대행사가 확정되지 않았으므로 날짜·요일을 약속하지 않는다
+    window._payoutSched = before
+      ? { short: '오픈 후 안내', first: '', firstIso: iso, before: true, pre: '지급 일정은 2027년 1월 정식 오픈 때 안내드려요' }
+      : { short, first, firstIso: iso, before: false }
+  } catch (e) { /* 기본값 유지 */ }
+  const s = window._payoutSched
+  document.querySelectorAll('.payout-sched').forEach(el => {
+    el.textContent = s.before ? s.pre : s.short
+  })
+  document.querySelectorAll('.payout-sched-short').forEach(el => { el.textContent = s.before ? '정식 오픈 후 지급' : s.short })
+}
+</script>
+<script src="/ko/ko-notice.js" defer></script>
+</body>
+</html>

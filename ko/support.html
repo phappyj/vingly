@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vingly — 고객지원</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#0A0C10;--ink-70:rgba(10,12,16,.70);--ink-40:rgba(10,12,16,.40);--ink-14:rgba(10,12,16,.14);--ink-07:rgba(10,12,16,.07);--canvas:#F9F8F4;--white:#fff;--green:#00B37E;--green-bg:#E6FBF4;--blue:#1D4ED8;--blue-bg:#EEF3FD;--amber:#D97706;--amber-bg:#FFFBEB;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Pretendard',sans-serif;background:var(--canvas);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.7}
+.nav{position:sticky;top:0;z-index:100;background:rgba(249,248,244,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--ink-14);padding:0 48px;height:62px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.nav-gem{width:28px;height:28px;border-radius:7px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.nav-gem svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.nav-wm{font:800 16px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.3px}
+.nav-back{font:500 13px/1 'Pretendard',sans-serif;color:var(--ink-40);text-decoration:none}
+.nav-back:hover{color:var(--ink)}
+.wrap{max-width:860px;margin:0 auto;padding:56px 48px 100px}
+.hero{text-align:center;margin-bottom:56px}
+.hero-tag{display:inline-block;font:700 11px/1 'Pretendard',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:4px;background:var(--green-bg);color:var(--green);margin-bottom:14px}
+.hero-title{font:800 36px/1.1 'Pretendard',sans-serif;letter-spacing:-1.2px;color:var(--ink);margin-bottom:12px}
+.hero-sub{font:400 16px/1.7 'Pretendard',sans-serif;color:var(--ink-70);max-width:480px;margin:0 auto}
+/* 문의 채널 */
+.channel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:56px}
+.ch{background:var(--white);border:1px solid var(--ink-14);border-radius:20px;padding:24px;text-align:center;transition:all .2s;text-decoration:none}
+.ch:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.ch-ico{font-size:32px;margin-bottom:12px}
+.ch-title{font:700 16px/1 'Pretendard',sans-serif;color:var(--ink);margin-bottom:6px}
+.ch-desc{font:400 13px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:12px}
+.ch-action{display:inline-block;font:700 13px/1 'Pretendard',sans-serif;padding:8px 16px;border-radius:8px;transition:all .2s}
+.ch-email{background:var(--blue-bg);color:var(--blue)}
+.ch-kakao{background:#FEE500;color:#000}
+.ch-time{background:var(--ink-07);color:var(--ink-40)}
+/* 공지 */
+.notice-band{background:var(--amber-bg);border:1px solid rgba(217,119,6,.2);border-radius:14px;padding:16px 20px;margin-bottom:48px;display:flex;align-items:center;gap:12px}
+.nb-ico{font-size:18px;flex-shrink:0}
+.nb-t{font:600 14px/1 'Pretendard',sans-serif;color:var(--amber);margin-bottom:3px}
+.nb-d{font:400 13px/1.5 'Pretendard',sans-serif;color:rgba(146,64,14,.7)}
+/* FAQ */
+.sec-title{font:800 24px/1.1 'Pretendard',sans-serif;letter-spacing:-.8px;color:var(--ink);margin-bottom:8px}
+.sec-sub{font:400 15px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:24px}
+.faq-tabs{display:flex;gap:6px;background:var(--ink-07);border-radius:10px;padding:4px;margin-bottom:20px;width:fit-content}
+.ftab{padding:8px 16px;border-radius:7px;border:none;background:transparent;font:600 13px/1 'Pretendard',sans-serif;color:var(--ink-40);cursor:pointer;transition:all .2s;font-family:inherit}
+.ftab.on{background:var(--white);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.faq-list{display:flex;flex-direction:column;gap:0;margin-bottom:48px}
+.faq-item{border-bottom:1px solid var(--ink-14)}
+.faq-q{padding:18px 0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:16px}
+.fq-t{font:600 15px/1.4 'Pretendard',sans-serif;color:var(--ink)}
+.fq-ic{width:26px;height:26px;border-radius:7px;background:var(--ink-07);border:1px solid var(--ink-14);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink-40);flex-shrink:0;transition:all .25s}
+.faq-item.open .fq-ic{background:var(--green-bg);color:var(--green);border-color:rgba(0,179,126,.2);transform:rotate(45deg)}
+.faq-a{font:400 14px/1.75 'Pretendard',sans-serif;color:var(--ink-70);max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease;padding:0}
+.faq-item.open .faq-a{max-height:600px;padding:0 0 18px}
+/* 문의 폼 */
+.form-card{background:var(--white);border:1px solid var(--ink-14);border-radius:20px;padding:32px}
+.fc-title{font:700 20px/1 'Pretendard',sans-serif;letter-spacing:-.5px;color:var(--ink);margin-bottom:6px}
+.fc-sub{font:400 14px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:24px}
+.fg{margin-bottom:14px}
+.fl{font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px}
+.fi{width:100%;padding:11px 13px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;outline:none;transition:all .18s;min-height:44px;color:var(--ink);font-family:inherit}
+.fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.1);background:var(--white)}
+textarea.fi{min-height:120px;resize:vertical;line-height:1.6}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.submit-btn{width:100%;padding:13px;border-radius:10px;background:var(--ink);color:#fff;border:none;font:700 15px/1 'Pretendard',sans-serif;cursor:pointer;min-height:48px;transition:all .2s;font-family:inherit;margin-top:4px}
+.submit-btn:hover{background:#1a1d24}
+.submit-btn:active{transform:scale(.97)}
+.success-msg{display:none;text-align:center;padding:32px 20px}
+.success-msg.on{display:block}
+.foot{margin-top:56px;padding-top:28px;border-top:1px solid var(--ink-14);display:flex;gap:20px;flex-wrap:wrap}
+.foot a{font:500 13px/1 'Pretendard',sans-serif;color:var(--ink-40);text-decoration:none}
+.foot a:hover{color:var(--blue)}
+@media(max-width:768px){
+  .nav{padding:0 20px}.wrap{padding:36px 20px 80px}
+  .hero-title{font-size:26px}.channel-grid{grid-template-columns:1fr}.frow{grid-template-columns:1fr}
+}
+
+/* ===== 모바일 보정 (2026-11-15) =====
+   1) iOS 사파리는 입력창 글씨가 16px보다 작으면 포커스할 때 화면을 확대한다.
+      확대되면 사용자가 손으로 다시 줄여야 해서 가입 도중에 이탈한다.
+   2) 손가락으로 누르는 버튼은 최소 40px은 돼야 안 빗나간다. */
+@media (max-width:640px){
+  input,select,textarea{font-size:16px !important}
+}
+</style>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TH29BK606P"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>window.addEventListener('load', function() { emailjs.init('ni95sDX1JNQCe4_tI'); });</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-TH29BK606P');
+</script>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="index.html">
+    <div class="nav-gem"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="28" height="28" rx="7" fill="#00B37E"/>
+  <path d="M7 14 L12 19 L21 10" stroke="#0A0C10" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 17.5 L19.5 23" stroke="#0A0C10" stroke-width="2.8" stroke-linecap="round" opacity="0.4"/>
+</svg></div>
+    <span class="nav-wm">Vingly</span>
+  </a>
+  <a class="nav-back" href="index.html">← 메인으로</a>
+</nav>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-tag">고객지원</div>
+    <h1 class="hero-title">무엇을 도와드릴까요?</h1>
+    <p class="hero-sub">Vingly 팀이 빠르게 도움을 드립니다. 아래에서 답을 찾거나 직접 문의해주세요.</p>
+  </div>
+
+  <!-- 문의 채널 -->
+  <div class="channel-grid">
+    <a class="ch" href="mailto:vingly.official@gmail.com">
+      <div class="ch-ico">📧</div>
+      <div class="ch-title">이메일 문의</div>
+      <div class="ch-desc">일반 문의, 정산, 계정 관련</div>
+      <span class="ch-action ch-email">vingly.official@gmail.com</span>
+    </a>
+    <a class="ch" href="#contact">
+      <div class="ch-ico">💬</div>
+      <div class="ch-title">1:1 문의</div>
+      <div class="ch-desc">아래 양식으로 문의하시면 24시간 내 답변 드립니다</div>
+      <span class="ch-action ch-email">문의하기</span>
+    </a>
+    <div class="ch">
+      <div class="ch-ico">⏰</div>
+      <div class="ch-title">운영 시간</div>
+      <div class="ch-desc">평일 오전 10시 ~ 오후 6시<br>(주말·공휴일 휴무)</div>
+      <span class="ch-action ch-time">평일 10:00~18:00</span>
+    </div>
+  </div>
+
+  <!-- 공지 -->
+  <div class="notice-band">
+    <div class="nb-ico">⚡</div>
+    <div>
+      <div class="nb-t">1:1 문의 — 빠른 응대를 드리고 있습니다</div>
+      <div class="nb-d">대부분의 문의에 24시간 내 답변드립니다. 정산 관련 문의는 이메일로 주시면 더 빠르게 처리됩니다.</div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="sec-title">자주 묻는 질문</div>
+  <div class="sec-sub">찾으시는 답이 있을 수도 있습니다</div>
+
+  <div class="faq-tabs">
+    <button class="ftab on" onclick="filterFaq('all',this)">전체</button>
+    <button class="ftab" onclick="filterFaq('pilot',this)">얼리버드 안내</button>
+    <button class="ftab" onclick="filterFaq('creator',this)">크리에이터</button>
+    <button class="ftab" onclick="filterFaq('brand',this)">브랜드·셀러</button>
+    <button class="ftab" onclick="filterFaq('settle',this)">정산</button>
+  </div>
+
+  <div class="faq-list">
+    <!-- 크리에이터 -->
+    <div class="faq-item" data-cat="creator" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">팔로워가 100명밖에 없는데 가입할 수 있나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">네, 가능합니다. Vingly는 최소 팔로워 수 기준을 두지 않습니다. 가입하시면 바로 링크를 생성할 수 있습니다. 팔로워와의 신뢰 관계가 강한 소규모 채널이 구매 전환율은 더 높은 경우가 많습니다.</div>
+    </div>
+    <div class="faq-item" data-cat="creator" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">링크는 어떻게 만들고 어디에 공유하나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">로그인 후 제품 탐색 페이지에서 원하는 제품을 선택하고 "링크 생성" 버튼을 누르면 나만의 추적 URL이 즉시 생성됩니다. 이 링크를 인스타그램 바이오, 유튜브 설명란, 블로그 등 원하는 곳에 붙여넣기 하시면 됩니다.</div>
+    </div>
+    <div class="faq-item" data-cat="creator" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">수수료는 언제, 어떻게 받나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">결제 완료 후 14일의 보류 기간을 거쳐 등록된 계좌로 정산됩니다. 이는 전자상거래법상 청약철회 기간과 환불 처리 기간을 고려한 것입니다. 별도 정산 신청은 필요 없으며, 대시보드에서 실시간으로 수익 내역을 확인할 수 있습니다. 크리에이터는 플랫폼 수수료 차감 없이 전액 수령하며, 브랜드는 거래 수수료(얼리버드 1.5% / 일반 1.8%, 부가세 별도)가 차감된 후 정산됩니다.</div>
+    </div>
+    <div class="faq-item" data-cat="creator" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">내가 추천한 제품이 불량이면 어떻게 되나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">크리에이터에게는 금전적 피해가 없습니다. 환불은 보류기간 중인 정산액에서 우선 처리됩니다. 반복적으로 문제가 확인되는 브랜드·셀러는 판매가 제한됩니다. 고객지원팀에 신고해주시면 즉시 조치합니다.</div>
+    </div>
+
+    <!-- 브랜드·셀러 -->
+    <div class="faq-item" data-cat="brand" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">제품 등록에 어떤 서류가 필요한가요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">사업자등록증 사본이 필요합니다. 국세청 사업자등록정보 진위확인을 통해 검증하며, 크리에이터와 구매자 보호를 위한 최소한의 안전장치입니다. 별도 심사 없이 확인 후 즉시 제품 등록이 가능합니다.</div>
+    </div>
+    <div class="faq-item" data-cat="brand" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">수수료율은 어떻게 설정하나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">제품 등록 시 수수료율을 직접 설정할 수 있습니다(최소 10%, 최대 50%). 일반적으로 10~20% 범위에서 설정하시면 크리에이터들의 선택을 받기 쉽습니다. 제품 목록은 최신 등록순으로 노출되며, 수수료율은 노출 순서에 영향을 주지 않습니다. 다만 크리에이터가 제품을 고를 때 참고하는 가장 중요한 기준입니다.</div>
+    </div>
+    <div class="faq-item" data-cat="brand" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">수수료는 나중에 오르나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">얼리버드(선착순 30곳)로 가입하신 브랜드는 거래 수수료 1.5%가 <strong>영구 고정</strong>됩니다. 이후 일반 요율이 인상되더라도 얼리버드 요율은 그대로 유지됩니다. 크리에이터는 언제나 플랫폼 수수료 0%입니다. 요금 체계가 변경될 경우 시행 30일 전 이메일로 사전 공지드립니다.</div>
+    </div>
+
+    <!-- 정산 -->
+    <div class="faq-item" data-cat="settle" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">정산 보류 14일은 무슨 뜻인가요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">결제 완료 후 14일 동안 구매자의 반품·환불 신청을 받습니다. 이 기간이 지나면 대금이 브랜드·셀러와 크리에이터에게 지급됩니다. 분쟁이 발생하면 이 기간 내에 처리되어 크리에이터와 구매자를 보호합니다.</div>
+    </div>
+    <div class="faq-item" data-cat="settle" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">계좌 정보는 어디서 등록하나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">대시보드 → <strong>내 설정 → 정산 계좌</strong>에서 등록하실 수 있습니다. 은행·계좌번호·예금주명을 입력하시면 정산 대상에 등록되며, 14일 보류 기간 이후 지급 처리됩니다. 계좌를 등록하지 않으면 판매가 발생해도 정산을 받을 수 없으니 미리 등록해주세요.</div>
+    </div>
+    <div class="faq-item" data-cat="settle" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">세금계산서 발행이 되나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">세금계산서 자동 발행 시스템은 준비 중입니다. 세금계산서가 필요하신 경우 vingly.official@gmail.com로 문의 주시면 개별 처리해드립니다.</div>
+    </div>
+
+    <!-- 파일럿 -->
+    <div class="faq-item" data-cat="pilot" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">지금 가입하면 실제로 돈을 받을 수 있나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">제품 등록·링크 생성·크리에이터 연결·정산 기능은 모두 사용하실 수 있습니다. 다만 <strong>구매자 결제는 아직 열리지 않았습니다.</strong> 2027년 1월 정식 오픈과 함께 결제가 열릴 예정이며, 일정이 정해지면 가입하신 분들께 이메일로 가장 먼저 안내드립니다. 그때부터 판매 대금은 결제 완료 후 14일의 보류 기간을 거쳐 등록하신 계좌로 정산됩니다. 지금 가입하시면 얼리버드 수수료 혜택이 영구 적용됩니다.</div>
+    </div>
+    <div class="faq-item" data-cat="pilot" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">결제는 언제부터 가능한가요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">2027년 1월 정식 오픈과 함께 열릴 예정이에요. 사업자등록과 통신판매중개업 신고는 완료됐고, 지금은 결제대행사(PG) 연동을 준비하고 있어요. 지금은 사전 가입 기간이라 브랜드는 상품 등록, 크리에이터는 링크 준비까지 미리 할 수 있어요. 오픈 일정이 정해지면 가입하신 이메일로 가장 먼저 알려드릴게요.</div>
+    </div>
+    <div class="faq-item" data-cat="pilot" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">얼리버드 혜택은 정확히 무엇인가요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">초기 가입자에게 적용되는 혜택입니다. 크리에이터는 플랫폼 수수료 0%가 영구 적용됩니다. 브랜드는 거래 수수료 1.5%가 영구 고정되며, 이는 일반 요율 1.8%보다 낮습니다. 선착순 30곳 한정이며, 수수료는 모두 부가세 별도입니다. 이 혜택은 탈퇴하지 않는 한 계속 유지됩니다.</div>
+    </div>
+
+    <!-- 크리에이터 추가 -->
+    <div class="faq-item" data-cat="creator" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">크리에이터 등급은 어떻게 올라가나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">누적 판매 건수에 따라 자동으로 등급이 올라갑니다. New(가입 직후) → Active(10건+) → Pro(50건+) → Elite(200건+) 순서입니다. 등급이 높을수록 프리미엄 제품 접근권, 수수료 추가 할인, 전담 매니저 배정 혜택을 받을 수 있습니다.</div>
+    </div>
+    <div class="faq-item" data-cat="creator" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">여러 제품의 링크를 동시에 생성할 수 있나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">네, 제한 없이 여러 제품의 링크를 생성할 수 있습니다. 대시보드의 내 링크 관리에서 모든 링크의 클릭 수와 수익을 한눈에 확인할 수 있습니다.</div>
+    </div>
+
+    <!-- 브랜드 추가 -->
+    <div class="faq-item" data-cat="brand" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">크리에이터가 내 제품을 제대로 홍보하지 않으면 어떻게 되나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">Vingly는 성과 기반 플랫폼입니다. 크리에이터가 판매를 발생시켰을 때만 수수료가 지급되므로, 홍보만 하고 판매가 없으면 비용이 발생하지 않습니다. 판매 실적이 없는 크리에이터와의 연결은 언제든 해제할 수 있습니다.</div>
+    </div>
+    <div class="faq-item" data-cat="brand" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">제품 등록 후 크리에이터 매칭까지 얼마나 걸리나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">제품이 등록되면 플랫폼 내 크리에이터들이 직접 제품을 탐색하고 링크를 생성합니다. 크리에이터 수수료율을 높게 설정할수록 더 많은 크리에이터가 선택하며, 상위 등급 크리에이터일수록 전환율이 높습니다.</div>
+    </div>
+
+    <!-- 공통 -->
+    <div class="faq-item" data-cat="creator" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">로그인이 안 돼요. 비밀번호를 잊었어요.</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">로그인 화면의 <strong>&#39;비밀번호를 잊으셨나요?&#39;</strong>를 누르고 가입하신 이메일을 입력하시면 재설정 링크가 발송됩니다. 메일이 오지 않으면 스팸함을 확인해주세요. 그래도 해결되지 않으면 vingly.official@gmail.com으로 가입 시 사용한 이메일 주소와 함께 문의해주시면 빠르게 처리해드립니다.</div>
+    </div>
+    <div class="faq-item" data-cat="creator" onclick="toggleFaq(this)">
+      <div class="faq-q"><span class="fq-t">탈퇴는 어떻게 하나요? 탈퇴하면 얼리버드 혜택도 사라지나요?</span><div class="fq-ic">+</div></div>
+      <div class="faq-a">대시보드 → 내 설정 → 최하단 '회원 탈퇴하기'에서 가능합니다. 단, 탈퇴 시 얼리버드 혜택은 소멸되며 재가입 시 일반 요율이 적용됩니다. 정산 미완료 수익이 있는 경우 처리 후 탈퇴를 권장합니다.</div>
+    </div>
+  </div>
+
+  <!-- 1:1 문의 폼 -->
+  <div class="form-card" id="contact">
+    <div class="fc-title">1:1 문의하기</div>
+    <div class="fc-sub">평일 24시간 내 답변 드립니다</div>
+
+    <div id="formArea">
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">이름 <span style="color:#DC2626">*</span></label>
+          <input class="fi" id="c-name" type="text" placeholder="홍길동">
+        </div>
+        <div class="fg">
+          <label class="fl">이메일 <span style="color:#DC2626">*</span></label>
+          <input class="fi" id="c-email" type="email" placeholder="hello@email.com">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">문의 유형</label>
+        <select class="fi" id="c-type">
+          <option value="">유형 선택</option>
+          <option>가입 및 계정</option>
+          <option>수수료 및 정산</option>
+          <option>제품 등록</option>
+          <option>링크 생성 및 공유</option>
+          <option>분쟁 및 환불</option>
+          <option>기타</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">문의 내용 <span style="color:#DC2626">*</span></label>
+        <textarea class="fi" id="c-msg" placeholder="문의하실 내용을 자세히 적어주세요."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitContact()">문의 보내기</button>
+    </div>
+
+    <div class="success-msg" id="successMsg">
+      <div style="font-size:48px;margin-bottom:16px">✅</div>
+      <div style="font:700 20px/1.2 'Pretendard',sans-serif;color:var(--ink);margin-bottom:8px">문의가 접수됐습니다</div>
+      <div style="font:400 14px/1.6 'Pretendard',sans-serif;color:var(--ink-40)">입력하신 이메일로 확인 메일을 발송했습니다.<br>평일 기준 24시간 내 답변 드리겠습니다.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <a href="products.html">전체 상품</a>
+    <a href="order-lookup.html">주문 조회</a>
+    <a href="terms.html">이용약관</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="index.html">메인으로</a>
+  </div>
+
+  <!-- 통신판매중개자 고지 (전자상거래법 제20조 제1항) -->
+  <div style="font:500 12px/1.7 'Pretendard',sans-serif;color:rgba(10,12,16,.5);margin-top:14px;padding:11px 14px;background:rgba(10,12,16,.04);border-radius:9px">
+    Vingly는 통신판매중개자로서 통신판매의 당사자가 아닙니다. 상품의 등록&middot;판매&middot;배송&middot;환불 및 상품 정보에 대한 책임은 각 판매자에게 있으며, Vingly는 이에 대해 책임을 지지 않습니다.
+  </div>
+
+  <div style="font:400 11px/1.8 'Pretendard',sans-serif;color:rgba(10,12,16,.35);margin-top:10px">
+    상호: 빙글리(Vingly) &nbsp;·&nbsp; 대표자: 박희경 &nbsp;·&nbsp; 사업자등록번호: 416-75-00580 (<a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=4167500580" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">사업자정보확인</a>) &nbsp;·&nbsp; 통신판매업신고번호: 2026-서울강남-06210 (강남구청)<br>
+    사업장 주소: 서울특별시 강남구 봉은사로57길 57 &nbsp;·&nbsp; 이메일: vingly.official@gmail.com &nbsp;·&nbsp; 호스팅 서비스: GitHub Pages
+  </div>
+</div>
+
+<script>
+function toggleFaq(el) {
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if(!wasOpen) el.classList.add('open');
+}
+
+function filterFaq(cat, btn) {
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.faq-item').forEach(item => {
+    if(cat === 'all' || item.dataset.cat === cat) {
+      item.style.display = '';
+    } else {
+      item.style.display = 'none';
+      item.classList.remove('open');
+    }
+  });
+}
+
+async function submitContact() {
+  const name = document.getElementById('c-name').value.trim();
+  const email = document.getElementById('c-email').value.trim();
+  const type = document.getElementById('c-type').value;
+  const msg = document.getElementById('c-msg').value.trim();
+  if(!name || !email || !msg) { alert('이름, 이메일, 문의 내용을 입력해주세요.'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('올바른 이메일 주소를 입력해주세요.'); return; }
+
+  const submitBtn = document.querySelector('.submit-btn')
+  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '전송 중...' }
+
+  try {
+    // 1) 팀에게 문의 내용 전달
+    await emailjs.send('service_jrejejn', 'template_pz9kl97', {
+      to_email: 'vingly.official@gmail.com',
+      reply_to: email,
+      title: '새 고객문의가 접수됐습니다',
+      badge_text: '문의 접수 (' + (type || '유형 미선택') + ')',
+      badge_color: '#DC2626',
+      user_name: '운영팀',
+      body_html: `
+        <div style="background:#F9F8F4;border-radius:10px;padding:16px 18px;margin-bottom:12px">
+          <div style="font-size:12.5px;color:rgba(10,12,16,.5);margin-bottom:4px">보낸 사람</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:10px">${name} (${email})</div>
+          <div style="font-size:12.5px;color:rgba(10,12,16,.5);margin-bottom:4px">문의 내용</div>
+          <div style="font-size:14px;white-space:pre-wrap">${msg}</div>
+        </div>
+        <a href="mailto:${email}" style="display:inline-block;background:#0A0C10;color:#fff;padding:10px 18px;border-radius:9px;font-weight:700;font-size:13px;text-decoration:none">답장하기 →</a>
+      `
+    })
+
+    // 2) 문의한 사람에게 접수 확인 메일
+    await emailjs.send('service_jrejejn', 'template_pz9kl97', {
+      to_email: email,
+      reply_to: 'vingly.official@gmail.com',
+      title: '문의가 접수됐어요',
+      badge_text: '문의 접수 확인',
+      badge_color: '#6B7280',
+      user_name: name,
+      body_html: `
+        <p style="margin:0 0 16px">아래 내용으로 문의가 정상 접수됐습니다. 평일 기준 24시간 내로 답변드릴게요.</p>
+        <div style="background:#F9F8F4;border-radius:10px;padding:16px 18px">
+          <div style="font-size:12.5px;color:rgba(10,12,16,.5);margin-bottom:4px">문의 유형</div>
+          <div style="font-size:13.5px;font-weight:600;margin-bottom:10px">${type || '미선택'}</div>
+          <div style="font-size:12.5px;color:rgba(10,12,16,.5);margin-bottom:4px">문의 내용</div>
+          <div style="font-size:13.5px;white-space:pre-wrap">${msg}</div>
+        </div>
+      `
+    })
+
+    document.getElementById('formArea').style.display = 'none';
+    document.getElementById('successMsg').classList.add('on');
+  } catch (e) {
+    console.error('문의 전송 실패:', e)
+    alert('문의 전송에 실패했습니다. 잠시 후 다시 시도해주시거나, vingly.official@gmail.com으로 직접 메일 보내주세요.')
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '문의 보내기' }
+  }
+}
+
+</script>
+<script src="/ko/ko-notice.js" defer></script>
+</body>
+</html>

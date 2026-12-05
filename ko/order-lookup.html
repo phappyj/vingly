@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주문 조회 — Vingly</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#00B37E;--blue:#1D4ED8;--ink:#0A0C10;--canvas:#F9F8F4;--red:#991B1B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard',sans-serif;background:var(--canvas);color:var(--ink);min-height:100vh}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:60px;border-bottom:1px solid rgba(10,12,16,.08);background:#fff}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;text-decoration:none;color:var(--ink)}
+.logo-badge{width:26px;height:26px;border-radius:7px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-r{display:flex;align-items:center;gap:16px}
+.nav-r a{font:600 13px/1 'Pretendard',sans-serif;color:rgba(10,12,16,.6);text-decoration:none}
+.nav-r a:hover{color:var(--ink)}
+.nav-r a.nav-cta{padding:8px 15px;border-radius:9px;border:1.5px solid rgba(10,12,16,.14);color:var(--ink)}
+.nav-r a.nav-cta:hover{border-color:rgba(10,12,16,.4)}
+.wrap{max-width:480px;margin:0 auto;padding:40px 20px}
+.ft{border-top:1px solid rgba(10,12,16,.1);padding:28px 20px;margin-top:40px}
+.ft-in{max-width:680px;margin:0 auto}
+.ft-links{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.ft-links a{font:500 12.5px/1 'Pretendard',sans-serif;color:rgba(10,12,16,.45);text-decoration:none}
+.ft-links a:hover{color:var(--ink)}
+.ft-note{font:500 11.5px/1.7 'Pretendard',sans-serif;color:rgba(10,12,16,.5);padding:11px 13px;background:rgba(10,12,16,.04);border-radius:9px}
+.ft-biz{font:400 10.5px/1.8 'Pretendard',sans-serif;color:rgba(10,12,16,.35);margin-top:11px}
+@media(max-width:480px){
+  .nav{padding:0 14px}
+  .nav-r{gap:11px}
+  .nav-r a{font-size:12.5px}
+}
+h1{font-size:20px;font-weight:800;margin-bottom:6px}
+.sub{font-size:13.5px;color:rgba(10,12,16,.5);margin-bottom:28px;line-height:1.6}
+.field{margin-bottom:14px}
+.field label{display:block;font:700 13px/1 'Pretendard',sans-serif;margin-bottom:6px}
+.field input{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid rgba(10,12,16,.14);background:rgba(10,12,16,.03);font:400 16px/1.3 'Pretendard',sans-serif;font-family:inherit;outline:none}
+.field input:focus{border-color:var(--blue);background:#fff}
+.err{font:600 13px/1.5 'Pretendard',sans-serif;color:var(--red);display:none;margin-bottom:14px}
+.btn{width:100%;padding:14px;border-radius:10px;border:none;background:var(--blue);color:#fff;font:700 15px/1 'Pretendard',sans-serif;cursor:pointer;margin-top:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.result{margin-top:26px;background:#fff;border-radius:14px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.05);display:none}
+.r-status{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.r-status-dot{width:10px;height:10px;border-radius:50%;background:var(--green)}
+.r-status-dot.cancelled{background:var(--red)}
+.r-status-text{font-weight:800;font-size:16px}
+
+.steps{display:flex;align-items:flex-start;margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid rgba(10,12,16,.08)}
+.step{flex:1;text-align:center;position:relative}
+.step-dot{width:22px;height:22px;border-radius:50%;background:rgba(10,12,16,.1);color:rgba(10,12,16,.35);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;margin:0 auto 6px;position:relative;z-index:2}
+.step.done .step-dot{background:var(--green);color:#fff}
+.step-line{position:absolute;top:11px;left:-50%;width:100%;height:2px;background:rgba(10,12,16,.1);z-index:1}
+.step:first-child .step-line{display:none}
+.step.done .step-line{background:var(--green)}
+.step-label{font-size:11.5px;color:rgba(10,12,16,.45);font-weight:600}
+.step.done .step-label{color:var(--ink)}
+
+.r-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-size:14px;border-bottom:1px solid rgba(10,12,16,.06)}
+.r-row:last-child{border-bottom:none}
+.r-label{color:rgba(10,12,16,.5);flex-shrink:0}
+.r-val{font-weight:700;text-align:right;word-break:break-all}
+.r-val.amt{color:var(--green);font-size:16px}
+.copy-row{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.copy-btn{flex-shrink:0;border:none;background:rgba(29,78,216,.1);color:var(--blue);width:26px;height:26px;border-radius:7px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.copy-btn:active{transform:scale(.92)}
+.copy-btn.copied{background:var(--green);color:#fff}
+.track-box{margin-top:14px;padding:14px;background:var(--canvas);border-radius:10px;font-size:13.5px}
+.track-box .tt{font-weight:700;margin-bottom:4px}
+.track-box .empty{color:rgba(10,12,16,.4)}
+
+.report-toggle{display:block;margin-top:18px;padding-top:16px;border-top:1px solid rgba(10,12,16,.08);text-align:center;font-size:13px;color:rgba(10,12,16,.45);text-decoration:underline;cursor:pointer;background:none;border:none;width:100%}
+.report-form{display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(10,12,16,.08)}
+.report-form.open{display:block}
+.report-form select,.report-form textarea{width:100%;padding:11px 12px;border-radius:9px;border:1.5px solid rgba(10,12,16,.14);background:rgba(10,12,16,.03);font:400 14px/1.4 'Pretendard',sans-serif;font-family:inherit;outline:none;margin-bottom:10px}
+.report-form textarea{min-height:80px;resize:vertical}
+.report-form select:focus,.report-form textarea:focus{border-color:var(--blue);background:#fff}
+.report-submit{width:100%;padding:12px;border-radius:10px;border:none;background:var(--red);color:#fff;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer}
+.report-submit:disabled{opacity:.5;cursor:not-allowed}
+.report-done{text-align:center;padding:10px 0;font:600 13.5px/1.5 'Pretendard',sans-serif;color:var(--green)}
+
+/* ===== 모바일 보정 (2026-11-15) =====
+   1) iOS 사파리는 입력창 글씨가 16px보다 작으면 포커스할 때 화면을 확대한다.
+      확대되면 사용자가 손으로 다시 줄여야 해서 가입 도중에 이탈한다.
+   2) 손가락으로 누르는 버튼은 최소 40px은 돼야 안 빗나간다. */
+@media (max-width:640px){
+  input,select,textarea{font-size:16px !important}
+}
+</style>
+</head>
+<body>
+<!-- 공지 배너 (관리자 시스템설정에서 등록·노출기간 관리) -->
+<div id="vingly-notice-bar" style="display:none"></div>
+<script>
+(function () {
+  // 노출 대상: all / brand / creator / buyer
+  const NOTICE_TARGET = 'buyer'
+  const SB_URL = 'https://hzrhpdqrrzhnhnaelaie.supabase.co'
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI'
+
+  // 유형별로 시각적 무게를 다르게 준다.
+  // 모두 같은 톤이면 긴급 공지도 그냥 스쳐 지나가므로, 긴급은 반전(진한 배경+흰 글씨)으로 처리.
+  const STYLE = {
+    info:    { bg:'#EEF3FD', fg:'#1D4ED8', bar:'#1D4ED8', icon:'ℹ️', label:'안내', bold:false },
+    warning: { bg:'#FFF7E6', fg:'#92400E', bar:'#D97706', icon:'⚠️', label:'주의', bold:false },
+    urgent:  { bg:'#B91C1C', fg:'#FFFFFF', bar:'#7F1D1D', icon:'🚨', label:'긴급', bold:true },
+  }
+
+  async function load() {
+    try {
+      // RLS가 노출기간·활성여부를 이미 걸러주므로 대상 필터만 추가로 적용
+      const res = await fetch(
+        `${SB_URL}/rest/v1/announcements?select=id,title,content,type,target&order=created_at.desc`,
+        { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } }
+      )
+      if (!res.ok) return
+      const rows = await res.json()
+      const list = (rows || []).filter(a => a.target === 'all' || a.target === NOTICE_TARGET)
+      if (!list.length) return
+
+      const bar = document.getElementById('vingly-notice-bar')
+      if (!bar) return
+
+      bar.innerHTML = list.map(a => {
+        const s = STYLE[a.type] || STYLE.info
+        // 긴급 공지(장애·점검)는 닫아도 새로고침 시 다시 보여준다.
+        // 중요한 안내를 놓친 채 결제·정산이 진행되는 것을 막기 위함.
+        const dismissed = a.type !== 'urgent' && localStorage.getItem('vingly_notice_' + a.id) === '1'
+        if (dismissed) return ''
+        return `
+        <div style="background:${s.bg};color:${s.fg};padding:${s.bold ? '14px 16px' : '12px 16px'};font:600 13.5px/1.5 'Pretendard',sans-serif;display:flex;align-items:center;gap:11px;border-left:5px solid ${s.bar};border-bottom:1px solid rgba(0,0,0,.06);${s.bold ? 'box-shadow:0 2px 8px rgba(185,28,28,.25)' : ''}">
+          <span style="flex-shrink:0;font-size:${s.bold ? '17px' : '15px'}">${s.icon}</span>
+          <div style="flex:1;min-width:0">
+            <span style="display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:4px;margin-right:7px;background:${s.bold ? 'rgba(255,255,255,.22)' : s.bar};color:${s.bold ? '#fff' : '#fff'};vertical-align:middle">${s.label}</span>
+            <span style="font-weight:${s.bold ? '800' : '700'};font-size:${s.bold ? '14px' : '13.5px'}">${a.title}</span>
+            ${a.content ? `<div style="font-weight:400;font-size:12.5px;margin-top:4px;opacity:${s.bold ? '.92' : '.8'}">${a.content}</div>` : ''}
+          </div>
+          <button onclick="this.parentElement.remove();localStorage.setItem('vingly_notice_${a.id}','1');if(!document.getElementById('vingly-notice-bar').children.length)document.getElementById('vingly-notice-bar').style.display='none'"
+            style="flex-shrink:0;background:transparent;border:none;color:inherit;cursor:pointer;font-size:15px;opacity:.5;padding:0 2px" title="이 공지 닫기">✕</button>
+        </div>`
+      }).join('')
+
+      if (bar.children.length) bar.style.display = 'block'
+    } catch (e) { /* 공지는 부가 기능이므로 실패해도 페이지에 영향 없음 */ }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load)
+  else load()
+})()
+</script>
+
+
+<div class="nav">
+  <a class="logo" href="index.html"><div class="logo-badge">✓</div>Vingly</a>
+  <div class="nav-r">
+    <a href="products.html">전체 상품</a>
+    <a href="support.html">고객지원</a>
+    <a href="login.html" class="nav-cta">로그인</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <h1>주문 조회</h1>
+  <p class="sub">주문 시 입력한 전화번호와 주문번호로 배송 상태를 확인할 수 있어요. 주문번호는 결제 완료 화면이나 확인 메일에서 찾을 수 있습니다.</p>
+
+  <div class="field">
+    <label>주문번호</label>
+    <input type="text" id="order_id" placeholder="예: vingly_1783317591529_ow924q">
+  </div>
+  <div class="field">
+    <label>주문 시 입력한 전화번호</label>
+    <input type="tel" id="phone" placeholder="010-0000-0000">
+  </div>
+
+  <div class="err" id="err"></div>
+  <button class="btn" id="searchBtn" onclick="lookupOrder()">조회하기</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI'
+
+  // URL에 주문번호가 같이 오면 (성공 화면에서 링크 클릭 등) 미리 채워줌
+  const params = new URLSearchParams(location.search)
+  if (params.get('orderId')) document.getElementById('order_id').value = params.get('orderId')
+
+  window.copyText = async function(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch (e) {
+      // 클립보드 API 실패 시 폴백
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+    }
+    const original = btn.textContent
+    btn.textContent = '✓'
+    btn.classList.add('copied')
+    setTimeout(() => { btn.textContent = original; btn.classList.remove('copied') }, 1500)
+  }
+
+  window.lookupOrder = async function() {
+    const orderId = document.getElementById('order_id').value.trim()
+    const phone = document.getElementById('phone').value.trim()
+    const errEl = document.getElementById('err')
+    const resultEl = document.getElementById('result')
+    const btn = document.getElementById('searchBtn')
+
+    errEl.style.display = 'none'
+    resultEl.style.display = 'none'
+
+    if (!orderId || !phone) {
+      errEl.textContent = '주문번호와 전화번호를 모두 입력해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+
+    btn.disabled = true
+    btn.textContent = '조회 중...'
+
+    try {
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/order-lookup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ orderId, phone })
+      })
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        errEl.textContent = data.message || '조회 중 오류가 발생했습니다.'
+        errEl.style.display = 'block'
+      } else {
+        renderResult(data.order)
+      }
+    } catch (e) {
+      errEl.textContent = '네트워크 오류가 발생했습니다. 다시 시도해주세요.'
+      errEl.style.display = 'block'
+    } finally {
+      btn.disabled = false
+      btn.textContent = '조회하기'
+    }
+  }
+
+  const REPORT_FORM_HTML = `
+    <button class="report-toggle" onclick="toggleReportForm()">🚨 이 주문에 문제가 있으신가요? 신고하기</button>
+    <div class="report-form" id="reportForm">
+      <select id="report_reason">
+        <option value="">신고 사유를 선택해주세요</option>
+        <option value="상품 미배송">상품이 오지 않았어요</option>
+        <option value="상품 불량">받은 상품에 문제가 있어요</option>
+        <option value="설명과 다름">설명/사진과 실제 상품이 달라요</option>
+        <option value="환불 요청">환불하고 싶어요</option>
+        <option value="기타">기타 문의</option>
+      </select>
+      <textarea id="report_desc" placeholder="자세한 상황을 알려주시면 빠르게 확인하는 데 도움이 돼요 (선택)"></textarea>
+      <button class="report-submit" id="reportSubmitBtn" onclick="submitReport()">신고 접수하기</button>
+      <div id="reportErr" class="err" style="display:none;margin-top:10px;margin-bottom:0"></div>
+      <div id="reportDone" class="report-done" style="display:none">✅ 신고가 접수됐어요. 확인 후 조치할게요.</div>
+    </div>`
+
+  window.toggleReportForm = function() {
+    document.getElementById('reportForm').classList.toggle('open')
+  }
+
+  window.submitReport = async function() {
+    const reason = document.getElementById('report_reason').value
+    const description = document.getElementById('report_desc').value.trim()
+    const errEl = document.getElementById('reportErr')
+    const btn = document.getElementById('reportSubmitBtn')
+    errEl.style.display = 'none'
+
+    if (!reason) {
+      errEl.textContent = '신고 사유를 선택해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+
+    const orderId = document.getElementById('order_id').value.trim()
+    const phone = document.getElementById('phone').value.trim()
+
+    btn.disabled = true
+    btn.textContent = '접수 중...'
+
+    try {
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/submit-report', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({ orderId, phone, reason, description })
+      })
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        errEl.textContent = data.message || '신고 접수 중 오류가 발생했습니다.'
+        errEl.style.display = 'block'
+        btn.disabled = false
+        btn.textContent = '신고 접수하기'
+      } else {
+        document.getElementById('reportForm').innerHTML = `<div class="report-done" style="display:block">✅ 신고가 접수됐어요. 확인 후 조치할게요.</div>`
+      }
+    } catch (e) {
+      errEl.textContent = '네트워크 오류가 발생했습니다. 다시 시도해주세요.'
+      errEl.style.display = 'block'
+      btn.disabled = false
+      btn.textContent = '신고 접수하기'
+    }
+  }
+
+  function renderResult(order) {
+    const resultEl = document.getElementById('result')
+
+    if (order.cancelled) {
+      resultEl.innerHTML = `
+        <div class="r-status">
+          <div class="r-status-dot cancelled"></div>
+          <div class="r-status-text">${order.orderStatusLabel}</div>
+        </div>
+        ${buildRows(order)}
+        <div class="track-box">
+          <div class="tt">💳 환불 안내</div>
+          <div style="font-size:12.5px;line-height:1.6;color:rgba(10,12,16,.6)">
+            결제하신 금액은 전액 환불 처리됐습니다.<br>
+            결제 수단에 따라 실제 환급까지 <strong>영업일 기준 3~5일</strong>이 소요될 수 있습니다.<br>
+            기간이 지나도 환급되지 않으면 아래로 문의해주세요.
+          </div>
+        </div>
+        ${REPORT_FORM_HTML}`
+      resultEl.style.display = 'block'
+      return
+    }
+
+    const STEP_ORDER = ['preparing', 'shipping', 'delivered']
+    const STEP_LABEL = { preparing: '결제완료', shipping: '배송중', delivered: '배송완료' }
+    const currentIdx = STEP_ORDER.indexOf(order.shippingStatus)
+
+    const stepsHtml = STEP_ORDER.map((s, i) => `
+      <div class="step ${i <= currentIdx ? 'done' : ''}">
+        <div class="step-line"></div>
+        <div class="step-dot">${i <= currentIdx ? '✓' : i + 1}</div>
+        <div class="step-label">${STEP_LABEL[s]}</div>
+      </div>`).join('')
+
+    const trackHtml = `
+      <div class="track-box">
+        <div class="tt">📦 배송 정보</div>
+        ${order.trackingNumber
+          ? `<div class="copy-row" style="justify-content:space-between">
+               <span>${order.courier || '택배사'} · ${order.trackingNumber}</span>
+               <button class="copy-btn" onclick="copyText('${order.trackingNumber}', this)">복사</button>
+             </div>`
+          : `<div class="empty">아직 운송장번호가 등록되지 않았습니다.</div>`}
+      </div>`
+
+    // 배송 시작 전에는 구매자가 직접 취소할 수 있어야 한다 (전자상거래법 제17조 청약철회권).
+    // 배송 후에는 상품 회수가 선행돼야 하므로 신고 절차로 유도한다.
+    const canCancel = order.shippingStatus === 'preparing'
+    const cancelHtml = canCancel ? `
+      <div class="track-box" style="border-color:#FEE2E2;background:#FEF2F2">
+        <div class="tt" style="color:#991B1B">주문 취소</div>
+        <div style="font-size:12.5px;line-height:1.6;color:#991B1B;margin-bottom:12px">
+          아직 상품이 발송되지 않아 <strong>바로 취소</strong>하실 수 있어요.<br>
+          취소 시 결제하신 금액이 전액 환불되며, 카드사에 따라 환급까지 영업일 기준 3~5일이 걸릴 수 있어요.
+        </div>
+        <select id="cancel_reason" style="width:100%;padding:11px 12px;border-radius:9px;border:1.5px solid #FECACA;background:#fff;font-size:13.5px;font-family:inherit;outline:none;margin-bottom:10px">
+          <option value="">취소 사유를 선택해주세요 (선택)</option>
+          <option value="단순변심">단순 변심</option>
+          <option value="다른 상품 구매">다른 상품을 구매하려고요</option>
+          <option value="배송이 늦어서">배송이 너무 늦어요</option>
+          <option value="실수로 주문">실수로 주문했어요</option>
+          <option value="기타">기타</option>
+        </select>
+        <button id="cancelBtn" onclick="cancelOrder()" style="width:100%;padding:13px;border-radius:10px;background:#991B1B;color:#fff;border:none;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">주문 취소하기</button>
+        <div id="cancelErr" class="err" style="display:none;margin-top:10px;margin-bottom:0"></div>
+      </div>` : ''
+
+    resultEl.innerHTML = `
+      <div class="r-status">
+        <div class="r-status-dot"></div>
+        <div class="r-status-text">${order.shippingStatusLabel}</div>
+      </div>
+      <div class="steps">${stepsHtml}</div>
+      ${buildRows(order)}
+      ${trackHtml}
+      ${cancelHtml}
+      ${REPORT_FORM_HTML}
+    `
+    resultEl.style.display = 'block'
+  }
+
+  window.cancelOrder = async function() {
+    const btn = document.getElementById('cancelBtn')
+    const errEl = document.getElementById('cancelErr')
+    const reason = document.getElementById('cancel_reason')?.value || '단순변심'
+
+    if (!confirm('정말 주문을 취소하시겠어요?\n\n취소하면 결제 금액이 전액 환불되며, 되돌릴 수 없습니다.')) return
+
+    errEl.style.display = 'none'
+    btn.disabled = true
+    btn.textContent = '취소 처리 중...'
+
+    try {
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/cancel-order-by-buyer', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({
+          orderId: document.getElementById('order_id').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          reason,
+        }),
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        errEl.textContent = data.message || '취소 처리에 실패했습니다.'
+        errEl.style.display = 'block'
+        btn.disabled = false
+        btn.textContent = '주문 취소하기'
+        return
+      }
+
+      alert(data.warning
+        ? '⚠️ ' + data.warning
+        : '주문이 취소됐습니다.\n\n결제하신 금액은 전액 환불되며, 카드사에 따라 영업일 기준 3~5일이 소요될 수 있습니다.')
+      // 취소 후 최신 상태로 다시 조회
+      lookupOrder()
+    } catch (e) {
+      errEl.textContent = '네트워크 오류가 발생했습니다. 다시 시도해주세요.'
+      errEl.style.display = 'block'
+      btn.disabled = false
+      btn.textContent = '주문 취소하기'
+    }
+  }
+
+  function buildRows(order) {
+    const rows = []
+    if (order.orderId) {
+      rows.push(['주문번호', `
+        <span class="copy-row">
+          <span>${order.orderId}</span>
+          <button class="copy-btn" onclick="copyText('${order.orderId}', this)">복사</button>
+        </span>`])
+    }
+    if (order.productName) rows.push(['상품명', order.productName])
+    // 수량은 항상 보여준다. "내가 몇 개 샀더라"를 확인할 수 없으면
+    // 배송 수량이 다를 때 구매자가 따질 근거가 없어진다.
+    rows.push(['수량', `${Number(order.quantity || 1)}개`])
+    if (order.amount) rows.push(['결제금액', '₩' + Number(order.amount).toLocaleString(), 'amt'])
+    if (order.shippingAddress) rows.push(['배송지', order.shippingAddress])
+    if (order.createdAt) rows.push(['주문일시', new Date(order.createdAt).toLocaleString('ko-KR')])
+    return rows.map(([label, val, cls]) => `
+      <div class="r-row">
+        <div class="r-label">${label}</div>
+        <div class="r-val${cls ? ' ' + cls : ''}">${val}</div>
+      </div>`).join('')
+  }
+</script>
+<footer class="ft">
+  <div class="ft-in">
+    <div class="ft-links">
+      <a href="index.html">홈</a><a href="products.html">전체 상품</a><a href="support.html">고객지원</a>
+      <a href="terms.html">이용약관</a><a href="privacy.html">개인정보처리방침</a><a href="login.html">로그인</a>
+    </div>
+    <!-- 통신판매중개자 고지 (전자상거래법 제20조 제1항) -->
+    <div class="ft-note">
+      Vingly는 통신판매중개자로서 통신판매의 당사자가 아닙니다. 상품의 등록&middot;판매&middot;배송&middot;환불 및 상품 정보에 대한 책임은 각 판매자에게 있으며, Vingly는 이에 대해 책임을 지지 않습니다.
+    </div>
+    <div class="ft-biz">
+      상호: 빙글리(Vingly) &middot; 대표자: 박희경 &middot; 사업자등록번호: 416-75-00580 (<a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=4167500580" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">사업자정보확인</a>) &middot; 통신판매업신고번호: 2026-서울강남-06210 (강남구청)<br>
+      사업장 주소: 서울특별시 강남구 봉은사로57길 57 &middot; 이메일: vingly.official@gmail.com &middot; 호스팅 서비스: GitHub Pages<br>
+      &copy; 2026 Vingly. All rights reserved.
+    </div>
+  </div>
+</footer>
+<script src="/ko/ko-notice.js" defer></script>
+</body>
+</html>

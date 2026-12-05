@@ -1,0 +1,17 @@
+# vingly.kr
+User-agent: *
+Allow: /
+
+# App screens and personal account pages are not content
+Disallow: /ko/admin.html
+Disallow: /ko/brand-dashboard.html
+Disallow: /ko/influencer-dashboard.html
+Disallow: /ko/login.html
+Disallow: /ko/signup.html
+Disallow: /ko/reset-password.html
+Disallow: /ko/order-lookup.html
+Disallow: /ko/success.html
+Disallow: /ko/fail.html
+Disallow: /ko/j.html
+
+Sitemap: https://vingly.kr/sitemap.xml

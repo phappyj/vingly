@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Vingly</title>
+<script>
+  /*
+    GitHub Pages serves this file for any missing path. It keeps two things alive:
+
+    1. Short creator links  /j/<slug>  →  /ko/j.html?slug=<slug>
+       (the domestic link redirector now lives under /ko/)
+
+    2. Old domestic URLs that used to sit at the root (login.html, products.html …)
+       →  /ko/<same file>. Query string and hash are carried over, because
+       Supabase auth links put the session token in the hash.
+
+    Anything else goes to the English home page.
+  */
+  (function () {
+    var path = location.pathname;
+    var search = location.search || '';
+    var hash = location.hash || '';
+
+    // /j/<slug>
+    if (path.indexOf('/j/') === 0) {
+      var slug = path.slice(3).replace(/\/+$/, '');
+      location.replace('/ko/j.html?slug=' + encodeURIComponent(slug) + hash);
+      return;
+    }
+
+    // Domestic pages that moved to /ko/
+    var moved = {
+      'index.ko.html': 'index.html',
+      'about.html': 'about.html',
+      'shop.html': 'shop.html',
+      'products.html': 'products.html',
+      'product-detail.html': 'product-detail.html',
+      'order-lookup.html': 'order-lookup.html',
+      'success.html': 'success.html',
+      'fail.html': 'fail.html',
+      'support.html': 'support.html',
+      'signup.html': 'signup.html',
+      'login.html': 'login.html',
+      'reset-password.html': 'reset-password.html',
+      'admin.html': 'admin.html',
+      'brand-dashboard.html': 'brand-dashboard.html',
+      'influencer-dashboard.html': 'influencer-dashboard.html',
+      'j.html': 'j.html',
+      'terms.html': 'terms.html',
+      'privacy.html': 'privacy.html'
+    };
+
+    var m = path.match(/^\/([^\/]+)\/?$/);
+    if (m && moved[m[1]]) {
+      location.replace('/ko/' + moved[m[1]] + search + hash);
+      return;
+    }
+
+    location.replace('/');
+  })();
+</script>
+</head>
+<body></body>
+</html>

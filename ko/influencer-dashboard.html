@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TH29BK606P"></script>
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-TH29BK606P');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vingly — 크리에이터 대시보드</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='7' fill='%2300B37E'/><path d='M7 14L12 19L21 10' stroke='%230A0C10' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0C10;--ink-70:rgba(10,12,16,.70);--ink-40:rgba(10,12,16,.40);
+  --ink-14:rgba(10,12,16,.14);--ink-07:rgba(10,12,16,.07);
+  --canvas:#F4F3EF;--white:#fff;
+  --blue:#1D4ED8;--blue-bg:#EEF3FD;
+  --green:#00B37E;--green-bg:#E6FBF4;
+  --amber:#92400E;--amber-bg:#FFFBEB;
+  --red:#991B1B;--red-bg:#FEF2F2;
+  --sw:240px;--r:12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard',sans-serif;background:var(--canvas);color:var(--ink);display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
+.sb{width:var(--sw);background:var(--white);border-right:1px solid var(--ink-14);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;transition:transform .3s}
+.sb-top{padding:18px 16px 14px;border-bottom:1px solid var(--ink-14)}
+.sb-brand{display:flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:12px}
+.sb-gem{width:28px;height:28px;border-radius:7px;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.sb-wm{font:800 16px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.3px}
+.sb-role{font:700 10px/1 'Pretendard',sans-serif;color:var(--green);background:var(--green-bg);padding:2px 8px;border-radius:3px}
+.sb-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;font:500 13px/1 'Pretendard',sans-serif;color:var(--ink-70);cursor:pointer;transition:all .15s;text-decoration:none;border:none;background:transparent;width:100%;font-family:inherit}
+.ni:hover{background:var(--ink-07);color:var(--ink)}
+.ni.act{background:var(--green-bg);color:var(--green);font-weight:600}
+.ni-ic{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.divr{height:1px;background:var(--ink-14);margin:6px 0}
+.sb-foot{padding:12px 14px;border-top:1px solid var(--ink-14)}
+.ua{display:flex;align-items:center;gap:10px}
+.ua-av{width:32px;height:32px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font:700 12px/1 'Pretendard',sans-serif;color:var(--green);flex-shrink:0}
+.ua-name{font:600 13px/1 'Pretendard',sans-serif;color:var(--ink)}
+.ua-role{font:500 11px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-top:2px}
+.mn{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--white);border-bottom:1px solid var(--ink-14);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.tb-title{font:800 17px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.3px}
+.tb-r{display:flex;align-items:center;gap:10px}
+.icon-btn{width:34px;height:34px;border-radius:9px;background:var(--ink-07);border:1px solid var(--ink-14);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;position:relative}
+.ndot{width:7px;height:7px;background:#EF4444;border-radius:50%;position:absolute;top:5px;right:5px;border:2px solid var(--white)}
+.logout-btn{padding:7px 14px;border-radius:8px;background:var(--red-bg);color:var(--red);border:none;font:700 12px/1 'Pretendard',sans-serif;cursor:pointer}
+.content{padding:24px 28px;flex:1}
+.page{display:none}
+.page.act{display:block;animation:pageShow .18s ease}
+@keyframes pageShow{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.exp-cat{padding:6px 14px;border-radius:100px;border:1.5px solid var(--ink-14);background:var(--white);font:500 12px/1 'Pretendard',sans-serif;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .15s;flex-shrink:0}
+.exp-cat:hover{border-color:var(--green);color:var(--green)}
+.exp-cat.on{border-color:var(--green);background:var(--green-bg);color:var(--green);font-weight:700}
+.exp-pc{background:var(--white);border:1px solid var(--ink-14);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s}
+.exp-pc:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.08)}
+.exp-thumb{height:180px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;background:linear-gradient(135deg,var(--green-bg),#d0f5e8);overflow:hidden}
+.exp-thumb img{width:100%;height:100%;object-fit:contain;background:#f8f8f8}
+.exp-body{padding:12px}
+.exp-brand{font-size:11px;color:var(--ink-40);margin-bottom:3px}
+.exp-name{font:600 13px/1.35 'Pretendard',sans-serif;margin-bottom:8px}
+.exp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.exp-price{font:700 14px/1 'Pretendard',sans-serif}
+.exp-comm{font:700 11px/1 'Pretendard',sans-serif;color:var(--green);background:var(--green-bg);padding:3px 7px;border-radius:4px}
+.exp-btn{width:100%;padding:9px;border-radius:8px;background:var(--green);color:#fff;border:none;font:700 12px/1 'Pretendard',sans-serif;cursor:pointer;font-family:inherit;transition:all .2s}
+.exp-btn.linked{background:var(--green-bg);color:var(--green)}
+.exp-link-box{background:var(--green-bg);border:1px solid rgba(0,179,126,.2);border-radius:9px;padding:12px;margin-bottom:10px;display:none}
+.exp-link-box.on{display:block}
+.exp-link-url{font:600 12px/1.4 'Pretendard',sans-serif;color:var(--green);word-break:break-all;margin-bottom:8px}
+.exp-gen-btn{width:100%;padding:13px;border-radius:9px;background:var(--green);color:#fff;border:none;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer;font-family:inherit;transition:all .2s}
+.exp-copy-btn{width:100%;padding:9px;border-radius:7px;background:var(--green);color:#fff;border:none;font:700 12px/1 'Pretendard',sans-serif;cursor:pointer;font-family:inherit}
+.onboard{background:linear-gradient(135deg,var(--green) 0%,#034732 100%);border-radius:16px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;overflow:hidden}
+.ob-glow{position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.06);pointer-events:none}
+.ob-content{position:relative;z-index:1}
+.ob-tag{font:700 10px/1 'Pretendard',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:8px}
+.ob-title{font:800 20px/1.2 'Pretendard',sans-serif;color:#fff;letter-spacing:-.5px;margin-bottom:6px}
+.ob-desc{font:400 13px/1.5 'Pretendard',sans-serif;color:rgba(255,255,255,.6)}
+.ob-btn{padding:12px 22px;border-radius:10px;background:#fff;color:var(--green);font:700 14px/1 'Pretendard',sans-serif;border:none;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0;position:relative;z-index:1}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sc{background:var(--white);border:1px solid var(--ink-14);border-radius:var(--r);padding:16px 18px}
+.sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sc-label{font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40)}
+.sc-ico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.sc-val{font:800 26px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.8px;margin-bottom:5px}
+.sc-ch{font:600 12px/1 'Pretendard',sans-serif}
+.nt{color:var(--ink-40)}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--white);border:1px solid var(--ink-14);border-radius:var(--r);padding:18px;margin-bottom:14px}
+.card:last-child{margin-bottom:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-t{font:700 14px/1 'Pretendard',sans-serif;color:var(--ink)}
+.card-a{font:600 12px/1 'Pretendard',sans-serif;color:var(--green);cursor:pointer}
+.calc-card{background:var(--ink);border-radius:var(--r);padding:22px}
+.calc-title{font:700 12px/1 'Pretendard',sans-serif;color:rgba(255,255,255,.4);letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+.calc-row{margin-bottom:14px}
+.calc-lbl{font:600 12px/1 'Pretendard',sans-serif;color:rgba(255,255,255,.5);margin-bottom:5px}
+.calc-input{width:100%;-webkit-appearance:none;height:3px;border-radius:2px;background:rgba(255,255,255,.3);cursor:pointer;outline:none}
+.calc-input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.calc-val{font:700 12px/1 'Pretendard',sans-serif;color:#fff;margin-top:4px}
+.calc-result{background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.2);border-radius:10px;padding:14px;margin-top:16px}
+.cr-lbl{font:500 12px/1 'Pretendard',sans-serif;color:rgba(255,255,255,.4);margin-bottom:5px}
+.cr-num{font:900 32px/1 'Pretendard',sans-serif;color:#00E5A0;letter-spacing:-1px}
+.cr-sub{font:400 11px/1.5 'Pretendard',sans-serif;color:rgba(255,255,255,.3);margin-top:5px}
+.grade-card{border-radius:12px;padding:16px 20px}
+.grade-current{background:var(--ink);color:#fff}
+.grade-next{background:var(--ink-07);border:1px solid var(--ink-14)}
+.gc-badge{font:700 10px/1 'Pretendard',sans-serif;padding:3px 8px;border-radius:100px;margin-bottom:8px;display:inline-block}
+.gc-b-curr{background:rgba(255,255,255,.22);color:rgba(255,255,255,.6)}
+.gc-b-next{background:var(--blue-bg);color:var(--blue)}
+.gc-name{font:800 22px/1 'Pretendard',sans-serif;letter-spacing:-.5px;margin-bottom:5px}
+.grade-current .gc-name{color:#fff}
+.grade-next .gc-name{color:var(--ink)}
+.gc-cond{font:500 12px/1 'Pretendard',sans-serif;margin-bottom:12px}
+.grade-current .gc-cond{color:rgba(255,255,255,.5)}
+.grade-next .gc-cond{color:var(--ink-40)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+.tw table{min-width:640px}
+thead th{font:700 11px/1 'Pretendard',sans-serif;color:var(--ink-40);text-align:left;padding:8px 12px;border-bottom:1px solid var(--ink-14);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
+tbody td{font:400 13px/1 'Pretendard',sans-serif;padding:12px;border-bottom:1px solid var(--ink-07);color:var(--ink)}
+tbody tr:last-child td{border:none}
+tbody tr:hover td{background:rgba(0,0,0,.015)}
+.td-b{font-weight:700}
+.badge{display:inline-flex;align-items:center;font:700 11px/1 'Pretendard',sans-serif;padding:3px 8px;border-radius:4px}
+.bg{background:var(--green-bg);color:var(--green)}
+.bam{background:var(--amber-bg,#FFFBEB);color:var(--amber,#D97706)}
+.br{background:var(--red-bg,#FEF2F2);color:var(--red,#991B1B)}
+.btn-primary{padding:10px 20px;border-radius:10px;background:var(--green);color:#fff;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer;min-height:40px;transition:all .2s}
+/* 표 안에서 쓰는 작은 액션 버튼 — 브랜드 대시보드와 동일한 규격, 색만 크리에이터 테마(초록) */
+.act-btn{padding:5px 10px;border-radius:6px;font:600 11px/1 'Pretendard',sans-serif;cursor:pointer;font-family:inherit;border:1px solid var(--ink-14);background:transparent;color:var(--ink);transition:all .15s;margin-right:4px}
+.act-btn:hover{border-color:var(--green);color:var(--green)}
+.act-btn.green{border-color:var(--green);color:var(--green)}
+.act-btn.green:hover{background:var(--green);color:#fff}
+.act-btn.r{border-color:var(--ink-14)}
+.act-btn.r:hover{border-color:var(--red);color:var(--red)}
+.act-btn:disabled{opacity:.5;cursor:not-allowed}
+.mob-top{display:none;background:var(--white);border-bottom:1px solid var(--ink-14);padding:0 20px;height:56px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.hb{display:flex;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:4px}
+.hb span{display:block;width:19px;height:2px;background:var(--ink);border-radius:2px}
+.sb-backdrop{display:none;position:fixed;inset:0;background:rgba(10,12,16,.44);z-index:49}
+/* 수익 계산기 슬라이더 */
+.earn-calc{background:var(--ink);border-radius:12px;padding:18px;margin-bottom:14px}
+.earn-calc-title{font:700 13px/1 'Pretendard',sans-serif;color:#fff;margin-bottom:4px}
+.earn-calc-sub{font:400 12px/1 'Pretendard',sans-serif;color:rgba(255,255,255,.4);margin-bottom:16px}
+.earn-slider-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.earn-slider-lbl{font:600 12px/1 'Pretendard',sans-serif;color:rgba(255,255,255,.5);min-width:60px}
+.earn-slider{flex:1;-webkit-appearance:none;height:3px;border-radius:2px;background:rgba(255,255,255,.2);cursor:pointer;outline:none}
+.earn-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#00E5A0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.earn-slider-val{font:700 13px/1 'Pretendard',sans-serif;color:#00E5A0;min-width:48px;text-align:right}
+.earn-result{background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);border-radius:10px;padding:16px;margin-top:14px;text-align:center}
+.earn-result-num{font:900 36px/1 'Pretendard',sans-serif;color:#00E5A0;letter-spacing:-1.5px;margin-bottom:6px}
+.earn-result-sub{font:400 12px/1.5 'Pretendard',sans-serif;color:rgba(255,255,255,.4)}
+@media(max-width:768px){
+  .sb{transform:translateX(-100%)}
+  .sb.open{transform:translateX(0)}
+  .mn{margin-left:0}
+  .topbar{display:none}
+  .mob-top{display:flex}
+  .sb-backdrop.show{display:block}
+  .stat-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .g3{grid-template-columns:1fr}
+  .content{padding:14px 16px}
+  .onboard{flex-direction:column;align-items:flex-start}
+
+  /* 모달·표가 화면을 넘치지 않게 */
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{font-size:12.5px}
+  th,td{padding:9px 8px}
+  .act-btn{padding:6px 10px;font-size:11.5px}
+  .badge{font-size:10.5px;padding:2px 6px}
+
+  /* 가독성 상향 */
+  .sc-label{font-size:12.5px}
+  .sc-val{font-size:22px}
+  .sc-ch{font-size:12px}
+  .card-t{font-size:14.5px}
+  .ob-title{font-size:17px}
+  .ob-desc{font-size:13px}
+  thead th{font-size:11.5px}
+  tbody td{font-size:13.5px}
+  .badge{font-size:11.5px}
+  .gc-name{font-size:20px}
+  .gc-cond{font-size:12.5px}
+  .earn-result-num{font-size:30px}
+  .cr-num{font-size:26px}
+  .exp-name{font-size:13.5px}
+  .exp-price{font-size:14.5px}
+}
+@media(max-width:420px){
+  .stat-grid{grid-template-columns:1fr}
+  .ch-row{grid-template-columns:1fr 1fr!important}
+}
+</style>
+</head>
+<body>
+
+
+
+<aside class="sb" id="sb">
+  <div class="sb-top">
+    <a class="sb-brand" href="index.html">
+      <div class="sb-gem">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
+          <rect width="28" height="28" rx="7" fill="#00B37E"/>
+          <path d="M7 14 L12 19 L21 10" stroke="#0A0C10" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="sb-wm">Vingly</span>
+    </a>
+    <div class="sb-role">크리에이터</div>
+  </div>
+  <nav class="sb-nav">
+    <button class="ni act" onclick="showPage('dashboard',this)"><span class="ni-ic">📊</span>대시보드</button>
+    <button class="ni" onclick="showPage('products',this)"><span class="ni-ic">🛍️</span>제품 탐색</button>
+    <button class="ni" onclick="showPage('links',this)"><span class="ni-ic">🔗</span>내 링크 관리</button>
+    <button class="ni" onclick="showPage('earn',this)"><span class="ni-ic">💸</span>수익 현황</button>
+    <button class="ni" onclick="showPage('grade',this)"><span class="ni-ic">⭐</span>내 등급</button>
+    <div class="divr"></div>
+    <button class="ni" onclick="showPage('settings',this)"><span class="ni-ic">⚙️</span>내 설정</button>
+    <a class="ni" href="index.html"><span class="ni-ic">🏠</span>메인으로</a>
+  </nav>
+  <div class="sb-foot">
+    <div class="ua">
+      <div class="ua-av" id="sb-av">크</div>
+      <div><div class="ua-name" id="sb-name">크리에이터</div><div class="ua-role" id="sb-grade-label">New</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
+
+<main class="mn">
+<!-- 공지 배너 (관리자 시스템설정에서 등록·노출기간 관리) -->
+<div id="vingly-notice-bar" style="display:none"></div>
+<script>
+(function () {
+  // 노출 대상: all / brand / creator / buyer
+  const NOTICE_TARGET = 'creator'
+  const SB_URL = 'https://hzrhpdqrrzhnhnaelaie.supabase.co'
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI'
+
+  // 유형별로 시각적 무게를 다르게 준다.
+  // 모두 같은 톤이면 긴급 공지도 그냥 스쳐 지나가므로, 긴급은 반전(진한 배경+흰 글씨)으로 처리.
+  const STYLE = {
+    info:    { bg:'#EEF3FD', fg:'#1D4ED8', bar:'#1D4ED8', icon:'ℹ️', label:'안내', bold:false },
+    warning: { bg:'#FFF7E6', fg:'#92400E', bar:'#D97706', icon:'⚠️', label:'주의', bold:false },
+    urgent:  { bg:'#B91C1C', fg:'#FFFFFF', bar:'#7F1D1D', icon:'🚨', label:'긴급', bold:true },
+  }
+
+  async function load() {
+    try {
+      // RLS가 노출기간·활성여부를 이미 걸러주므로 대상 필터만 추가로 적용
+      const res = await fetch(
+        `${SB_URL}/rest/v1/announcements?select=id,title,content,type,target&order=created_at.desc`,
+        { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } }
+      )
+      if (!res.ok) return
+      const rows = await res.json()
+      const list = (rows || []).filter(a => a.target === 'all' || a.target === NOTICE_TARGET)
+      if (!list.length) return
+
+      const bar = document.getElementById('vingly-notice-bar')
+      if (!bar) return
+
+      bar.innerHTML = list.map(a => {
+        const s = STYLE[a.type] || STYLE.info
+        // 긴급 공지(장애·점검)는 닫아도 새로고침 시 다시 보여준다.
+        // 중요한 안내를 놓친 채 결제·정산이 진행되는 것을 막기 위함.
+        const dismissed = a.type !== 'urgent' && localStorage.getItem('vingly_notice_' + a.id) === '1'
+        if (dismissed) return ''
+        return `
+        <div style="background:${s.bg};color:${s.fg};padding:${s.bold ? '14px 16px' : '12px 16px'};font:600 13.5px/1.5 'Pretendard',sans-serif;display:flex;align-items:center;gap:11px;border-left:5px solid ${s.bar};border-bottom:1px solid rgba(0,0,0,.06);${s.bold ? 'box-shadow:0 2px 8px rgba(185,28,28,.25)' : ''}">
+          <span style="flex-shrink:0;font-size:${s.bold ? '17px' : '15px'}">${s.icon}</span>
+          <div style="flex:1;min-width:0">
+            <span style="display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:4px;margin-right:7px;background:${s.bold ? 'rgba(255,255,255,.22)' : s.bar};color:${s.bold ? '#fff' : '#fff'};vertical-align:middle">${s.label}</span>
+            <span style="font-weight:${s.bold ? '800' : '700'};font-size:${s.bold ? '14px' : '13.5px'}">${a.title}</span>
+            ${a.content ? `<div style="font-weight:400;font-size:12.5px;margin-top:4px;opacity:${s.bold ? '.92' : '.8'}">${a.content}</div>` : ''}
+          </div>
+          <button onclick="this.parentElement.remove();localStorage.setItem('vingly_notice_${a.id}','1');if(!document.getElementById('vingly-notice-bar').children.length)document.getElementById('vingly-notice-bar').style.display='none'"
+            style="flex-shrink:0;background:transparent;border:none;color:inherit;cursor:pointer;font-size:15px;opacity:.5;padding:0 2px" title="이 공지 닫기">✕</button>
+        </div>`
+      }).join('')
+
+      if (bar.children.length) bar.style.display = 'block'
+    } catch (e) { /* 공지는 부가 기능이므로 실패해도 페이지에 영향 없음 */ }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load)
+  else load()
+})()
+</script>
+
+  <div class="mob-top">
+    <button class="hb" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    <div style="font:800 17px/1 'Pretendard',sans-serif" id="mob-title">대시보드</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="icon-btn" onclick="toggleNotif()" style="cursor:pointer;position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:17px">🔔<div class="ndot"></div></div>
+      <button class="logout-btn" onclick="doLogout()" style="padding:6px 11px;font-size:11.5px">로그아웃</button>
+    </div>
+  </div>
+  <div class="topbar">
+    <div class="tb-title" id="page-title">대시보드</div>
+    <div class="tb-r">
+      <div class="icon-btn" onclick="toggleNotif()" style="cursor:pointer;position:relative">🔔<div class="ndot"></div></div>
+      <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+    </div>
+  </div>
+
+  <!-- 대시보드 -->
+  <div class="page act content" id="pg-dashboard">
+    <div class="onboard">
+      <div class="ob-glow"></div>
+      <div class="ob-content">
+        <div class="ob-tag">지금 바로 시작</div>
+        <div class="ob-title">마음에 드는 제품을 골라 링크를 만들어보세요</div>
+        <div class="ob-desc">30초면 내 전용 링크 완성 · 공유하면 바로 수익 시작</div>
+      </div>
+      <button class="ob-btn" onclick="showPage('products',document.querySelector('.ni:nth-child(2)'))">제품 탐색하기 →</button>
+    </div>
+    <div class="stat-grid">
+      <div class="sc"><div class="sc-top"><div class="sc-label">이번 달 수익</div><div class="sc-ico" style="background:var(--green-bg)">💸</div></div><div class="sc-val" id="dash-month-earn" style="color:var(--green)">₩0</div><div class="sc-ch nt" id="dash-month-earn-sub">링크 생성 후 시작됩니다</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">총 판매 건수</div><div class="sc-ico" style="background:var(--blue-bg)">🛒</div></div><div class="sc-val" id="dash-total-sales">0건</div><div class="sc-ch nt" id="dash-total-sales-sub">아직 판매 없음</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">링크 클릭 수</div><div class="sc-ico" style="background:var(--amber-bg)">🔗</div></div><div class="sc-val" id="dash-clicks">0</div><div class="sc-ch nt" id="dash-conv-rate">전환율 —</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label" id="dash-settle-label">정산 예정</div><div class="sc-ico" style="background:var(--green-bg)">📅</div></div><div class="sc-val" id="dash-settle-val" style="color:var(--green)">₩0</div><div class="sc-ch nt" id="dash-settle-sub">14일 보류 후 정산</div></div>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <div class="card-h"><div class="card-t">🔥 내 링크 현황 <span style="font-weight:400;font-size:11.5px;color:var(--ink-40)">· 클릭 많은 순</span></div><a class="card-a" onclick="showPage('links',null)">전체 보기</a></div>
+        <div id="dash-links-loading" style="text-align:center;padding:28px 0;color:rgba(10,12,16,.35);font-size:13px;font-weight:500">불러오는 중...</div>
+        <div id="dash-links-empty" style="display:none;text-align:center;padding:28px 0;color:rgba(10,12,16,.35)">
+          <div style="font-size:28px;margin-bottom:8px">🔗</div>
+          <div style="font-size:13px;font-weight:500">아직 생성된 링크가 없습니다</div>
+          <div style="font-size:12px;margin-top:4px;color:var(--ink-40)">제품 탐색에서 링크를 생성하면 여기에 표시됩니다</div>
+        </div>
+        <div id="dash-links-list"></div>
+      </div>
+      <div class="calc-card">
+        <div class="calc-title">내 예상 월 수익</div>
+        <div class="calc-row">
+          <div class="calc-lbl">예상 월 판매 건수</div>
+          <input class="calc-input" type="range" min="1" max="100" value="5" id="c-posts" oninput="calcInfl()">
+          <div class="calc-val" id="cv-posts">월 5건</div>
+        </div>
+        <div class="calc-row">
+          <div class="calc-lbl">크리에이터 수수료율</div>
+          <input class="calc-input" type="range" min="10" max="20" value="15" id="c-followers" oninput="calcInfl()">
+          <div class="calc-val" id="cv-followers">15%</div>
+        </div>
+        <div class="calc-row">
+          <div class="calc-lbl">평균 제품가</div>
+          <input class="calc-input" type="range" min="10000" max="100000" step="5000" value="35000" id="c-price" oninput="calcInfl()">
+          <div class="calc-val" id="cv-price">₩35,000</div>
+        </div>
+        <div class="calc-result">
+          <div class="cr-lbl">예상 월 수익</div>
+          <div class="cr-num" id="c-result">₩26,250</div>
+          <div class="cr-sub" id="c-sub">월 5건 판매 · 수수료율 15% 기준</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 수익 현황 -->
+  <div class="page content" id="pg-earn">
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <label style="font:700 13px/1 'Pretendard',sans-serif">조회 기간</label>
+        <input type="month" id="earn-month" style="padding:9px 12px;border-radius:9px;border:1.5px solid var(--ink-14);font:600 13px/1 'Pretendard',sans-serif;font-family:inherit">
+        <button class="act-btn green" id="earn-search-btn" onclick="loadEarnings()">조회</button>
+        <button class="act-btn" onclick="earnSetThisMonth()">이번 달</button>
+        <span style="font:400 12px/1.5 'Pretendard',sans-serif;color:var(--ink-40)">환불된 주문의 수수료는 지급되지 않습니다</span>
+      </div>
+    </div>
+
+    <!-- 정산 패널 — 지금 얼마를 받을 수 있는지, 무엇이 남았는지 한 화면에 보여준다 -->
+    <div class="card" id="payout-card" style="margin-bottom:16px;display:none">
+      <div class="card-h"><div class="card-t">💰 내 정산</div></div>
+      <div id="payout-body"></div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="sc"><div class="sc-top"><div class="sc-label" id="earn-month-label">이번 달 수익</div><div class="sc-ico" style="background:var(--green-bg)">💸</div></div><div class="sc-val" id="earn-month-val" style="color:var(--green)">₩0</div><div class="sc-ch nt" id="earn-month-sub">링크 생성 후 시작</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">플랫폼 수수료</div><div class="sc-ico" style="background:var(--green-bg)">🎁</div></div><div class="sc-val" style="color:var(--green)">0%</div><div class="sc-ch" style="color:var(--green)">크리에이터 영구 무료</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">실 수령액</div><div class="sc-ico" style="background:var(--green-bg)">✅</div></div><div class="sc-val" id="earn-net-val">₩0</div><div class="sc-ch nt">14일 보류 후 정산</div></div>
+      <div class="sc"><div class="sc-top"><div class="sc-label">누적 수익</div><div class="sc-ico" style="background:var(--amber-bg)">🏆</div></div><div class="sc-val" id="earn-total-val">₩0</div><div class="sc-ch nt" id="earn-total-sub">첫 판매를 기다리는 중</div></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div class="card-t">수익 명세</div></div>
+      <div id="earn-loading" style="text-align:center;padding:28px 0;color:rgba(10,12,16,.35);font-size:13px;font-weight:500">불러오는 중...</div>
+      <div id="earn-empty" style="display:none;text-align:center;padding:28px 0;color:rgba(10,12,16,.35)"><div style="font-size:28px;margin-bottom:8px">💸</div><div style="font-size:13px;font-weight:500">아직 수익이 없습니다</div></div>
+      <div class="tw" id="earn-table-wrap" style="display:none">
+        <table>
+          <thead><tr><th>일시</th><th>제품</th><th>주문금액</th><th>내 수익</th><th>상태</th></tr></thead>
+          <tbody id="earn-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 등급 -->
+  <div class="page content" id="pg-grade">
+    <div class="card" style="background:linear-gradient(135deg,#00B37E,#00875F);color:#fff;margin-bottom:14px;text-align:center;padding:28px 20px">
+      <div id="grade-cur-icon" style="font-size:44px;margin-bottom:10px">🌱</div>
+      <div style="font:600 12px/1 'Pretendard',sans-serif;color:rgba(255,255,255,.75);margin-bottom:4px">현재 내 등급</div>
+      <div class="gc-name" id="grade-cur-name" style="font-size:26px;color:#fff;margin-bottom:6px">New</div>
+      <div class="gc-cond" id="grade-cur-cond" style="color:rgba(255,255,255,.85);margin-bottom:18px">누적 0건 판매 완료</div>
+      <div id="grade-progress-wrap" style="max-width:320px;margin:0 auto 10px">
+        <div style="height:8px;background:rgba(255,255,255,.25);border-radius:5px;overflow:hidden">
+          <div id="grade-progress-bar" style="height:100%;width:0%;background:#fff;border-radius:5px;transition:width .4s"></div>
+        </div>
+      </div>
+      <div id="grade-progress-text" style="font:800 13.5px/1.5 'Pretendard',sans-serif;color:#fff"></div>
+    </div>
+
+    <div class="card" id="grade-next-card" style="margin-bottom:14px">
+      <div class="card-h"><div class="card-t">🎯 다음 등급에서 받는 혜택</div></div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div id="grade-next-icon" style="font-size:32px">⚡</div>
+        <div>
+          <div class="gc-name" id="grade-next-name" style="font-size:18px">Active</div>
+          <div class="gc-cond" id="grade-next-cond" style="font-size:12.5px">누적 판매 10건 달성 시</div>
+        </div>
+      </div>
+      <ul id="grade-next-perks" style="list-style:none;display:flex;flex-direction:column;gap:9px;font:600 13.5px/1.4 'Pretendard',sans-serif;color:var(--ink)"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-t">✅ 지금 내가 받고 있는 혜택</div></div>
+      <ul id="grade-cur-perks" style="list-style:none;display:flex;flex-direction:column;gap:9px;font:500 13.5px/1.4 'Pretendard',sans-serif;color:var(--ink-70)"></ul>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><div class="card-t">전체 등급 로드맵</div></div>
+      <div style="font:400 12px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:12px">등급을 눌러보면 혜택을 볼 수 있어요</div>
+      <div id="grade-roadmap" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px"></div>
+      <div id="grade-tier-detail" style="display:none;background:var(--ink-07);border-radius:10px;padding:16px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div id="grade-detail-icon" style="font-size:24px"></div>
+          <div>
+            <div id="grade-detail-name" style="font:800 15px/1 'Pretendard',sans-serif"></div>
+            <div id="grade-detail-cond" style="font:500 12px/1.4 'Pretendard',sans-serif;color:var(--ink-40);margin-top:3px"></div>
+          </div>
+        </div>
+        <ul id="grade-detail-perks" style="list-style:none;display:flex;flex-direction:column;gap:8px;font:600 13px/1.4 'Pretendard',sans-serif;color:var(--ink)"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 제품 탐색 -->
+  <div class="page content" id="pg-products">
+    <div style="background:var(--white);border:1px solid var(--ink-14);border-radius:14px;padding:16px 18px;margin-bottom:16px">
+      <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+        <input id="exp-search" type="text" placeholder="🔍 제품명, 브랜드 검색..." oninput="expRender()"
+          style="flex:1;min-width:180px;padding:10px 14px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none"
+          onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--ink-14)'">
+        <select onchange="expRender()" style="padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--white);font:400 13px/1 'Pretendard',sans-serif;font-family:inherit;outline:none;cursor:pointer" id="exp-sort">
+          <option>수수료 높은 순</option>
+          <option>최신 등록순</option>
+          <option>가격 낮은 순</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none">
+        <button class="exp-cat on" onclick="expSelectCat(this,'전체')">전체</button>
+        <button class="exp-cat" onclick="expSelectCat(this,'헬스 · 운동')">💪 헬스·운동</button>
+        <button class="exp-cat" onclick="expSelectCat(this,'식품 · 건강')">🥗 식품·건강</button>
+        <button class="exp-cat" onclick="expSelectCat(this,'뷰티 · 스킨케어')">💄 뷰티</button>
+        <button class="exp-cat" onclick="expSelectCat(this,'패션 · 의류')">👗 패션</button>
+        <button class="exp-cat" onclick="expSelectCat(this,'생활 · 홈')">🏠 생활·홈</button>
+        <button class="exp-cat" onclick="expSelectCat(this,'디지털 · 전자')">📱 디지털</button>
+        <button class="exp-cat" onclick="expSelectCat(this,'기타')">📦 기타</button>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font:600 14px/1 'Pretendard',sans-serif">전체 제품 <span id="exp-count" style="color:var(--green)">0개</span></div>
+    </div>
+    <div id="exp-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;min-height:160px;transition:opacity .15s"></div>
+
+    <!-- 제품 상세 모달 -->
+    <div id="exp-ov" onclick="if(event.target===this)expCloseModal()" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
+      <div style="background:#fff;border-radius:20px;width:100%;max-width:520px;position:relative;box-shadow:0 28px 70px rgba(0,0,0,.2);max-height:92vh;overflow-y:auto">
+        <button onclick="expCloseModal()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.08);border:none;cursor:pointer;font-size:14px;color:var(--ink-40);z-index:1">✕</button>
+        <div id="exp-modal-content"></div>
+      </div>
+    </div>
+
+    <!-- 정산 정보 등록 모달 —
+         주민번호는 가입이 아니라 "받을 돈이 생긴 뒤" 이 자리에서만 받는다. -->
+    <div id="payout-ov" onclick="if(event.target===this)closePayoutModal()" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
+      <div style="background:#fff;border-radius:20px;width:100%;max-width:460px;position:relative;box-shadow:0 28px 70px rgba(0,0,0,.2);max-height:92vh;overflow-y:auto;padding:26px 24px">
+        <button onclick="closePayoutModal()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.08);border:none;cursor:pointer;font-size:14px;color:var(--ink-40)">✕</button>
+
+        <div style="font:800 18px/1.3 'Pretendard',sans-serif;margin-bottom:6px">정산 정보 등록</div>
+        <div style="font:400 13px/1.7 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:18px">
+          한 번만 등록하면 이후에는 자동으로 지급됩니다. <strong class="payout-sched">지급 일정은 2027년 1월 정식 오픈 때 안내드려요</strong>
+        </div>
+
+        <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:8px">구분</label>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <button type="button" id="ptab-ind" onclick="setPayoutType('individual')" style="flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--green);background:var(--green-bg);font:700 13px/1 'Pretendard',sans-serif;color:var(--green);cursor:pointer;font-family:inherit">개인</button>
+          <button type="button" id="ptab-biz" onclick="setPayoutType('business')" style="flex:1;padding:11px;border-radius:10px;border:1.5px solid var(--ink-14);background:#fff;font:700 13px/1 'Pretendard',sans-serif;color:var(--ink-40);cursor:pointer;font-family:inherit">사업자</button>
+        </div>
+
+        <!-- 개인 -->
+        <div id="pform-ind">
+          <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">주민등록번호</label>
+          <input type="text" id="p_rrn" inputmode="numeric" maxlength="14" placeholder="000000-0000000" autocomplete="off"
+                 style="width:100%;padding:12px 13px;border-radius:10px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:500 15px/1 'Pretendard',sans-serif;font-family:inherit;outline:none;letter-spacing:.5px">
+          <div style="margin-top:10px;padding:11px 13px;background:var(--ink-07);border-radius:9px;font:400 11.5px/1.7 'Pretendard',sans-serif;color:var(--ink-40)">
+            🔒 소득세법상 원천징수 신고를 위해 필요합니다. 암호화해서 보관하며 세무 신고 외에는 사용하지 않습니다.
+            수익 지급 시 <strong id="p_wh_label">8.8%</strong>가 공제됩니다.
+          </div>
+          <!-- 세금을 떼는 화면에서 "그래서 나한테 뭐가 좋은지"를 같이 말해줘야 이탈이 줄어든다 -->
+          <div style="margin-top:9px;padding:12px 13px;background:var(--green-bg);border-radius:9px;font:400 11.5px/1.8 'Pretendard',sans-serif;color:#046B4D">
+            <strong style="display:block;margin-bottom:5px;font-size:12px">세금은 이렇게 처리돼요</strong>
+            · 세금 신고·납부는 <strong>Vingly가 대신</strong> 합니다<br>
+            · 회사 연말정산과는 <strong>별개로</strong> 처리됩니다<br>
+            · 많이 떼였다고 느껴지면 5월에 신고해 <strong>환급받으실 수 있습니다</strong><br>
+            <span style="display:block;margin-top:6px;color:rgba(4,107,77,.7);font-size:10.5px">5월 종합소득세 신고가 필요한지는 개인 소득 상황에 따라 다릅니다(국세청 126 상담). 사업자등록을 하시거나 활동이 계속·반복적이면 사업소득 3.3%로 전환될 수 있으며, 미리 안내드립니다.</span>
+          </div>
+        </div>
+
+        <!-- 사업자 -->
+        <div id="pform-biz" style="display:none">
+          <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">사업자등록번호</label>
+          <input type="text" id="p_bizno" inputmode="numeric" maxlength="12" placeholder="000-00-00000" autocomplete="off"
+                 style="width:100%;padding:12px 13px;border-radius:10px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:500 15px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+          <div style="margin-top:10px;padding:11px 13px;background:var(--green-bg);border-radius:9px;font:400 11.5px/1.7 'Pretendard',sans-serif;color:#046B4D">
+            사업자는 원천징수 없이 <strong>전액 지급</strong>됩니다. 대신 세금계산서를 발행해주셔야 합니다.
+          </div>
+        </div>
+
+        <div id="payout_err" style="display:none;margin-top:12px;padding:10px 13px;background:#FEF2F2;border-radius:9px;font:600 12.5px/1.5 'Pretendard',sans-serif;color:#991B1B"></div>
+
+        <button id="payout-submit" onclick="savePayoutInfo()" style="width:100%;margin-top:16px;padding:14px;border-radius:11px;border:none;background:var(--green);color:#fff;font:800 15px/1 'Pretendard',sans-serif;cursor:pointer;font-family:inherit">등록하고 정산받기</button>
+      </div>
+    </div>
+
+    <!-- 샘플 신청 모달 -->
+    <div id="sample-req-ov" style="display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
+      <div style="background:#fff;border-radius:20px;width:100%;max-width:420px;padding:28px;position:relative;box-shadow:0 28px 70px rgba(0,0,0,.2);max-height:92vh;overflow-y:auto">
+        <button onclick="closeSampleRequestModal()" style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.08);border:none;cursor:pointer;font-size:14px;color:var(--ink-40)">✕</button>
+        <div style="font:800 18px/1 'Pretendard',sans-serif;margin-bottom:6px">🎁 샘플 신청</div>
+        <div id="sample-req-product-name" style="font:400 13px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:20px"></div>
+
+        <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">배송지 주소 *</label>
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <input type="text" id="sr_zonecode" placeholder="우편번호" readonly style="flex:0 0 100px;padding:11px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);color:var(--ink-70);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit">
+          <button type="button" onclick="execSampleDaumPostcode()" style="flex-shrink:0;padding:0 14px;border-radius:9px;border:1.5px solid var(--ink-14);background:#fff;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer;white-space:nowrap">🔍 주소 검색</button>
+        </div>
+        <input type="text" id="sr_address" placeholder="주소 검색을 눌러주세요" readonly style="width:100%;margin-bottom:8px;padding:11px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);color:var(--ink-70);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;box-sizing:border-box">
+        <input type="text" id="sr_address_detail" placeholder="상세주소 (동/호수 등)" style="width:100%;margin-bottom:16px;padding:11px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;box-sizing:border-box">
+
+        <label style="font:700 13px/1 'Pretendard',sans-serif;display:block;margin-bottom:6px">브랜드에게 전달할 메시지 <span style="font-weight:400;color:var(--ink-40)">(선택)</span></label>
+        <textarea id="sr_note" placeholder="예: 이런 콘텐츠로 소개하고 싶어요, 배송 시 요청사항 등" rows="3" style="width:100%;margin-bottom:16px;padding:11px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1.5 'Pretendard',sans-serif;font-family:inherit;resize:vertical;box-sizing:border-box"></textarea>
+
+        <div id="sample-req-err" style="display:none;font:600 13px/1.5 'Pretendard',sans-serif;color:#DC2626;margin-bottom:12px"></div>
+        <button id="sample-req-submit-btn" onclick="submitSampleRequest()" style="width:100%;padding:13px;border-radius:10px;border:none;background:#7C3AED;color:#fff;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer">신청하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 링크 관리 -->
+  <div class="page content" id="pg-links">
+    <div class="card">
+      <div class="card-h"><div class="card-t">내 전체 링크</div><button class="btn-primary" onclick="showPage('products',document.querySelector('.ni:nth-child(2)'))">+ 링크 생성</button></div>
+      <div id="links-loading" style="text-align:center;padding:40px 0;color:rgba(10,12,16,.35);font-size:14px;font-weight:600">불러오는 중...</div>
+      <div id="links-empty" style="display:none;text-align:center;padding:40px 0;color:rgba(10,12,16,.35)">
+        <div style="font-size:36px;margin-bottom:10px">🔗</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:6px">아직 생성된 링크가 없습니다</div>
+        <div style="font-size:13px">제품 탐색에서 링크를 생성하면 여기에 표시됩니다</div>
+      </div>
+      <div class="tw" id="links-table-wrap" style="display:none">
+        <table>
+          <thead><tr><th>제품</th><th>링크</th><th>클릭</th><th>구매</th><th>전환율</th><th>상태</th><th>관리</th></tr></thead>
+          <tbody id="links-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 내 설정 -->
+  <div class="page content" id="pg-settings">
+    <div style="max-width:680px">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><div class="card-t">👤 기본 정보</div></div>
+        <div class="g3" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">활동명</label><input type="text" id="set_name" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="활동명"></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">이메일</label><input type="email" id="set_email" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" readonly></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">연락처</label><input type="tel" id="set_phone" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="010-0000-0000"></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">주요 SNS 채널</label><input type="text" id="set_channel" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="https://instagram.com/..."></div>
+        </div>
+        <button onclick="saveProfile()" style="margin-top:14px;padding:10px 24px;border-radius:10px;background:var(--green);color:#fff;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer">정보 저장</button>
+        <span id="profile_msg" style="font-size:12px;color:var(--green);margin-left:10px;display:none">✅ 저장됐습니다</span>
+      </div>
+
+      <!-- 내 쇼룸 — 인스타·틱톡 프로필에 링크를 하나밖에 못 거는 문제를 푸는 기능.
+           주소 하나로 내가 고른 상품 전부를 보여준다. -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><div class="card-t">🛍️ 내 쇼룸</div></div>
+        <div style="font:400 12.5px/1.7 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:12px">
+          인스타그램·틱톡 프로필에는 링크를 하나밖에 걸 수 없습니다. 쇼룸 주소를 하나 만들어두면
+          <strong>내가 만든 링크 전부가 한 페이지에 모여서</strong> 보입니다. 프로필 링크 자리에 이 주소를 넣으세요.
+        </div>
+
+        <label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">쇼룸 주소</label>
+        <div style="display:flex;align-items:center;gap:0;flex-wrap:wrap">
+          <span style="padding:10px 10px 10px 12px;border-radius:9px 0 0 9px;border:1.5px solid var(--ink-14);border-right:none;background:var(--ink-07);font:500 13.5px/1 'Pretendard',sans-serif;color:var(--ink-40);white-space:nowrap">vingly.kr/shop.html?u=</span>
+          <input type="text" id="set_shop_handle" placeholder="suzin" autocapitalize="off" autocorrect="off" spellcheck="false"
+                 style="flex:1;min-width:120px;padding:10px 12px;border-radius:0 9px 9px 0;border:1.5px solid var(--ink-14);background:var(--white);font:600 13.5px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+        </div>
+        <div style="font:400 11.5px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-top:7px">
+          영문 소문자·숫자·<code>_</code>·<code>-</code> 조합 3~20자. 한 번 정하면 다른 사람은 같은 주소를 쓸 수 없습니다.
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button onclick="saveShopHandle()" style="padding:10px 22px;border-radius:10px;background:var(--green);color:#fff;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer">쇼룸 주소 저장</button>
+          <button id="shop_copy_btn" onclick="copyShopUrl()" style="display:none;padding:10px 18px;border-radius:10px;background:transparent;color:var(--ink);border:1.5px solid var(--ink-14);font:700 13px/1 'Pretendard',sans-serif;cursor:pointer;font-family:inherit">📋 주소 복사</button>
+          <a id="shop_open_btn" href="#" target="_blank" rel="noopener" style="display:none;padding:10px 18px;border-radius:10px;background:transparent;color:var(--ink);border:1.5px solid var(--ink-14);font:700 13px/1 'Pretendard',sans-serif;text-decoration:none">↗ 쇼룸 열기</a>
+        </div>
+        <div id="shop_msg" style="font:600 12px/1.5 'Pretendard',sans-serif;margin-top:10px;display:none"></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><div class="card-t">🏦 정산 계좌</div></div>
+        <div style="font:400 12.5px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:12px">수익이 입금될 계좌입니다. <strong>등록하지 않으면 판매가 발생해도 정산을 받을 수 없습니다.</strong></div>
+        <div id="bank-warning" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--amber-bg);border-radius:10px;color:var(--amber);font:700 12.5px/1.5 'Pretendard',sans-serif">⚠️ 정산 계좌가 등록되지 않았습니다. 지금 등록해주세요.</div>
+        <div class="g3" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">은행</label>
+            <select id="set_bank" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+              <option value="">은행 선택</option><option>카카오뱅크</option><option>토스뱅크</option><option>케이뱅크</option><option>국민은행</option><option>신한은행</option><option>우리은행</option><option>하나은행</option><option>농협은행</option><option>기업은행</option><option>SC제일은행</option><option>씨티은행</option><option>수협은행</option><option>대구은행</option><option>부산은행</option><option>경남은행</option><option>광주은행</option><option>전북은행</option><option>제주은행</option><option>새마을금고</option><option>신협</option><option>우체국</option><option>산업은행</option>
+            </select></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">계좌번호</label><input type="text" id="set_account" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="계좌번호 입력"></div>
+          <div><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">예금주</label><input type="text" id="set_account_name" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="본인 실명"></div>
+          <div class="toss-only" style="display:none"><label style="font:600 12px/1 'Pretendard',sans-serif;color:var(--ink-40);display:block;margin-bottom:6px">본인인증용 휴대폰 <span style="font-weight:500">(본인 명의)</span></label><input type="tel" id="set_payout_phone" inputmode="numeric" style="width:100%;padding:10px 12px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 14px/1 'Pretendard',sans-serif;font-family:inherit;outline:none" placeholder="01012345678"></div>
+        </div>
+        <div style="margin-top:10px;font:400 11.5px/1.6 'Pretendard',sans-serif;color:var(--ink-40)"><strong>본인 명의 계좌만</strong> 등록할 수 있어요.<span class="toss-only" style="display:none"> 수익금은 결제대행사 토스페이먼츠가 직접 입금하며, 계좌를 저장하면 위 휴대폰으로 <strong>본인인증 문자</strong>가 가요. 인증을 마쳐야 수익금을 받을 수 있어요.</span></div>
+        <div id="toss-seller-box" style="display:none;margin-top:12px;padding:11px 14px;border-radius:10px;font:600 12.5px/1.6 'Pretendard',sans-serif"></div>
+        <button onclick="saveBankInfo()" style="margin-top:14px;padding:10px 24px;border-radius:10px;background:var(--green);color:#fff;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer">계좌 저장</button>
+        <span id="bank_msg" style="font-size:12px;color:var(--green);margin-left:10px;display:none">✅ 저장됐습니다</span>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><div class="card-t">📱 내 SNS 채널</div></div>
+        <div style="font:400 12.5px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:14px">채널별 팔로워 수를 등록해두면, 브랜드가 샘플 신청을 검토할 때 참고할 수 있어요.</div>
+        <div id="channel-list" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px"></div>
+        <button onclick="addChannelRow()" style="padding:9px 18px;border-radius:9px;background:var(--ink-07);border:1.5px dashed var(--ink-14);font:700 13px/1 'Pretendard',sans-serif;cursor:pointer;color:var(--ink-70)">+ 채널 추가</button>
+      </div>
+      <div class="card" style="border-color:#FEF2F2">
+        <div class="card-h"><div class="card-t" style="color:#991B1B">⚠️ 회원 탈퇴</div></div>
+        <div style="font:400 13px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:14px">탈퇴 시 생성된 링크, 수익 내역, 모든 데이터가 삭제됩니다.</div>
+        <button onclick="requestWithdrawal()" style="padding:10px 20px;border-radius:9px;background:#FEF2F2;color:#991B1B;border:none;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer">탈퇴 요청하기</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" style="position:fixed;bottom:24px;right:24px;z-index:999;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font:600 13px/1 'Pretendard',sans-serif;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none"></div>
+
+<div id="notifPanel" style="display:none;position:fixed;top:70px;right:16px;z-index:300;background:#fff;border:1px solid rgba(10,12,16,.14);border-radius:16px;width:320px;max-height:400px;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.12)">
+  <div style="padding:14px 18px;border-bottom:1px solid rgba(10,12,16,.07);font:700 14px/1 'Pretendard',sans-serif;position:sticky;top:0;background:#fff">알림</div>
+  <div id="notif-body">
+    <div style="padding:28px 18px;text-align:center;color:rgba(10,12,16,.35)"><div style="font-size:24px;margin-bottom:8px">🔔</div><div style="font:500 13px/1.5 'Pretendard',sans-serif">아직 알림이 없습니다</div></div>
+  </div>
+</div>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+  const supabase = createClient(
+    'https://hzrhpdqrrzhnhnaelaie.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI'
+  )
+
+  let TIERS = []
+  async function loadTiers() {
+    const { data } = await supabase.from('creator_grades').select('*').order('sort_order', { ascending: true })
+    TIERS = (data || []).map(g => ({
+      id: g.id,
+      name: g.name,
+      icon: g.icon,
+      min: g.min_sales,
+      cond: g.min_sales === 0 ? '가입 직후' : `누적 판매 ${g.min_sales}건 달성 시`,
+      perks: g.perks_display || [],
+      commissionBonus: Number(g.commission_bonus_pct) || 0,
+      earlyAccessHours: g.early_access_hours || 0,
+      settlementsPerMonth: g.settlements_per_month || 1
+    }))
+  }
+
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) { location.replace('login.html') }
+  else {
+    const user = session.user
+    if (user.user_metadata?.role !== 'creator') { location.replace('login.html') }
+    else {
+      const name = user.user_metadata?.name || user.email || '크리에이터'
+      window._supabase = supabase
+      window._vinglyUser = { id: user.id, email: user.email, name, role: 'creator' }
+      await window.loadPayoutSchedule(supabase)
+      await loadTiers()
+      renderGradeRoadmap()
+
+      // 모듈 스크립트는 DOM이 완성된 뒤 실행되므로 DOMContentLoaded를 기다릴 필요 없음
+      // (기다리면 여러 await 사이에 이벤트가 이미 지나가버려 초기 로딩이 간헐적으로 실행 안 되는 문제가 있었음)
+      const sbName = document.getElementById('sb-name')
+      const sbAv = document.getElementById('sb-av')
+      if (sbName) sbName.textContent = name
+      if (sbAv) sbAv.textContent = name[0]
+      // 아래 로딩 함수·캐시 변수가 이 지점보다 뒤에 정의돼 있어, 곧바로 호출하면
+      // "is not defined / before initialization" 오류가 난다. 스크립트 실행이 끝난 뒤 시작한다.
+      setTimeout(() => {
+        loadMyLinks()
+        loadMySamples()
+        loadEarnings()
+        loadPayoutSummary()
+        loadNotifications()
+        loadChannels()
+      }, 0)
+    }
+  }
+
+
+  window.showTierPerks = function(tierName) {
+    const tier = TIERS.find(t => t.name === tierName)
+    if (!tier) return
+    document.getElementById('grade-detail-icon').textContent = tier.icon
+    document.getElementById('grade-detail-name').textContent = tier.name
+    document.getElementById('grade-detail-cond').textContent = tier.cond
+    document.getElementById('grade-detail-perks').innerHTML = tier.perks.map(p => `<li>✓ ${p}</li>`).join('')
+    document.getElementById('grade-tier-detail').style.display = 'block'
+    document.querySelectorAll('#grade-roadmap .grm-tier').forEach(el => {
+      el.style.outline = el.dataset.tier === tierName ? '2px solid var(--green)' : 'none'
+    })
+  }
+
+  function renderGradeRoadmap() {
+    const roadmap = document.getElementById('grade-roadmap')
+    if (!roadmap || !TIERS.length) return
+    roadmap.innerHTML = TIERS.map(t => `
+      <div class="grm-tier" data-tier="${t.name}" onclick="showTierPerks('${t.name}')" style="cursor:pointer;padding:14px 8px;border-radius:10px;background:var(--ink-07);text-align:center;position:relative;transition:all .2s">
+        <div style="font-size:22px;margin-bottom:6px">${t.icon}</div>
+        <div style="font:700 14px/1 'Pretendard',sans-serif">${t.name}</div>
+        <div style="font:500 11px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-top:3px">${t.min === 0 ? '가입 직후' : `${t.min}건+`}</div>
+      </div>`).join('')
+  }
+
+  const CHANNEL_PLATFORMS = ['인스타그램', '유튜브', '틱톡', '블로그', '기타']
+
+  async function loadChannels() {
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    if (!supabase || !user) return
+    const { data } = await supabase.from('creator_channels').select('*').eq('creator', user.id).order('created_at', { ascending: true })
+    window._myChannels = data || []
+    renderChannelList()
+  }
+
+  function renderChannelList() {
+    const list = document.getElementById('channel-list')
+    if (!list) return
+    const channels = window._myChannels || []
+    if (channels.length === 0) {
+      list.innerHTML = '<div style="font:400 13px/1.5 \'Pretendard\',sans-serif;color:var(--ink-40);padding:8px 0">등록된 채널이 없어요. 채널을 추가해주세요.</div>'
+      return
+    }
+    list.innerHTML = channels.map(ch => `
+      <div class="ch-row" style="display:grid;grid-template-columns:100px 1fr 90px auto 34px;gap:8px;align-items:center" data-ch-id="${ch.id}">
+        <select id="ch-platform-${ch.id}" style="padding:9px 10px;border-radius:8px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 13px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+          ${CHANNEL_PLATFORMS.map(p => `<option value="${p}" ${ch.platform === p ? 'selected' : ''}>${p}</option>`).join('')}
+        </select>
+        <input type="text" id="ch-url-${ch.id}" value="${ch.url || ''}" placeholder="채널 URL" style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 13px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+        <input type="number" id="ch-followers-${ch.id}" value="${ch.follower_count ?? ''}" placeholder="팔로워 수" style="width:100%;padding:9px 10px;border-radius:8px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 13px/1 'Pretendard',sans-serif;font-family:inherit;outline:none">
+        <button id="ch-save-${ch.id}" onclick="saveChannelRow('${ch.id}')" style="padding:9px 12px;border-radius:8px;border:none;background:var(--green);color:#fff;font:700 12.5px/1 'Pretendard',sans-serif;cursor:pointer;white-space:nowrap">저장</button>
+        <button onclick="deleteChannelRow('${ch.id}')" style="width:34px;height:34px;border-radius:8px;border:none;background:#FEF2F2;color:#DC2626;cursor:pointer;font-size:14px">✕</button>
+      </div>`).join('')
+  }
+
+  window.addChannelRow = async function() {
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    if (!supabase || !user) return
+    const { data, error } = await supabase.from('creator_channels').insert({ creator: user.id, platform: '인스타그램', url: '', follower_count: null }).select()
+    if (error) {
+      alert('채널 추가 실패: ' + error.message)
+      return
+    }
+    window._myChannels = [...(window._myChannels || []), data[0]]
+    renderChannelList()
+  }
+
+  window.saveChannelRow = async function(id) {
+    const supabase = window._supabase
+    const btn = document.getElementById(`ch-save-${id}`)
+    const platform = document.getElementById(`ch-platform-${id}`)?.value
+    let url = document.getElementById(`ch-url-${id}`)?.value.trim() || null
+    const followersRaw = document.getElementById(`ch-followers-${id}`)?.value
+    const follower_count = followersRaw ? parseInt(followersRaw) : null
+
+    // URL 유효성 검증 — "11" 같은 값이 저장되면 브라우저가 IP로 해석해 엉뚱한 곳으로 이동함
+    if (url) {
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url.replace(/^\/+/, '')
+      let host = ''
+      try { host = new URL(url).hostname } catch (e) { host = '' }
+      // 최소한 도메인 형태(점 포함 + 문자 포함)여야 함
+      if (!host || !host.includes('.') || !/[a-z]/i.test(host)) {
+        alert('올바른 채널 주소를 입력해주세요.\n\n예: https://instagram.com/내아이디\n\n입력하신 값: ' + document.getElementById(`ch-url-${id}`).value)
+        return
+      }
+    }
+
+    if (btn) { btn.textContent = '저장 중...'; btn.disabled = true }
+
+    const { error } = await supabase.from('creator_channels').update({ platform, url, follower_count }).eq('id', id)
+
+    if (error) {
+      if (btn) { btn.textContent = '저장'; btn.disabled = false }
+      alert('저장 실패: ' + error.message)
+      return
+    }
+
+    const ch = (window._myChannels || []).find(c => c.id === id)
+    if (ch) { ch.platform = platform; ch.url = url; ch.follower_count = follower_count }
+
+    if (btn) {
+      btn.textContent = '저장됨 ✓'
+      setTimeout(() => { btn.textContent = '저장'; btn.disabled = false }, 1500)
+    }
+    showToast('채널 정보가 저장됐어요 ✓')
+  }
+
+  window.deleteChannelRow = async function(id) {
+    const supabase = window._supabase
+    const { error } = await supabase.from('creator_channels').delete().eq('id', id)
+    if (error) {
+      alert('삭제 실패: ' + error.message)
+      return
+    }
+    window._myChannels = (window._myChannels || []).filter(c => c.id !== id)
+    renderChannelList()
+    showToast('채널이 삭제됐어요')
+  }
+
+  async function loadNotifications() {
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    if (!supabase || !user) return
+
+    const { data: samples } = await supabase
+      .from('samples')
+      .select('id,status,brand_note,tracking_number,courier,created_at,product')
+      .eq('creator', user.id)
+      .in('status', ['approved', 'rejected', 'sent'])
+      .order('created_at', { ascending: false })
+
+    const { data: orders } = await supabase
+      .from('orders')
+      .select('id,amount,creator_fee,created_at,product')
+      .eq('creator', user.id)
+      .in('status', ['confirmed', 'settled'])
+      .order('created_at', { ascending: false })
+      .limit(20)
+
+    // 서버(Edge Function)에서 만든 알림도 함께 보여준다 — 정산·품절 등은 여기에만 들어온다.
+    // 판매 알림은 위 orders로 이미 만들고 있으므로 중복을 피해 제외한다.
+    let serverNotis = []
+    try {
+      const { data: nd } = await supabase
+        .from('notifications')
+        .select('id,title,body,created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(20)
+      serverNotis = (nd || []).filter(n => !String(n.title || '').includes('판매가 발생'))
+    } catch (e) { console.error('알림 조회 실패:', e) }
+
+    const items = [
+      ...(samples || []).map(s => ({ ...s, ntype: 'sample', nid: 's_' + s.id })),
+      ...(orders || []).map(o => ({ ...o, ntype: 'order', nid: 'o_' + o.id })),
+      ...serverNotis.map(n => ({ ntype: 'system', nid: 'n_' + n.id, created_at: n.created_at, ntitle: n.title, nbody: n.body })),
+    ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+
+    // 벨이 데스크탑·모바일 두 곳이라 빨간 점(.ndot)도 2개다.
+    // querySelector로 첫 번째만 잡으면 한쪽 점이 영영 안 꺼지거나 안 켜진다 → 전부 갱신한다.
+    const dots = [...document.querySelectorAll('.ndot')]
+    const setDots = (show) => dots.forEach(d => { d.style.display = show ? 'block' : 'none' })
+    const body = document.getElementById('notif-body')
+    if (!body) return
+
+    if (items.length === 0) {
+      setDots(false)
+      return
+    }
+
+    const productIds = [...new Set(items.map(i => i.product).filter(Boolean))]
+    let productMap = {}
+    if (productIds.length) {
+      const { data: prods } = await supabase.from('products').select('id,name').in('id', productIds)
+      ;(prods || []).forEach(p => { productMap[p.id] = p.name })
+    }
+
+    const seenKey = 'vingly_notif_seen_' + user.id
+    const seenIds = new Set(JSON.parse(localStorage.getItem(seenKey) || '[]'))
+    const hasUnseen = items.some(i => !seenIds.has(i.nid))
+    setDots(hasUnseen)
+
+    const statusMeta = {
+      approved: { icon: '✅', text: '샘플 신청이 승인됐어요' },
+      rejected: { icon: '❌', text: '샘플 신청이 거절됐어요' },
+      sent: { icon: '📦', text: '샘플이 발송됐어요' },
+    }
+
+    body.innerHTML = items.map(i => {
+      const isNew = !seenIds.has(i.nid)
+      let title, detail
+      if (i.ntype === 'order') {
+        title = `🎉 판매가 발생했어요! +₩${Number(i.creator_fee || 0).toLocaleString()}`
+        detail = productMap[i.product] || ''
+      } else if (i.ntype === 'system') {
+        title = '📢 ' + (i.ntitle || '알림')
+        detail = i.nbody || ''
+      } else {
+        const meta = statusMeta[i.status] || { icon: '🔔', text: i.status }
+        title = `${meta.icon} ${meta.text}`
+        detail = i.status === 'rejected' && i.brand_note
+          ? `사유: ${i.brand_note}`
+          : i.status === 'sent' && i.tracking_number
+            ? `${i.courier || ''} ${i.tracking_number}`.trim()
+            : (productMap[i.product] || '')
+      }
+      return `
+        <div style="padding:12px 18px;border-bottom:1px solid rgba(10,12,16,.06);cursor:pointer;${isNew ? 'background:#F5F3FF' : ''}" onclick="goToNotifTarget('${i.ntype}')">
+          <div style="font:700 13px/1.4 'Pretendard',sans-serif">${title}</div>
+          <div style="font:500 12px/1.4 'Pretendard',sans-serif;color:var(--ink-40);margin-top:3px">${detail}</div>
+        </div>`
+    }).join('')
+  }
+
+  // 알림을 누르면 관련 화면으로 이동한다.
+  // 크리에이터에겐 샘플 전용 페이지가 없어 샘플 알림은 제품 탐색으로 보낸다.
+  window.goToNotifTarget = function(ntype) {
+    const pageId = ntype === 'order' ? 'earn'
+      : ntype === 'sample' ? 'products'
+      : ntype === 'system' ? 'earn'
+      : 'dashboard'
+    const btn = document.querySelector(`.ni[onclick*="showPage('${pageId}'"]`)
+    showPage(pageId, btn)
+    toggleNotif()
+  }
+
+  window.markNotifsSeen = function() {
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    if (!supabase || !user) return
+    Promise.all([
+      supabase.from('samples').select('id').eq('creator', user.id).in('status', ['approved','rejected','sent']),
+      supabase.from('orders').select('id').eq('creator', user.id).in('status', ['confirmed','settled']).order('created_at', { ascending: false }).limit(20),
+      supabase.from('notifications').select('id,title').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20),
+    ]).then(([sRes, oRes, nRes]) => {
+      // 서버 알림 id까지 읽음 목록에 넣어야 한다.
+      // 빠지면 정산·품절 알림이 계속 "신규"로 남아 빨간 점이 안 꺼진다.
+      const serverIds = (nRes.data || [])
+        .filter(n => !String(n.title || '').includes('판매가 발생'))
+        .map(n => 'n_' + n.id)
+      const ids = [...(sRes.data || []).map(s => 's_' + s.id), ...(oRes.data || []).map(o => 'o_' + o.id), ...serverIds]
+      localStorage.setItem('vingly_notif_seen_' + user.id, JSON.stringify(ids))
+      document.querySelectorAll('.ndot').forEach(d => { d.style.display = 'none' })
+    })
+  }
+
+  window.earnSetThisMonth = function() {
+    const el = document.getElementById('earn-month')
+    if (el) {
+      const n = new Date()
+      el.value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`
+      loadEarnings()
+    }
+  }
+
+  window.loadEarnings = async function() {
+    const earnBtn = document.getElementById('earn-search-btn')
+    if (earnBtn) { earnBtn.textContent = '조회 중...'; earnBtn.disabled = true }
+    const finishEarn = () => { if (earnBtn) { earnBtn.textContent = '조회'; earnBtn.disabled = false } }
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    if (!supabase || !user) return
+
+    // 환불된 주문(cancelled)도 함께 조회 — 수수료가 왜 안 들어오는지 확인할 수 있어야 함
+    const { data: orders } = await supabase
+      .from('orders')
+      .select('id,amount,creator_fee,status,created_at,product,cancelled_at,cancel_type')
+      .eq('creator', user.id)
+      .in('status', ['confirmed', 'settled', 'cancelled'])
+      .order('created_at', { ascending: false })
+
+    const rows = orders || []
+    const allOrders = rows.filter(o => o.status !== 'cancelled')
+    const refundedOrders = rows.filter(o => o.status === 'cancelled')
+
+    // 조회 기간 (기본: 이번 달)
+    const earnMonthEl = document.getElementById('earn-month')
+    const now = new Date()
+    if (earnMonthEl && !earnMonthEl.value) {
+      earnMonthEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    }
+    const [selY, selM] = (earnMonthEl?.value || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`)
+      .split('-').map(Number)
+    const isThisMonth = selY === now.getFullYear() && selM === now.getMonth() + 1
+    const periodLabel = isThisMonth ? '이번 달' : `${selY}년 ${selM}월`
+    const inPeriod = (dateStr) => {
+      if (!dateStr) return false
+      const d = new Date(dateStr)
+      return d.getFullYear() === selY && d.getMonth() === selM - 1
+    }
+
+    const thisMonthOrders = allOrders.filter(o => inPeriod(o.created_at))
+    const monthTotal = thisMonthOrders.reduce((sum, o) => sum + Number(o.creator_fee || 0), 0)
+    const grandTotal = allOrders.reduce((sum, o) => sum + Number(o.creator_fee || 0), 0)
+
+    const monthLabelEl = document.getElementById('earn-month-label')
+    if (monthLabelEl) monthLabelEl.textContent = periodLabel + ' 수익'
+
+    // 정산 주기 표시 — 토스 지급대행으로 모두 같은 지급일에 받는다 (app_settings 의 지급 일정)
+    const myTier = await getMyTier()
+    const settleLabelEl = document.getElementById('dash-settle-label')
+    const settleSubEl = document.getElementById('dash-settle-sub')
+    if (settleLabelEl) settleLabelEl.textContent = '정산 예정'
+    if (settleSubEl) { const ps = window._payoutSched || {}; settleSubEl.textContent = '14일 보류 후 · ' + (ps.before ? '정식 오픈 후 지급' : (ps.short || '지급일에 입금')) }
+
+    const monthValEl = document.getElementById('earn-month-val')
+    const monthSubEl = document.getElementById('earn-month-sub')
+    const netValEl = document.getElementById('earn-net-val')
+    const totalValEl = document.getElementById('earn-total-val')
+    const totalSubEl = document.getElementById('earn-total-sub')
+    if (monthValEl) monthValEl.textContent = '₩' + monthTotal.toLocaleString()
+    if (monthSubEl) monthSubEl.textContent = thisMonthOrders.length > 0 ? `이번 달 ${thisMonthOrders.length}건` : '아직 이번 달 판매 없음'
+    if (netValEl) netValEl.textContent = '₩' + monthTotal.toLocaleString()
+    if (totalValEl) totalValEl.textContent = '₩' + grandTotal.toLocaleString()
+    if (totalSubEl) totalSubEl.textContent = allOrders.length > 0 ? `누적 ${allOrders.length}건 판매` : '첫 판매를 기다리는 중'
+
+    // 수익 명세 테이블
+    const loadingEl = document.getElementById('earn-loading')
+    if (loadingEl) loadingEl.style.display = 'none'
+    const emptyEl = document.getElementById('earn-empty')
+    const wrapEl = document.getElementById('earn-table-wrap')
+    const hasOrders = allOrders.length > 0
+    if (emptyEl) emptyEl.style.display = hasOrders ? 'none' : 'block'
+    if (wrapEl) wrapEl.style.display = hasOrders ? 'block' : 'none'
+    if (hasOrders) {
+      // 명세에는 환불 건도 함께 보여준다 (수수료가 왜 빠졌는지 알 수 있어야 함)
+      const periodRows = rows.filter(o => inPeriod(o.status === 'cancelled' ? (o.cancelled_at || o.created_at) : o.created_at))
+      const productIds = [...new Set(periodRows.map(o => o.product).filter(Boolean))]
+      let productMap = {}
+      if (productIds.length) {
+        const { data: prods } = await supabase.from('products').select('id,name').in('id', productIds)
+        ;(prods || []).forEach(p => { productMap[p.id] = p.name })
+      }
+
+      // 정산 상태를 settlements 기준으로 정확히 표시 (주문 상태만으로는 보류중/지급가능 구분이 안 됨)
+      const settleMap = {}
+      try {
+        const { data: mySettles } = await supabase
+          .from('settlements')
+          .select('order_id,status,payable_after')
+          .eq('recipient', user.id)
+        ;(mySettles || []).forEach(s => { if (s.order_id) settleMap[s.order_id] = s })
+      } catch (e) { console.error('정산 상태 조회 실패:', e) }
+
+      const CT = { change_of_mind:'단순변심', defect:'상품하자', not_delivered:'미배송', wrong_item:'오배송', seller_cancel:'판매자취소', other:'기타' }
+      const nowMs = Date.now()
+
+      const statusHtml = (o) => {
+        if (o.status === 'cancelled') {
+          return `<span class="badge bam">환불됨${o.cancel_type ? ' · ' + (CT[o.cancel_type] || '기타') : ''}</span>`
+        }
+        const s = settleMap[o.id]
+        if (!s) return '<span class="badge bam">정산 대기</span>'
+        if (s.status === 'voided') return '<span class="badge bam">환불로 무효</span>'
+        if (s.status === 'completed' || s.status === 'paid') return '<span class="badge bg">지급 완료</span>'
+        if (s.payable_after && new Date(s.payable_after).getTime() > nowMs) {
+          const d = new Date(s.payable_after)
+          return `<span class="badge bam">보류중 (~${d.getMonth() + 1}/${d.getDate()})</span>`
+        }
+        return '<span class="badge bg">지급 예정</span>'
+      }
+
+      document.getElementById('earn-tbody').innerHTML = periodRows.map(o => {
+        const isRefund = o.status === 'cancelled'
+        const dateStr = new Date(isRefund ? (o.cancelled_at || o.created_at) : o.created_at).toLocaleDateString('ko-KR')
+        return `
+        <tr${isRefund ? ' style="background:rgba(153,27,27,.04)"' : ''}>
+          <td>${dateStr}</td>
+          <td class="td-b"${isRefund ? ' style="text-decoration:line-through;color:var(--ink-40)"' : ''}>${productMap[o.product] || '(삭제된 제품)'}</td>
+          <td${isRefund ? ' style="text-decoration:line-through;color:var(--ink-40)"' : ''}>₩${Number(o.amount).toLocaleString()}</td>
+          <td style="font-weight:700;color:${isRefund ? 'var(--ink-40)' : 'var(--green)'}">${isRefund ? '₩0' : '+₩' + Number(o.creator_fee).toLocaleString()}</td>
+          <td>${statusHtml(o)}</td>
+        </tr>`
+      }).join('')
+    }
+
+    // 등급 계산 — 테스트 강제등급(myTier)이 있으면 그걸 우선 사용
+    const salesCount = allOrders.length
+    const curIdx = TIERS.findIndex(t => t.id === myTier.id)
+    const cur = myTier
+    const next = curIdx >= 0 ? TIERS[curIdx + 1] : null
+
+    const curIconEl = document.getElementById('grade-cur-icon')
+    const curNameEl = document.getElementById('grade-cur-name')
+    const curCondEl = document.getElementById('grade-cur-cond')
+    if (curIconEl) curIconEl.textContent = cur.icon
+    if (curNameEl) curNameEl.textContent = cur.name
+    if (curCondEl) curCondEl.textContent = `누적 ${salesCount}건 판매 완료`
+
+    const sbGradeEl = document.getElementById('sb-grade-label')
+    if (sbGradeEl) sbGradeEl.textContent = `${cur.name} 등급`
+
+    // 지금 받고 있는 혜택
+    const curPerksEl = document.getElementById('grade-cur-perks')
+    if (curPerksEl) curPerksEl.innerHTML = cur.perks.map(p => `<li>✓ ${p}</li>`).join('')
+
+    const nextCard = document.getElementById('grade-next-card')
+    const progressWrap = document.getElementById('grade-progress-wrap')
+    const progressBar = document.getElementById('grade-progress-bar')
+    const progressText = document.getElementById('grade-progress-text')
+    if (next) {
+      if (nextCard) nextCard.style.display = ''
+      document.getElementById('grade-next-icon').textContent = next.icon
+      document.getElementById('grade-next-name').textContent = next.name
+      document.getElementById('grade-next-cond').textContent = `누적 판매 ${next.min}건 달성 시`
+      document.getElementById('grade-next-perks').innerHTML = next.perks.map(p => `<li>→ ${p}</li>`).join('')
+
+      const span = next.min - cur.min
+      const done = salesCount - cur.min
+      const pct = Math.min(100, Math.round((done / span) * 100))
+      if (progressBar) progressBar.style.width = pct + '%'
+      if (progressText) progressText.textContent = `${next.name}까지 ${next.min - salesCount}건 남았어요 🔥`
+      if (progressWrap) progressWrap.style.display = ''
+    } else {
+      if (nextCard) nextCard.style.display = 'none'
+      if (progressWrap) progressWrap.style.display = 'none'
+      if (progressText) { progressText.textContent = '🎉 최고 등급을 달성했어요!'; progressText.style.display = '' }
+    }
+
+    // 로드맵 하이라이트
+    document.querySelectorAll('#grade-roadmap .grm-tier').forEach(el => {
+      const tierName = el.dataset.tier
+      const idx = TIERS.findIndex(t => t.name === tierName)
+      el.style.background = ''
+      el.style.opacity = '1'
+      el.querySelectorAll('div')[1].style.color = ''
+      const existingCheck = el.querySelector('.grm-check')
+      if (existingCheck) existingCheck.remove()
+      if (idx < curIdx) {
+        // 이미 지난 등급
+        el.style.opacity = '.55'
+        const check = document.createElement('div')
+        check.className = 'grm-check'
+        check.textContent = '✓'
+        check.style.cssText = 'position:absolute;top:6px;right:8px;color:var(--green);font-weight:800;font-size:12px'
+        el.appendChild(check)
+      } else if (idx === curIdx) {
+        // 현재 등급
+        el.style.background = 'var(--ink)'
+        el.querySelectorAll('div')[1].style.color = '#fff'
+        el.style.boxShadow = '0 0 0 2px var(--green)'
+      } else {
+        el.style.boxShadow = 'none'
+      }
+    })
+
+    finishEarn()
+  }
+
+  // 홈 통계 — 링크가 0개여도 과거 판매 실적은 보여야 하므로 별도 함수로 분리
+  async function loadDashStats(totalClicks = 0) {
+    const user = window._vinglyUser
+    if (!user) return
+    try {
+      const { data: myOrders } = await supabase
+        .from('orders')
+        .select('id,creator_fee,created_at,status')
+        .eq('creator', user.id)
+        .in('status', ['confirmed', 'settled'])
+
+      const orders = myOrders || []
+      const now = new Date()
+      const monthOrders = orders.filter(o => {
+        const d = new Date(o.created_at)
+        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+      })
+      const monthEarn = monthOrders.reduce((s, o) => s + Number(o.creator_fee || 0), 0)
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v }
+      setTxt('dash-month-earn', '₩' + monthEarn.toLocaleString())
+      setTxt('dash-month-earn-sub', monthOrders.length > 0 ? `이번 달 ${monthOrders.length}건 판매` : '링크 생성 후 시작됩니다')
+      setTxt('dash-total-sales', orders.length + '건')
+      setTxt('dash-total-sales-sub', orders.length > 0
+        ? `누적 ₩${orders.reduce((s, o) => s + Number(o.creator_fee || 0), 0).toLocaleString()}`
+        : '아직 판매 없음')
+      setTxt('dash-conv-rate', totalClicks > 0
+        ? `전환율 ${((orders.length / totalClicks) * 100).toFixed(1)}%`
+        : '전환율 —')
+
+      const { data: pendingSettles } = await supabase
+        .from('settlements')
+        .select('amount')
+        .eq('recipient', user.id)
+        .eq('status', 'pending')
+      const settlePending = (pendingSettles || []).reduce((s, r) => s + Number(r.amount || 0), 0)
+      setTxt('dash-settle-val', '₩' + settlePending.toLocaleString())
+    } catch (e) {
+      console.error('홈 통계 계산 실패:', e)
+    }
+  }
+
+  async function loadMyLinks() {
+    const user = window._vinglyUser
+    if (!user) return
+    const { data: links } = await supabase
+      .from('links')
+      .select('*, products(name, image_url, images, price, commission_rate)')
+      .eq('creator', user.id)
+      .order('created_at', { ascending: false })
+
+    const dashLoadingEl = document.getElementById('dash-links-loading')
+    if (dashLoadingEl) dashLoadingEl.style.display = 'none'
+    const linksLoadingEl = document.getElementById('links-loading')
+    if (linksLoadingEl) linksLoadingEl.style.display = 'none'
+
+    if (!links || links.length === 0) {
+      const dashEmptyEl = document.getElementById('dash-links-empty')
+      if (dashEmptyEl) dashEmptyEl.style.display = 'block'
+      const linksEmptyEl = document.getElementById('links-empty')
+      if (linksEmptyEl) linksEmptyEl.style.display = 'block'
+      loadDashStats(0)  // 링크가 없어도 과거 판매 실적은 표시
+      return
+    }
+
+    document.getElementById('dash-links-empty').style.display = 'none'
+    // 홈 화면(내 링크 현황)은 지금 공유 중인 활성 링크만 보여준다.
+    // 링크 관리 탭에서는 중지된 것도 보여야 재개할 수 있으므로 목록을 분리한다.
+    const activeLinks = links.filter(l => (l.status || 'active') === 'active')
+    const totalClicks = activeLinks.reduce((s, l) => s + (l.click_count || 0), 0)
+    document.getElementById('dash-clicks').textContent = totalClicks.toLocaleString()
+
+    loadDashStats(totalClicks)
+
+    // 성과가 좋은 링크를 먼저 보여준다 (생성 순보다 클릭 순이 유용)
+    document.getElementById('dash-links-list').innerHTML = activeLinks
+      .slice()
+      .sort((a, b) => (b.click_count || 0) - (a.click_count || 0))
+      .slice(0, 5)
+      .map(l => {
+      const imgs = l.products?.images || []
+      const thumb = imgs[0] || l.products?.image_url
+      return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ink-07)">
+        <div style="width:36px;height:36px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--green-bg);display:flex;align-items:center;justify-content:center">
+          ${thumb ? `<img src="${thumb}" style="width:100%;height:100%;object-fit:contain;background:#f8f8f8">` : '📦'}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font:600 13px/1 'Pretendard',sans-serif;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.products?.name || '제품'}</div>
+          <div style="font:400 11px/1 'Pretendard',sans-serif;color:var(--ink-40)">클릭 ${l.click_count || 0}회</div>
+        </div>
+        <div style="font:700 12px/1 'Pretendard',sans-serif;color:var(--green)">수수료 ${l.products?.commission_rate || 0}%</div>
+      </div>`
+    }).join('')
+
+    document.getElementById('links-empty').style.display = 'none'
+    document.getElementById('links-table-wrap').style.display = 'block'
+
+    // 링크별 실제 구매 전환 수 — 클릭만 보여주면 성과 판단이 안 됨
+    const convMap = {}
+    try {
+      const { data: convOrders } = await supabase
+        .from('orders')
+        .select('link')
+        .eq('creator', user.id)
+        .in('status', ['confirmed', 'settled'])
+      ;(convOrders || []).forEach(o => {
+        if (o.link) convMap[o.link] = (convMap[o.link] || 0) + 1
+      })
+    } catch (e) { console.error('전환 수 조회 실패:', e) }
+
+    document.getElementById('links-tbody').innerHTML = links.map(l => {
+      const clicks = l.click_count || 0
+      const conv = convMap[l.id] || 0
+      const rate = clicks > 0 ? ((conv / clicks) * 100).toFixed(1) + '%' : '—'
+      const isActive = (l.status || 'active') === 'active'
+      const fullUrl = `https://vingly.kr/j/${l.slug}`
+      return `
+      <tr${isActive ? '' : ' style="background:var(--ink-07)"'}>
+        <td class="td-b"${isActive ? '' : ' style="color:var(--ink-40)"'}>${l.products?.name || '제품'}</td>
+        <td style="font-size:11px;color:var(--ink-40);word-break:break-all">vingly.kr/j/${l.slug}</td>
+        <td>${clicks}</td>
+        <td style="font-weight:700;color:${conv > 0 ? 'var(--green)' : 'var(--ink-40)'}">${conv}</td>
+        <td>${rate}</td>
+        <td><span class="badge ${isActive ? 'bg' : 'bam'}">${isActive ? '활성' : '중지'}</span></td>
+        <td style="white-space:nowrap">
+          <button class="act-btn" onclick="copyLink('${fullUrl}', this)">복사</button>
+          ${isActive
+            ? `<button class="act-btn" onclick="toggleLinkStatus('${l.id}','inactive')" title="공유를 중단합니다. 기존 링크로 접속하면 이동되지 않습니다">중지</button>`
+            : `<button class="act-btn green" onclick="toggleLinkStatus('${l.id}','active')">재개</button>`}
+          <button class="act-btn r" onclick="deleteLink('${l.id}')">삭제</button>
+        </td>
+      </tr>`
+    }).join('')
+
+    window._myLinks = links
+  }
+
+  // 링크 복사 — 크리에이터가 SNS에 공유해야 수익이 나므로 가장 핵심적인 동작
+  window.copyLink = async function(url, btn) {
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch (e) {
+      // 클립보드 API가 막힌 환경(구형 브라우저·비HTTPS) 폴백
+      const ta = document.createElement('textarea')
+      ta.value = url
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      document.body.removeChild(ta)
+    }
+    const original = btn.textContent
+    btn.textContent = '✓ 복사됨'
+    btn.classList.add('green')
+    setTimeout(() => {
+      btn.textContent = original
+      btn.classList.remove('green')
+    }, 1500)
+  }
+
+  // 링크 중지/재개 — 삭제와 달리 클릭·전환 기록이 보존됨
+  window.toggleLinkStatus = async function(linkId, newStatus) {
+    const label = newStatus === 'inactive' ? '중지' : '재개'
+    const { data, error } = await supabase
+      .from('links')
+      .update({ status: newStatus })
+      .eq('id', linkId)
+      .select()
+
+    if (error) {
+      alert(`링크 ${label} 처리에 실패했습니다: ` + error.message)
+      return
+    }
+    if (!data || data.length === 0) {
+      alert(`링크 ${label} 처리가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원으로 문의해주세요.`)
+      console.error('[Vingly] links UPDATE 0건 — RLS 정책 확인 필요')
+      return
+    }
+    showToast(`링크를 ${label}했습니다 ✓`)
+    await loadMyLinks()
+  }
+
+  window.deleteLink = async function(linkId) {
+    if (!confirm('이 링크를 삭제하시겠습니까?\n\n※ 이미 판매가 발생한 링크는 정산 기록 보존을 위해 삭제할 수 없습니다.\n   이 경우 "중지"를 이용해주세요.\n\n삭제하면 이 링크로 접속하는 사람은 제품을 볼 수 없게 됩니다.')) return
+
+    const { error } = await supabase.from('links').delete().eq('id', linkId)
+
+    if (error) {
+      const isFK = /foreign key|violates|23503/i.test(error.message || '')
+      if (isFK) {
+        if (confirm('이 링크는 판매 이력이 있어 삭제할 수 없습니다.\n(정산 기록 보존 대상)\n\n대신 "중지" 처리할까요?')) {
+          await toggleLinkStatus(linkId, 'inactive')
+        }
+      } else {
+        alert('삭제에 실패했습니다: ' + error.message)
+      }
+      return
+    }
+    showToast('링크가 삭제됐습니다 ✓')
+    await loadMyLinks()
+  }
+
+  async function loadMySamples() {
+    if (!window._supabase || !window._vinglyUser) return
+    const { data } = await window._supabase
+      .from('samples')
+      .select('*')
+      .eq('creator', window._vinglyUser.id)
+    window._mySamples = data || []
+  }
+
+  window.expRequestSample = function(productId) {
+    const product = expProducts.find(p => p.id === productId)
+    if (!product || !product.brand_user) {
+      alert('제품 정보를 확인할 수 없습니다. 새로고침 후 다시 시도해주세요.')
+      return
+    }
+    window._sampleReqProductId = productId
+    document.getElementById('sample-req-product-name').textContent = product.name
+    document.getElementById('sr_zonecode').value = ''
+    document.getElementById('sr_address').value = ''
+    document.getElementById('sr_address_detail').value = ''
+    document.getElementById('sr_note').value = ''
+    document.getElementById('sample-req-err').style.display = 'none'
+    document.getElementById('sample-req-ov').style.display = 'flex'
+  }
+
+  window.closeSampleRequestModal = function() {
+    document.getElementById('sample-req-ov').style.display = 'none'
+  }
+
+  window.execSampleDaumPostcode = function() {
+    new daum.Postcode({
+      oncomplete: function(data) {
+        document.getElementById('sr_zonecode').value = data.zonecode
+        document.getElementById('sr_address').value = data.roadAddress || data.jibunAddress
+        document.getElementById('sr_address_detail').focus()
+      }
+    }).open()
+  }
+
+  window.submitSampleRequest = async function() {
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    if (!supabase || !user) return
+
+    const productId = window._sampleReqProductId
+    const product = expProducts.find(p => p.id === productId)
+    const errEl = document.getElementById('sample-req-err')
+    const zonecode = document.getElementById('sr_zonecode').value.trim()
+    const roadAddress = document.getElementById('sr_address').value.trim()
+    const addressDetail = document.getElementById('sr_address_detail').value.trim()
+    const note = document.getElementById('sr_note').value.trim() || null
+
+    if (!roadAddress) {
+      errEl.textContent = '배송지 주소를 검색해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+    if (!addressDetail) {
+      errEl.textContent = '상세주소(동/호수 등)를 입력해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+
+    // 최소 팔로워 조건 실제 검증 — 지금까진 화면 문구로만 안내되고 실제로는 막지 않고 있었음
+    if (product && product.sample_min_followers > 0) {
+      if (!window._myChannels) {
+        const { data: chData } = await supabase.from('creator_channels').select('*').eq('creator', user.id)
+        window._myChannels = chData || []
+      }
+      const myMaxFollowers = Math.max(0, ...(window._myChannels || []).map(ch => ch.follower_count || 0))
+      if (myMaxFollowers < product.sample_min_followers) {
+        errEl.textContent = `이 샘플은 팔로워 ${Number(product.sample_min_followers).toLocaleString()}명 이상부터 신청 가능해요. (현재 등록된 최대 팔로워: ${myMaxFollowers.toLocaleString()}명) 채널 관리에서 팔로워 수를 업데이트한 뒤 다시 시도해주세요.`
+        errEl.style.display = 'block'
+        return
+      }
+    }
+
+    const address = `[${zonecode}] ${roadAddress} ${addressDetail}`.trim()
+    const btn = document.getElementById('sample-req-submit-btn')
+    btn.disabled = true
+    btn.textContent = '신청 중...'
+
+    // 이 탭이 열려있는 동안 다른 탭에서 다른 계정으로 로그인했을 수 있음 —
+    // 그럴 경우 이 페이지에 저장된 내 정보(user.id)가 실제 로그인 계정과 달라질 수 있어 반드시 재확인
+    const { data: userCheck } = await supabase.auth.getUser()
+    const actualUid = userCheck?.user?.id
+
+    if (!actualUid || actualUid !== user.id) {
+      btn.disabled = false
+      btn.textContent = '신청하기'
+      errEl.textContent = '로그인 정보가 바뀐 것 같아요. 다른 탭에서 다른 계정으로 로그인하지 않으셨나요? 이 페이지를 새로고침한 뒤 다시 시도해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+
+    const { error } = await supabase.from('samples').insert({
+      product: productId,
+      creator: actualUid,
+      brand: product.brand_user,
+      shipping_address: address,
+      note,
+      status: 'requested',
+    })
+
+    btn.disabled = false
+    btn.textContent = '신청하기'
+
+    if (error) {
+      errEl.textContent = '신청 실패: ' + error.message
+      errEl.style.display = 'block'
+    } else {
+      closeSampleRequestModal()
+      alert('샘플 신청이 접수됐어요. 브랜드 승인 후 발송됩니다.')
+      await loadMySamples()
+      expOpenProduct(productId)
+    }
+  }
+
+  let expCat = '전체'
+  let expProducts = []
+  let myTierCache = null
+
+  async function getMyTier() {
+    if (myTierCache) return myTierCache
+    const user = window._vinglyUser
+    if (!user || !window._supabase) return TIERS[0] || { commissionBonus: 0, earlyAccessHours: 0 }
+
+    // 테스트 계정용 강제 등급 지정이 있으면 그걸 우선 사용 (실제 판매건수 무시)
+    const { data: userRow } = await window._supabase.from('users').select('test_grade_override').eq('id', user.id).single()
+    const overrideId = userRow?.test_grade_override
+    if (overrideId) {
+      const overrideTier = TIERS.find(t => t.id === overrideId)
+      if (overrideTier) { myTierCache = overrideTier; return overrideTier }
+    }
+
+    const { count } = await window._supabase
+      .from('orders')
+      .select('id, links!inner(creator)', { count: 'exact', head: true })
+      .eq('links.creator', user.id)
+      .in('status', ['confirmed', 'settled'])
+    const salesCount = count || 0
+    let cur = TIERS[0]
+    for (let i = TIERS.length - 1; i >= 0; i--) { if (salesCount >= TIERS[i].min) { cur = TIERS[i]; break } }
+    myTierCache = cur
+    return cur
+  }
+
+  let BRAND_PLANS_LOOKUP = null
+  async function getBrandPlansLookup() {
+    if (BRAND_PLANS_LOOKUP) return BRAND_PLANS_LOOKUP
+    const { data } = await window._supabase.from('brand_plans').select('id, exposure_weight')
+    BRAND_PLANS_LOOKUP = {}
+    ;(data || []).forEach(p => { BRAND_PLANS_LOOKUP[p.id] = p.exposure_weight || 0 })
+    return BRAND_PLANS_LOOKUP
+  }
+
+  async function expLoadProducts() {
+    if (!window._supabase) return []
+    const { data, error } = await window._supabase
+      .from('products')
+      .select('*, users!brand_user(company_name, plan)')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false })
+    if (error || !data) return []
+    const myTier = await getMyTier()
+    const planWeights = await getBrandPlansLookup()
+    const maxEarlyAccessHours = Math.max(0, ...TIERS.map(t => t.earlyAccessHours || 0))
+    const now = Date.now()
+    const emoMap = {'뷰티 · 스킨케어':'💄','패션 · 의류':'👗','식품 · 건강':'🥗','헬스 · 운동':'💪','생활 · 홈':'🏠','디지털 · 전자':'📱','기타':'📦'}
+    return data
+      .filter(p => {
+        // 등록된 지 얼마 안 된 신제품은, 얼리 액세스 권한 없는 등급에게는 잠시 숨김
+        if (!maxEarlyAccessHours || (myTier.earlyAccessHours || 0) > 0) return true
+        const ageHours = (now - new Date(p.created_at).getTime()) / 3600000
+        return ageHours >= maxEarlyAccessHours
+      })
+      .sort((a, b) => {
+        // 브랜드 플랜의 탐색 노출 가중치가 높을수록 먼저 노출 (Basic/Pro 플랜 혜택)
+        const wA = planWeights[a.users?.plan] || 0
+        const wB = planWeights[b.users?.plan] || 0
+        if (wA !== wB) return wB - wA
+        return new Date(b.created_at) - new Date(a.created_at)
+      })
+      .map(p => ({
+        id: p.id, name: p.name,
+        brand: p.users?.company_name || '브랜드',
+        brand_user: p.brand_user,
+        cat: p.category || '기타', price: p.price,
+        comm: Number(p.commission_rate) + (myTier.commissionBonus || 0),
+        emoji: emoMap[p.category] || '📦',
+        // 정렬에 필요한 값 — 매핑에서 빠져 있어 "최신 등록순"이 동작하지 않았음
+        created_at: p.created_at,
+        planWeight: planWeights[p.users?.plan] || 0,
+        desc: p.description || '',
+        image_url: p.image_url || null,
+        images: p.images || [],
+        key_points: p.key_points || [],
+        target_audience: p.target_audience || '',
+        creator_message: p.creator_message || '',
+        return_policy: p.return_policy || '',
+        sample_available: !!p.sample_available,
+        sample_qty: p.sample_qty,
+        sample_min_followers: p.sample_min_followers,
+        sample_deadline: p.sample_deadline
+      }))
+  }
+
+  window.expRender = async function() {
+    expProducts = await expLoadProducts()
+    const grid = document.getElementById('exp-grid')
+    const search = (document.getElementById('exp-search')?.value || '').toLowerCase()
+    grid.style.opacity = '.5'
+    setTimeout(() => {
+      const filtered = expProducts.filter(p => {
+        const catOk = expCat === '전체' || p.cat === expCat
+        const srchOk = !search || p.name.toLowerCase().includes(search) || p.brand.toLowerCase().includes(search)
+        return catOk && srchOk
+      })
+
+      // 정렬 — 드롭다운은 있었지만 값을 읽는 코드가 없어 어떤 걸 골라도 순서가 바뀌지 않던 문제 수정.
+      // 브랜드 플랜의 탐색 노출 가중치(Basic/Pro 혜택)는 유지하되, 그 안에서 사용자가 고른 기준으로 정렬한다.
+      const sortBy = document.getElementById('exp-sort')?.value || '수수료 높은 순'
+      filtered.sort((a, b) => {
+        const wDiff = (b.planWeight || 0) - (a.planWeight || 0)
+        if (wDiff !== 0) return wDiff
+        if (sortBy === '가격 낮은 순') return Number(a.price || 0) - Number(b.price || 0)
+        if (sortBy === '최신 등록순') return new Date(b.created_at || 0) - new Date(a.created_at || 0)
+        const diff = Number(b.comm || 0) - Number(a.comm || 0)
+        return diff !== 0 ? diff : new Date(b.created_at || 0) - new Date(a.created_at || 0)
+      })
+      document.getElementById('exp-count').textContent = filtered.length + '개'
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--ink-40)"><div style="font-size:40px;margin-bottom:12px">🌱</div><div style="font:600 14px/1 'Pretendard',sans-serif">아직 등록된 제품이 없어요</div></div>`
+      } else {
+        const myLinkProductIds = (window._myLinks || []).map(l => l.product)
+        grid.innerHTML = filtered.map(p => {
+          const isLinked = myLinkProductIds.includes(p.id)
+          const imgs = p.images && p.images.length > 0 ? p.images : (p.image_url ? [p.image_url] : [])
+          const thumb = imgs[0]
+          return `<div class="exp-pc" onclick="expOpenProduct('${p.id}')">
+            <div class="exp-thumb">${thumb ? `<img src="${thumb}" style="width:100%;height:100%;object-fit:contain;background:#f8f8f8">` : p.emoji}
+              ${p.sample_available ? `<div style="position:absolute;top:8px;left:8px;background:var(--green);color:#fff;font:700 10px/1 'Pretendard',sans-serif;padding:4px 8px;border-radius:6px">🎁 샘플 제공</div>` : ''}
+            </div>
+            <div class="exp-body">
+              <div class="exp-brand">${p.brand}</div>
+              <div class="exp-name">${p.name}</div>
+              <div class="exp-row">
+                <div class="exp-price">₩${Number(p.price).toLocaleString()}</div>
+                <div class="exp-comm">수수료 ${p.comm}%</div>
+              </div>
+              <button class="exp-btn ${isLinked ? 'linked' : ''}" onclick="event.stopPropagation();expOpenProduct('${p.id}')">
+                ${isLinked ? '✓ 링크 생성됨' : '🔗 링크 생성하기'}
+              </button>
+            </div>
+          </div>`
+        }).join('')
+      }
+      grid.style.opacity = '1'
+    }, 100)
+  }
+
+  window.expSelectCat = function(btn, cat) {
+    document.querySelectorAll('.exp-cat').forEach(b => b.classList.remove('on'))
+    btn.classList.add('on'); expCat = cat; expRender()
+  }
+
+  window.expOpenProduct = async function(id) {
+    expProducts = await expLoadProducts()
+    const p = expProducts.find(x => x.id === id)
+    if (!p) return
+    const myLink = (window._myLinks || []).find(l => l.product === id)
+    const earn = Math.round(p.price * p.comm / 100)
+
+    const images = p.images && p.images.length > 0 ? p.images : (p.image_url ? [p.image_url] : [])
+    window._modalImages = images
+    window._currentModalImg = 0
+
+    // 이미지 슬라이더
+    const sliderHtml = images.length > 0
+      ? `<div style="position:relative;height:260px;background:linear-gradient(135deg,var(--green-bg),#d0f5e8);overflow:hidden">
+          <img id="modal-img-main" src="${images[0]}" style="width:100%;height:100%;object-fit:contain;background:#f8f8f8">
+          ${images.length > 1 ? `
+            <button onclick="modalImgPrev()" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.4);color:#fff;border:none;cursor:pointer;font-size:18px;line-height:1">‹</button>
+            <button onclick="modalImgNext()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.4);color:#fff;border:none;cursor:pointer;font-size:18px;line-height:1">›</button>
+            <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px">
+              ${images.map((_, i) => `<div id="dot-${i}" style="width:7px;height:7px;border-radius:50%;background:${i===0?'#fff':'rgba(255,255,255,.4)'}"></div>`).join('')}
+            </div>` : ''}
+        </div>`
+      : `<div style="height:200px;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,var(--green-bg),#d0f5e8)">${p.emoji}</div>`
+
+    // 핵심 포인트
+    const kpHtml = p.key_points && p.key_points.length > 0
+      ? `<div style="background:var(--green-bg);border-radius:10px;padding:14px 16px;margin-bottom:14px">
+          <div style="font:700 12px/1 'Pretendard',sans-serif;color:var(--green);margin-bottom:10px;letter-spacing:.04em">✨ 핵심 포인트</div>
+          ${p.key_points.map(kp => `<div style="display:flex;gap:8px;margin-bottom:7px;last-child:margin-bottom:0"><span style="color:var(--green);font-weight:700;flex-shrink:0">✓</span><span style="font:400 13px/1.5 'Pretendard',sans-serif;color:var(--ink-70)">${kp}</span></div>`).join('')}
+        </div>` : ''
+
+    const targetHtml = p.target_audience
+      ? `<div style="display:flex;gap:10px;background:var(--blue-bg);border-radius:9px;padding:11px 14px;margin-bottom:14px;align-items:flex-start">
+          <span style="font-size:16px;flex-shrink:0;margin-top:1px">🎯</span>
+          <div><div style="font:700 11px/1 'Pretendard',sans-serif;color:var(--blue);margin-bottom:4px">추천 타겟 고객</div><div style="font:400 13px/1.5 'Pretendard',sans-serif;color:var(--ink-70)">${p.target_audience}</div></div>
+        </div>` : ''
+
+    const msgHtml = p.creator_message
+      ? `<div style="background:var(--amber-bg);border-radius:9px;padding:12px 14px;margin-bottom:14px;border-left:3px solid #D97706">
+          <div style="font:700 11px/1 'Pretendard',sans-serif;color:#92400E;margin-bottom:6px">💬 브랜드 메시지</div>
+          <div style="font:400 13px/1.6 'Pretendard',sans-serif;color:var(--ink-70)">${p.creator_message}</div>
+        </div>` : ''
+
+    const returnHtml = `<div style="background:var(--ink-07);border-radius:9px;padding:12px 14px;margin-bottom:14px">
+        <div style="font:700 11px/1 'Pretendard',sans-serif;margin-bottom:6px">↩️ 반품 안내 (구매자 문의 시 참고하세요)</div>
+        <div style="font:400 12.5px/1.6 'Pretendard',sans-serif;color:var(--ink-70)">7일 이내 단순변심 반품, 하자·오배송은 수령일로부터 3개월 이내(안 날로부터 30일 이내) 가능 (법정 기준)${p.return_policy ? `<br>판매자 추가 안내: ${p.return_policy}` : ''}</div>
+      </div>`
+
+    // 수익 계산기 (슬라이더)
+    const calcHtml = `<div class="earn-calc">
+      <div class="earn-calc-title">💰 내 예상 수익 계산해보기</div>
+      <div class="earn-calc-sub">판매 수량을 직접 조절해보세요</div>
+      <div class="earn-slider-row">
+        <span class="earn-slider-lbl">예상 판매</span>
+        <input class="earn-slider" type="range" min="1" max="200" value="10" id="earn-qty-slider" oninput="updateEarnCalc(${earn})">
+        <span class="earn-slider-val" id="earn-qty-val">10건</span>
+      </div>
+      <div class="earn-result">
+        <div class="earn-result-num" id="earn-result-num">₩${(earn*10).toLocaleString()}</div>
+        <div class="earn-result-sub" id="earn-result-sub">건당 ₩${earn.toLocaleString()} × 10건 = 예상 수익<br>수수료 ${p.comm}% · Vingly 차감 없음 (파일럿)</div>
+      </div>
+    </div>`
+
+    const mySample = (window._mySamples || []).find(s => s.product === id)
+    const sampleStatusLabel = { requested: '⏳ 신청 완료 · 브랜드 확인중', approved: '✅ 승인됨 · 발송 예정', rejected: '❌ 신청이 거절됐어요', sent: '📦 발송 완료' }
+    const sampleHtml = p.sample_available ? `
+      <div style="background:#F5F3FF;border-radius:10px;padding:14px 16px;margin-bottom:14px">
+        <div style="font:700 12px/1 'Pretendard',sans-serif;color:#7C3AED;margin-bottom:8px">🎁 샘플 제공 가능${p.sample_qty ? ` · ${p.sample_qty}개 한정` : ''}</div>
+        ${p.sample_min_followers > 100 ? `<div style="font:400 12.5px/1.5 'Pretendard',sans-serif;color:var(--ink-70);margin-bottom:8px">팔로워 ${Number(p.sample_min_followers).toLocaleString()}명 이상 신청 가능</div>` : ''}
+        ${mySample
+          ? `<div style="font:700 13px/1 'Pretendard',sans-serif;color:${mySample.status === 'rejected' ? '#DC2626' : '#7C3AED'}">${sampleStatusLabel[mySample.status] || mySample.status}</div>
+             ${mySample.status === 'rejected' && mySample.brand_note ? `<div style="font:400 12px/1.5 'Pretendard',sans-serif;color:var(--ink-70);margin-top:6px;padding-top:6px;border-top:1px solid rgba(124,58,237,.15)">사유: ${mySample.brand_note}</div>` : ''}`
+          : `<button onclick="event.stopPropagation();expRequestSample('${id}')" style="width:100%;padding:11px;border-radius:9px;border:none;background:#7C3AED;color:#fff;font:700 13.5px/1 'Pretendard',sans-serif;cursor:pointer">샘플 신청하기</button>`}
+      </div>` : ''
+
+    document.getElementById('exp-modal-content').innerHTML = `
+      ${sliderHtml}
+      <div style="padding:20px 20px 0">
+        <div style="font:400 11px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:5px">${p.brand} · ${p.cat}</div>
+        <div style="font:800 22px/1.2 'Pretendard',sans-serif;margin-bottom:12px;letter-spacing:-.6px">${p.name}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          <span style="background:var(--green-bg);color:var(--green);font:700 13px/1 'Pretendard',sans-serif;padding:7px 14px;border-radius:7px">수수료 ${p.comm}%</span>
+          <span style="background:var(--ink-07);color:var(--ink);font:700 13px/1 'Pretendard',sans-serif;padding:7px 14px;border-radius:7px">₩${Number(p.price).toLocaleString()}</span>
+          <span style="background:var(--blue-bg);color:var(--blue);font:700 13px/1 'Pretendard',sans-serif;padding:7px 14px;border-radius:7px">건당 ₩${earn.toLocaleString()}</span>
+        </div>
+        ${p.desc ? `<div style="font:400 13px/1.75 'Pretendard',sans-serif;color:var(--ink-70);margin-bottom:16px">${p.desc}</div>` : ''}
+        ${sampleHtml}
+        ${kpHtml}${targetHtml}${msgHtml}${returnHtml}${calcHtml}
+        <div style="height:14px"></div>
+        <div class="exp-link-box ${myLink ? 'on' : ''}" id="exp-link-box">
+          <div style="font:700 11px/1 'Pretendard',sans-serif;color:var(--green);margin-bottom:7px">✅ 내 링크</div>
+          <div class="exp-link-url" id="exp-link-url">${myLink ? 'vingly.kr/j/' + myLink.slug : ''}</div>
+          <button class="exp-copy-btn" onclick="expCopyLink()">📋 링크 복사</button>
+        </div>
+        <button class="exp-gen-btn" id="exp-gen-btn" onclick="expGenerateLink('${id}')" style="margin-bottom:20px">
+          ${myLink ? '🔄 링크 재생성' : '🔗 내 전용 링크 생성하기'}
+        </button>
+      </div>`
+
+    window.updateEarnCalc = function(earnPerUnit) {
+      const qty = parseInt(document.getElementById('earn-qty-slider').value)
+      const total = earnPerUnit * qty
+      document.getElementById('earn-qty-val').textContent = qty + '건'
+      document.getElementById('earn-result-num').textContent = '₩' + total.toLocaleString()
+      document.getElementById('earn-result-sub').textContent = `건당 ₩${earnPerUnit.toLocaleString()} × ${qty}건 = 예상 수익\n수수료 ${p.comm}% · Vingly 차감 없음 (파일럿)`
+    }
+
+    window.modalImgNext = function() {
+      window._currentModalImg = (window._currentModalImg + 1) % window._modalImages.length
+      updateModalImg()
+    }
+    window.modalImgPrev = function() {
+      window._currentModalImg = (window._currentModalImg - 1 + window._modalImages.length) % window._modalImages.length
+      updateModalImg()
+    }
+    function updateModalImg() {
+      const i = window._currentModalImg
+      const imgEl = document.getElementById('modal-img-main')
+      if (imgEl) imgEl.src = window._modalImages[i]
+      window._modalImages.forEach((_, idx) => {
+        const dot = document.getElementById(`dot-${idx}`)
+        if (dot) dot.style.background = idx === i ? '#fff' : 'rgba(255,255,255,.4)'
+      })
+    }
+
+    document.getElementById('exp-ov').style.display = 'flex'
+    document.body.style.overflow = 'hidden'
+  }
+
+  window.expGenerateLink = async function(id) {
+    const btn = document.getElementById('exp-gen-btn')
+    btn.textContent = '생성 중...'; btn.style.opacity = '.7'
+
+    const { data: { session } } = await window._supabase.auth.getSession()
+    const user = session ? { id: session.user.id, name: session.user.user_metadata?.name || 'creator' } : null
+    const p = expProducts.find(x => x.id === id)
+    if (!user || !p) return
+
+    const slug = (user.name || 'creator').replace(/\s/g, '').toLowerCase()
+      + '-' + p.name.split(' ')[0].toLowerCase()
+      + '-' + Date.now().toString(36)
+
+    await window._supabase.from('links').delete().eq('creator', user.id).eq('product', id)
+
+    const { error } = await window._supabase.from('links').insert({
+      creator: user.id, product: id, slug,
+      click_count: 0, conversion_count: 0, status: 'active'
+    })
+
+    if (error) { btn.textContent = '생성 실패'; btn.style.opacity = '1'; console.error(error); return }
+
+    const linkUrl = `vingly.kr/j/${slug}`
+    document.getElementById('exp-link-url').textContent = linkUrl
+    document.getElementById('exp-link-box').classList.add('on')
+    btn.textContent = '✓ 생성 완료!'; btn.style.opacity = '1'
+    btn.style.background = 'var(--green-bg)'; btn.style.color = 'var(--green)'
+    await loadMyLinks(); await expRender()
+  }
+
+  window.expCopyLink = function() {
+    const url = document.getElementById('exp-link-url').textContent
+    navigator.clipboard.writeText('https://' + url).catch(() => {})
+    const btn = document.querySelector('.exp-copy-btn')
+    if (btn) { btn.textContent = '✅ 복사됐어요!'; setTimeout(() => btn.textContent = '📋 링크 복사', 2000) }
+  }
+
+  window.expCloseModal = function() {
+    document.getElementById('exp-ov').style.display = 'none'
+    document.body.style.overflow = ''
+  }
+
+  window.doLogout = async function() {
+    if (window._supabase) await window._supabase.auth.signOut()
+    location.replace('login.html')
+  }
+
+  /* ===== 자동 로그아웃 (개인정보보호법 제29조 안전조치의무 / 접근통제) =====
+     일정 시간 조작이 없으면 자동으로 접속을 차단해야 함. 업계 표준 2시간 적용.
+
+     ⚠️ setTimeout만 쓰면 탭을 닫는 순간 타이머가 사라져서,
+     며칠 뒤 다시 열어도 세션이 그대로 살아있는 문제가 있었다.
+     → 마지막 활동 시각을 저장해두고 "페이지를 열 때마다" 경과 시간을 검사한다.
+     (실제 위험은 오히려 이쪽 — 폰에서 로그인해두고 잊어버리는 경우) */
+  ;(function initIdleLogout() {
+    const IDLE_LIMIT_MS = 2 * 60 * 60 * 1000  // 2시간
+    const WARN_BEFORE_MS = 2 * 60 * 1000  // 만료 2분 전 경고
+    const LAST_ACTIVE_KEY = 'vingly_creator_last_active'
+    let idleTimer = null, warnTimer = null, warnEl = null
+
+    function markActive() {
+      try { localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now())) } catch (e) {}
+    }
+
+    function getIdleElapsed() {
+      try {
+        const last = Number(localStorage.getItem(LAST_ACTIVE_KEY) || 0)
+        return last ? Date.now() - last : 0
+      } catch (e) { return 0 }
+    }
+
+    function removeWarning() {
+      if (warnEl) { warnEl.remove(); warnEl = null }
+    }
+
+    function showWarning() {
+      removeWarning()
+      warnEl = document.createElement('div')
+      warnEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;background:#0A0C10;color:#fff;padding:14px 20px;border-radius:12px;font:600 13.5px/1.5 Pretendard,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.28);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px)'
+      warnEl.innerHTML = '<span>보안을 위해 곧 자동 로그아웃됩니다.</span>'
+      const btn = document.createElement('button')
+      btn.textContent = '계속 사용하기'
+      btn.style.cssText = 'padding:7px 13px;border-radius:8px;border:none;background:#00B37E;color:#fff;font:700 12.5px/1 Pretendard,sans-serif;cursor:pointer;flex-shrink:0'
+      btn.onclick = () => { removeWarning(); markActive(); resetTimers() }
+      warnEl.appendChild(btn)
+      document.body.appendChild(warnEl)
+    }
+
+    async function forceLogout(silent) {
+      removeWarning()
+      try { localStorage.removeItem(LAST_ACTIVE_KEY) } catch (e) {}
+      try {
+        const sb = window._supabase
+        if (sb) await sb.auth.signOut()
+      } catch (e) {}
+      if (!silent) alert('장시간 사용하지 않아 보안을 위해 로그아웃되었습니다.\n다시 로그인해주세요.')
+      location.replace('login.html')
+    }
+
+    function resetTimers() {
+      clearTimeout(idleTimer); clearTimeout(warnTimer)
+      const warnAt = Math.max(IDLE_LIMIT_MS - WARN_BEFORE_MS, Math.floor(IDLE_LIMIT_MS * 0.5))
+      warnTimer = setTimeout(showWarning, warnAt)
+      idleTimer = setTimeout(() => forceLogout(false), IDLE_LIMIT_MS)
+    }
+
+    ;['click', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        if (warnEl) return
+        markActive()
+        resetTimers()
+      }, { passive: true })
+    })
+
+    // 탭을 다시 열거나 화면에 돌아왔을 때도 경과 시간을 재검사
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return
+      if (getIdleElapsed() >= IDLE_LIMIT_MS) forceLogout(false)
+      else { markActive(); resetTimers() }
+    })
+
+    // 페이지 진입 시점 검사 — 탭을 닫아둔 사이 시간이 지났으면 즉시 로그아웃.
+    // 단, 기록이 아예 없으면(방금 로그인했거나 첫 방문) 통과시킨다.
+    let last = 0
+    try { last = Number(localStorage.getItem(LAST_ACTIVE_KEY) || 0) } catch (e) {}
+    if (last && (Date.now() - last) >= IDLE_LIMIT_MS) {
+      forceLogout(true)
+      return
+    }
+
+    // 테스트용: 콘솔에서 vinglySetIdleTimeout(2) 실행 시 2분으로 단축
+    window.vinglySetIdleTimeout = function(minutes) {
+      window.__vinglyIdleOverride = minutes * 60 * 1000
+      console.log(`[Vingly] 자동 로그아웃 시간이 ${minutes}분으로 변경됐습니다.`)
+      markActive()
+      clearTimeout(idleTimer); clearTimeout(warnTimer)
+      warnTimer = setTimeout(showWarning, Math.floor(window.__vinglyIdleOverride * 0.5))
+      idleTimer = setTimeout(() => forceLogout(false), window.__vinglyIdleOverride)
+    }
+
+    markActive()
+    resetTimers()
+  })()
+
+  window.requestWithdrawal = async function() {
+    const user = window._vinglyUser
+    if (!user) return
+    if (!confirm('정말 탈퇴하시겠습니까?\n\n탈퇴 시 1개월 내에 재가입이 불가합니다.')) return
+
+    try {
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/withdraw-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI',
+        },
+        body: JSON.stringify({ userId: user.id, email: user.email }),
+      })
+      const result = await res.json()
+      if (result.error) {
+        alert('탈퇴 처리에 실패했습니다: ' + result.error)
+        return
+      }
+      alert('탈퇴가 완료됐습니다. 그동안 이용해주셔서 감사합니다.')
+      if (window._supabase) await window._supabase.auth.signOut()
+      location.replace('login.html')
+    } catch (e) {
+      alert('탈퇴 처리 중 오류가 발생했습니다: ' + e.message)
+    }
+  }
+
+  window.loadSettingsData = async function() {
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    if (!supabase || !user) return
+    const { data, error } = await supabase.from('users').select('company_name, phone, channel_url, bank_name, account_number, account_holder, shop_handle, payout_phone, toss_seller_id, toss_seller_status, toss_seller_error, toss_seller_synced_at').eq('id', user.id).single()
+    if (error) { console.error('설정 정보 불러오기 실패:', error); return }
+    if (!data) return
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || '' }
+    setVal('set_shop_handle', data.shop_handle)
+    renderShopButtons(data.shop_handle)
+    setVal('set_name', data.company_name || user.name)
+    setVal('set_phone', data.phone)
+    setVal('set_channel', data.channel_url)
+    setVal('set_bank', data.bank_name)
+    setVal('set_account', data.account_number)
+    setVal('set_account_name', data.account_holder)
+    setVal('set_payout_phone', data.payout_phone || data.phone)
+    // 지급 방식: toss(토스 지급대행)일 때만 본인인증 칸과 안내를 보여준다. 수동 기간엔 예전 화면 그대로.
+    try {
+      const { data: pm } = await supabase.from('app_settings').select('value').eq('key', 'payout_mode').maybeSingle()
+      window._payoutMode = String(pm?.value || 'manual').replace(/^"|"$/g, '')
+    } catch (e) { window._payoutMode = 'manual' }
+    document.querySelectorAll('.toss-only').forEach(el => { el.style.display = window._payoutMode === 'toss' ? '' : 'none' })
+    if (window._payoutMode === 'toss') window.renderTossSeller && window.renderTossSeller(data)
+
+    // 계좌 미등록 시 경고 — 등록 안 하면 판매가 나도 정산을 받을 수 없음
+    const bankWarn = document.getElementById('bank-warning')
+    if (bankWarn) {
+      const hasBank = data.bank_name && data.account_number && data.account_holder
+      bankWarn.style.display = hasBank ? 'none' : 'block'
+    }
+  }
+
+  window.saveProfile = async function() {
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    const msg = document.getElementById('profile_msg')
+    if (!supabase || !user) return
+    const name = document.getElementById('set_name')?.value.trim()
+    const phone = document.getElementById('set_phone')?.value.trim() || null
+    const channel_url = document.getElementById('set_channel')?.value.trim() || null
+
+    const { data: savedProfile, error } = await supabase.from('users').update({ company_name: name, phone, channel_url }).eq('id', user.id).select()
+    if (error) {
+      alert('저장 실패: ' + error.message)
+      return
+    }
+    if (!savedProfile || savedProfile.length === 0) {
+      alert('정보가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원(vingly.official@gmail.com)으로 문의해주세요.')
+      console.error('[Vingly] users UPDATE 0건(프로필) — RLS 정책 확인 필요')
+      return
+    }
+    // 로그인 표시 이름도 같이 갱신 (사이드바 등에서 즉시 반영되도록)
+    await supabase.auth.updateUser({ data: { name } })
+    window._vinglyUser.name = name
+    const sbName = document.getElementById('sb-name')
+    if (sbName) sbName.textContent = name
+
+    msg.style.display = 'inline'
+    setTimeout(() => msg.style.display = 'none', 2500)
+  }
+
+  /* ── 내 정산 ──
+     "지금 얼마를 받을 수 있는가"를 한눈에 보여주고, 받기 위해 남은 단계만 띄운다.
+     주민번호는 받을 돈이 생긴 뒤에만 요구한다. */
+  let _payout = null
+
+  window.loadPayoutSummary = async function() {
+    const supabase = window._supabase
+    const card = document.getElementById('payout-card')
+    const body = document.getElementById('payout-body')
+    if (!supabase || !card || !body) return
+
+    let s = null
+    try {
+      const { data, error } = await supabase.rpc('get_payout_summary')
+      if (error) throw error
+      s = Array.isArray(data) ? data[0] : data
+    } catch (e) {
+      console.error('정산 요약 조회 실패:', e)
+      card.style.display = 'none'
+      return
+    }
+    if (!s) { card.style.display = 'none'; return }
+
+    _payout = s
+    card.style.display = 'block'
+
+    const avail = Number(s.available) || 0
+    const hold  = Number(s.holding) || 0
+    const min   = Number(s.min_amount) || 10000
+    const rate  = Number(s.withholding) || 8.8  // 기본은 기타소득 8.8%. 사업자 전환 시 3.3%
+    const isBiz = s.tax_type === 'business'
+
+    // 사업자는 원천징수 대상이 아니다 (세금계산서로 처리)
+    const tax = isBiz ? 0 : Math.floor(avail * rate / 100)
+    const net = avail - tax
+
+    const won = (n) => '₩' + Number(n).toLocaleString()
+
+    let main = ''
+
+    if (avail < min) {
+      // 아직 기준 미달 — 얼마가 남았는지 숫자로 보여준다
+      const left = min - avail
+      const pct = Math.min(100, Math.round(avail / min * 100))
+      main = `
+        <div style="font:400 13px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:10px">지급 가능 금액</div>
+        <div style="font:900 30px/1 'Pretendard',sans-serif;letter-spacing:-1px;margin-bottom:14px">${won(avail)}</div>
+        <div style="height:8px;background:var(--ink-07);border-radius:100px;overflow:hidden;margin-bottom:9px">
+          <div style="height:100%;width:${pct}%;background:var(--green);border-radius:100px;transition:width .4s"></div>
+        </div>
+        <div style="font:600 13px/1.6 'Pretendard',sans-serif;color:var(--ink-70)">
+          ${won(left)} 더 모으면 정산받을 수 있어요 <span style="color:var(--ink-40);font-weight:500">(최소 ${won(min)})</span>
+        </div>`
+    } else if (!s.info_done || !s.bank_done) {
+      // 받을 돈은 있는데 등록이 안 됐다 — 여기가 주민번호를 받을 자리다
+      const need = []
+      if (!s.bank_done) need.push('정산 계좌')
+      if (!s.info_done) need.push('정산 정보')
+      main = `
+        <div style="font:400 13px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:10px">지금 받을 수 있는 금액</div>
+        <div style="font:900 30px/1 'Pretendard',sans-serif;letter-spacing:-1px;color:var(--green);margin-bottom:14px">${won(avail)}</div>
+        <div style="padding:13px 15px;background:var(--amber-bg);border-left:3px solid var(--amber);border-radius:0 10px 10px 0;font:600 13px/1.7 'Pretendard',sans-serif;color:#92400E;margin-bottom:14px">
+          ${need.join('와 ')}만 등록하면 바로 지급됩니다.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${!s.info_done ? `<button class="btn-primary" onclick="openPayoutModal()">정산 정보 등록</button>` : ''}
+          ${!s.bank_done ? `<button class="act-btn" onclick="showPage('settings',null)">계좌 등록하러 가기</button>` : ''}
+        </div>`
+    } else {
+      // 전부 준비됨 — 공제 내역을 숨기지 않는다
+      main = `
+        <div style="font:400 13px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:10px">다음 지급 예정</div>
+        <div style="font:900 30px/1 'Pretendard',sans-serif;letter-spacing:-1px;color:var(--green);margin-bottom:14px">${won(net)}</div>
+        <div style="background:var(--ink-07);border-radius:10px;padding:13px 15px;font:400 12.5px/1.9 'Pretendard',sans-serif">
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--ink-40)">판매 수익</span><span>${won(avail)}</span></div>
+          ${isBiz
+            ? `<div style="display:flex;justify-content:space-between"><span style="color:var(--ink-40)">원천징수</span><span style="color:var(--green)">없음 (사업자)</span></div>`
+            : `<div style="display:flex;justify-content:space-between"><span style="color:var(--ink-40)">원천징수 ${rate}%</span><span>−${won(tax)}</span></div>`}
+          <div style="display:flex;justify-content:space-between;border-top:1px solid var(--ink-14);margin-top:7px;padding-top:7px;font-weight:700"><span>실수령</span><span>${won(net)}</span></div>
+        </div>
+        <div style="font:500 12px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-top:10px">${(window._payoutSched || {}).before ? '지급 일정은 2027년 1월 정식 오픈 때 안내드려요' : ((window._payoutSched || {}).short || '정해진 지급일')} · 자동으로 입금되며 따로 신청하지 않아도 됩니다.</div>
+        ${isBiz ? '' : `
+        <div style="margin-top:10px;padding:11px 13px;background:var(--green-bg);border-radius:9px;font:400 11.5px/1.8 'Pretendard',sans-serif;color:#046B4D">
+          원천징수된 ${rate}%는 Vingly가 아니라 <strong>국세청에 납부</strong>됩니다.
+          신고·납부는 Vingly가 대신 하며, 많이 떼였다면 5월에 신고해서 <strong>환급</strong>받으실 수 있습니다.
+        </div>`}`
+    }
+
+    body.innerHTML = main + (hold > 0 ? `
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--ink-14);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span style="font:500 12.5px/1.5 'Pretendard',sans-serif;color:var(--ink-40)">보류 중 (결제 후 14일 경과 전)</span>
+        <span style="font:700 14px/1 'Pretendard',sans-serif;color:var(--ink-70)">${won(hold)}</span>
+      </div>` : '')
+  }
+
+  window.openPayoutModal = function() {
+    const rate = _payout ? (Number(_payout.withholding) || 8.8) : 8.8  // 기타소득 기본값
+    const lbl = document.getElementById('p_wh_label')
+    if (lbl) lbl.textContent = rate + '%'
+    document.getElementById('payout_err').style.display = 'none'
+    // 이 모달은 HTML상 '제품 탐색' 탭(#pg-products) 안에 있어서, 다른 탭에서 열면 부모가 숨겨져 안 보였다.
+    // 열 때 body 바로 아래로 옮겨서 어느 탭에서든 보이게 한다.
+    const ov = document.getElementById('payout-ov')
+    if (ov.parentElement !== document.body) document.body.appendChild(ov)
+    ov.style.display = 'flex'
+    document.body.style.overflow = 'hidden'
+  }
+
+  window.closePayoutModal = function() {
+    document.getElementById('payout-ov').style.display = 'none'
+    document.body.style.overflow = ''
+  }
+
+  let _payoutType = 'individual'
+  window.setPayoutType = function(t) {
+    _payoutType = t
+    const ind = document.getElementById('ptab-ind'), biz = document.getElementById('ptab-biz')
+    const on = (el) => { el.style.borderColor = 'var(--green)'; el.style.background = 'var(--green-bg)'; el.style.color = 'var(--green)' }
+    const off = (el) => { el.style.borderColor = 'var(--ink-14)'; el.style.background = '#fff'; el.style.color = 'var(--ink-40)' }
+    if (t === 'individual') { on(ind); off(biz) } else { on(biz); off(ind) }
+    document.getElementById('pform-ind').style.display = t === 'individual' ? 'block' : 'none'
+    document.getElementById('pform-biz').style.display = t === 'business' ? 'block' : 'none'
+    document.getElementById('payout_err').style.display = 'none'
+  }
+
+  function payoutErr(msg) {
+    const el = document.getElementById('payout_err')
+    el.textContent = msg
+    el.style.display = 'block'
+  }
+
+  window.savePayoutInfo = async function() {
+    const supabase = window._supabase
+    const btn = document.getElementById('payout-submit')
+    if (!supabase) return
+
+    btn.disabled = true
+    btn.textContent = '저장 중...'
+    btn.style.opacity = '.7'
+
+    const done = (ok) => {
+      btn.disabled = false
+      btn.textContent = '등록하고 정산받기'
+      btn.style.opacity = '1'
+      if (ok) {
+        closePayoutModal(); loadPayoutSummary()
+        if (typeof showToast === 'function') showToast('✓ 정산 정보가 저장됐어요')
+      }
+    }
+
+    try {
+      if (_payoutType === 'business') {
+        const num = (document.getElementById('p_bizno')?.value || '').replace(/[^0-9]/g, '')
+        if (num.length !== 10) { payoutErr('사업자등록번호는 숫자 10자리입니다.'); done(false); return }
+        const { error } = await supabase.rpc('set_payout_business', { p_business_number: num })
+        if (error) { payoutErr(error.message || '저장에 실패했습니다.'); done(false); return }
+        done(true)
+        return
+      }
+
+      // 개인 — 주민번호는 Edge Function이 암호화해서 저장한다.
+      // 브라우저는 키를 모르고, DB에도 평문이 남지 않는다.
+      const rrn = (document.getElementById('p_rrn')?.value || '').replace(/[^0-9]/g, '')
+      if (rrn.length !== 13) { payoutErr('주민등록번호 13자리를 입력해주세요.'); done(false); return }
+
+      const { data: sess } = await supabase.auth.getSession()
+      const token = sess?.session?.access_token
+      if (!token) { payoutErr('로그인이 만료됐습니다. 다시 로그인해주세요.'); done(false); return }
+
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/save-payout-info', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ residentId: rrn }),
+      })
+      const out = await res.json().catch(() => ({}))
+      if (!res.ok) { payoutErr(out?.message || '저장에 실패했습니다.'); done(false); return }
+
+      // 화면에서도 즉시 지운다
+      const el = document.getElementById('p_rrn'); if (el) el.value = ''
+      done(true)
+    } catch (e) {
+      console.error('정산 정보 저장 실패:', e)
+      payoutErr('일시적인 오류입니다. 잠시 후 다시 시도해주세요.')
+      done(false)
+    }
+  }
+
+  /* ── 내 쇼룸 ──
+     주소는 users.shop_handle에 저장한다. 중복 검사와 형식 검사는 DB 함수
+     set_shop_handle 안에서 처리하므로, 여기서는 사용자에게 보여줄 안내만 담당한다. */
+  function shopUrl(h) { return 'https://vingly.kr/shop.html?u=' + encodeURIComponent(h) }
+
+  window.renderShopButtons = function(h) {
+    const copyBtn = document.getElementById('shop_copy_btn')
+    const openBtn = document.getElementById('shop_open_btn')
+    if (!copyBtn || !openBtn) return
+    if (h) {
+      copyBtn.style.display = 'inline-block'
+      openBtn.style.display = 'inline-block'
+      openBtn.href = shopUrl(h)
+    } else {
+      copyBtn.style.display = 'none'
+      openBtn.style.display = 'none'
+    }
+  }
+
+  function shopMsg(text, ok) {
+    const el = document.getElementById('shop_msg')
+    if (!el) return
+    el.textContent = text
+    el.style.color = ok ? 'var(--green)' : '#991B1B'
+    el.style.display = 'block'
+    if (ok) setTimeout(() => { el.style.display = 'none' }, 3000)
+  }
+
+  window.saveShopHandle = async function() {
+    const supabase = window._supabase
+    if (!supabase) return
+    const input = document.getElementById('set_shop_handle')
+    const raw = (input?.value || '').trim().toLowerCase()
+
+    if (!raw) { shopMsg('쇼룸 주소를 입력해주세요.', false); return }
+    if (!/^[a-z0-9][a-z0-9_-]{2,19}$/.test(raw)) {
+      shopMsg('영문 소문자·숫자·_·- 조합 3~20자로 입력해주세요. (첫 글자는 영문 또는 숫자)', false)
+      return
+    }
+
+    const { data, error } = await supabase.rpc('set_shop_handle', { p_handle: raw })
+    if (error) {
+      // DB 함수가 올려주는 한국어 메시지를 그대로 보여준다 (이미 사용 중 / 사용 불가 주소 등)
+      shopMsg(error.message || '저장에 실패했습니다. 잠시 후 다시 시도해주세요.', false)
+      return
+    }
+
+    const saved = data || raw
+    if (input) input.value = saved
+    renderShopButtons(saved)
+    shopMsg('✅ 저장됐습니다. 프로필 링크에 이 주소를 넣으세요.', true)
+  }
+
+  window.copyShopUrl = async function() {
+    const h = (document.getElementById('set_shop_handle')?.value || '').trim()
+    if (!h) return
+    const btn = document.getElementById('shop_copy_btn')
+    try {
+      await navigator.clipboard.writeText(shopUrl(h))
+      if (btn) { btn.textContent = '✅ 복사됐어요'; setTimeout(() => btn.textContent = '📋 주소 복사', 2000) }
+    } catch (e) {
+      shopMsg('복사에 실패했습니다. 주소를 직접 선택해 복사해주세요: ' + shopUrl(h), false)
+    }
+  }
+
+  window.saveBankInfo = async function() {
+    const supabase = window._supabase
+    const user = window._vinglyUser
+    const msg = document.getElementById('bank_msg')
+    if (!supabase || !user) return
+    const bank_name = document.getElementById('set_bank')?.value || ''
+    const account_number = (document.getElementById('set_account')?.value || '').replace(/[^0-9]/g, '')
+    const account_holder = (document.getElementById('set_account_name')?.value || '').trim()
+    const payout_phone = (document.getElementById('set_payout_phone')?.value || '').replace(/[^0-9]/g, '')
+
+    if (!bank_name || !account_number || !account_holder) {
+      alert('은행, 계좌번호, 예금주를 모두 입력해주세요.\n\n하나라도 비어있으면 수익을 받을 수 없습니다.')
+      return
+    }
+    const tossMode = window._payoutMode === 'toss'
+    if (tossMode && !/^01[016789][0-9]{7,8}$/.test(payout_phone)) {
+      alert('본인인증용 휴대폰 번호를 확인해주세요.\n\n토스페이먼츠가 이 번호로 본인인증 문자를 보내야 수익금을 받을 수 있어요. (본인 명의 휴대폰)')
+      return
+    }
+    if (account_number.length < 8) {
+      alert('계좌번호를 다시 확인해주세요. (숫자만 입력, 최소 8자리)')
+      return
+    }
+
+    const { data, error } = await supabase
+      .from('users')
+      .update(tossMode ? { bank_name, account_number, account_holder, payout_phone } : { bank_name, account_number, account_holder })
+      .eq('id', user.id)
+      .select()
+
+    if (error) {
+      alert('계좌 저장에 실패했습니다: ' + error.message)
+      return
+    }
+    // RLS로 조용히 0건 저장되는 경우를 반드시 잡아야 함 (저장된 줄 알면 정산 사고로 이어짐)
+    if (!data || data.length === 0) {
+      alert('계좌가 저장되지 않았습니다.\n\n잠시 후 다시 시도해주시고, 문제가 반복되면 고객지원(vingly.official@gmail.com)으로 문의해주세요.')
+      console.error('[Vingly] users UPDATE 0건(계좌) — RLS 정책 확인 필요')
+      return
+    }
+
+    msg.style.display = 'inline'
+    setTimeout(() => msg.style.display = 'none', 2500)
+    const bankWarn = document.getElementById('bank-warning')
+    if (bankWarn) bankWarn.style.display = 'none'
+    if (tossMode) await syncTossSeller()
+  }
+
+  // ── 토스 지급대행 셀러 등록 ─────────────────────────────────
+  // 계좌를 저장하면 토스페이먼츠에 "수익금 받을 사람"으로 등록한다.
+  // 토스 계약 전이면 서버가 조용히 넘기고, 계좌 저장 자체는 이미 끝난 상태다.
+  const TOSS_SELLER_VIEW = {
+    APPROVAL_REQUIRED:  ['amber', '📱 토스페이먼츠가 본인인증 문자를 보냈어요. 휴대폰에서 인증을 마치면 수익금을 받을 수 있어요.'],
+    PARTIALLY_APPROVED: ['green', '✅ 수익금 받을 준비 완료 — 토스페이먼츠가 위 계좌로 직접 입금해요.'],
+    APPROVED:           ['green', '✅ 수익금 받을 준비 완료 — 토스페이먼츠가 위 계좌로 직접 입금해요.'],
+    KYC_REQUIRED:       ['amber', '📋 수익금이 커서 토스페이먼츠 추가 심사가 필요해요. 이메일로 온 안내를 확인해주세요.'],
+  }
+  window.renderTossSeller = function(d) {
+    const box = document.getElementById('toss-seller-box')
+    if (!box || !d) return
+    let tone = '', text = ''
+    if (d.toss_seller_error) { tone = 'red'; text = '⚠️ ' + d.toss_seller_error }
+    else if (d.toss_seller_id && !d.toss_seller_synced_at) { tone = 'amber'; text = '🔄 계좌 정보가 바뀌었어요. [계좌 저장]을 한 번 더 눌러 토스에 반영해주세요.' }
+    else if (TOSS_SELLER_VIEW[d.toss_seller_status]) { [tone, text] = TOSS_SELLER_VIEW[d.toss_seller_status] }
+    if (!text) { box.style.display = 'none'; return }
+    const bg = { green: 'var(--green-bg)', amber: 'var(--amber-bg)', red: 'var(--red-bg)' }[tone]
+    const fg = { green: 'var(--green)', amber: 'var(--amber)', red: 'var(--red)' }[tone]
+    box.style.cssText += `;display:block;background:${bg};color:${fg}`
+    box.textContent = text
+  }
+  async function syncTossSeller() {
+    const supabase = window._supabase
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) return
+      const res = await fetch('https://hzrhpdqrrzhnhnaelaie.supabase.co/functions/v1/toss-payout?forceFunctionRegion=ap-northeast-2', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI',
+          'Authorization': 'Bearer ' + session.access_token
+        },
+        body: JSON.stringify({ action: 'sync-seller' })
+      })
+      if (res.status === 404) return // 함수 배포 전
+      const out = await res.json().catch(() => ({}))
+      if (out.pending) return        // 토스 계약 전 — 계좌는 저장됐으니 조용히 넘어간다
+      if (!out.ok && out.message) alert(out.message)
+    } catch (e) {
+      console.warn('토스 셀러 등록 호출 실패(계좌는 저장됨):', e)
+    }
+    const user = window._vinglyUser
+    const { data } = await supabase.from('users').select('toss_seller_id, toss_seller_status, toss_seller_error, toss_seller_synced_at').eq('id', user.id).single()
+    window.renderTossSeller(data)
+  }
+</script>
+
+<script>
+function toggleSidebar() {
+  document.getElementById('sb').classList.toggle('open')
+  document.getElementById('sbBackdrop').classList.toggle('show')
+}
+function closeSidebar() {
+  document.getElementById('sb').classList.remove('open')
+  document.getElementById('sbBackdrop').classList.remove('show')
+}
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('act'))
+  document.getElementById('pg-' + id).classList.add('act')
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('act'))
+  if (btn) btn.classList.add('act')
+  const t = {dashboard:'대시보드',products:'제품 탐색',links:'내 링크 관리',earn:'수익 현황',grade:'내 등급',settings:'내 설정'}[id] || ''
+  document.getElementById('page-title').textContent = t
+  document.getElementById('mob-title').textContent = t
+  closeSidebar()
+  if (id === 'settings') {
+    const user = window._vinglyUser || {}
+    const el = document.getElementById('set_name'); const em = document.getElementById('set_email')
+    if (el) el.value = user.name || ''; if (em) em.value = user.email || ''
+    loadSettingsData()
+  }
+  if (id === 'products') expRender()
+}
+
+function calcInfl() {
+  const commRate = parseInt(document.getElementById('c-followers').value)
+  const sales = parseInt(document.getElementById('c-posts').value)
+  const pr = parseInt(document.getElementById('c-price').value)
+  document.getElementById('cv-followers').textContent = commRate + '%'
+  document.getElementById('cv-posts').textContent = '월 ' + sales + '건'
+  document.getElementById('cv-price').textContent = '₩' + pr.toLocaleString()
+  const earn = Math.floor(sales * pr * (commRate / 100))
+  document.getElementById('c-result').textContent = '₩' + earn.toLocaleString()
+  document.getElementById('c-sub').textContent = `월 ${sales}건 판매 · 수수료율 ${commRate}% 기준`
+}
+calcInfl()
+
+function showToast(msg) {
+  const toast = document.getElementById('toast')
+  toast.textContent = msg; toast.style.transform = 'translateY(0)'; toast.style.opacity = '1'
+  setTimeout(() => { toast.style.transform = 'translateY(80px)'; toast.style.opacity = '0' }, 3000)
+}
+
+function toggleNotif() {
+  const el = document.getElementById('notifPanel'); if (!el) return
+  const opening = el.style.display !== 'block'
+  el.style.display = opening ? 'block' : 'none'
+  if (opening && typeof markNotifsSeen === 'function') markNotifsSeen()
+}
+
+document.addEventListener('click', function(e) {
+  const panel = document.getElementById('notifPanel')
+  if (!panel || panel.style.display !== 'block') return
+  // 벨 아이콘이 데스크탑·모바일 두 곳에 있어서, 첫 번째 하나만 검사하면
+  // 모바일에서 열자마자 바로 닫히는 문제가 있었다 → 모든 벨을 확인한다
+  const bells = [...document.querySelectorAll('.icon-btn')]
+  if (bells.some(b => b.contains(e.target))) return
+  if (panel.contains(e.target)) return
+  panel.style.display = 'none'
+})
+</script>
+<script>
+// 지급 일정 표시 — app_settings 의 payout_* 값을 읽어 .payout-sched 칸에 쓴다 (토스 지급대행 일정)
+window._payoutSched = { short: '오픈 후 안내', first: '', firstIso: '2027-01-04', before: true, pre: '지급 일정은 2027년 1월 정식 오픈 때 안내드려요' }
+window.loadPayoutSchedule = async function (sb) {
+  const days = '일월화수목금토'
+  try {
+    const { data } = await sb.from('app_settings').select('key,value')
+      .in('key', ['payout_start_date', 'payout_cycle', 'payout_weekday', 'payout_monthdays'])
+    const c = Object.fromEntries((data || []).map(r => [r.key, String(r.value).replace(/^"|"$/g, '')]))
+    const short = c.payout_cycle === 'monthly'
+      ? `매월 ${String(c.payout_monthdays || '1').split(',').map(s => s.trim()).join('·')}일 지급`
+      : `매주 ${days[Number(c.payout_weekday || 1)] || '월'}요일 지급`
+    const iso = /^\d{4}-\d{2}-\d{2}$/.test(c.payout_start_date || '') ? c.payout_start_date : '2027-01-04'
+    const k = new Date(new Date(iso + 'T00:00:00+09:00').getTime() + 9 * 3600 * 1000)
+    const first = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일(${days[k.getUTCDay()]})`
+    const before = Date.now() < new Date(iso + 'T00:00:00+09:00').getTime()
+    // 첫 지급일 전(정식 오픈 전)에는 결제대행사가 확정되지 않았으므로 날짜·요일을 약속하지 않는다
+    window._payoutSched = before
+      ? { short: '오픈 후 안내', first: '', firstIso: iso, before: true, pre: '지급 일정은 2027년 1월 정식 오픈 때 안내드려요' }
+      : { short, first, firstIso: iso, before: false }
+  } catch (e) { /* 기본값 유지 */ }
+  const s = window._payoutSched
+  document.querySelectorAll('.payout-sched').forEach(el => {
+    el.textContent = s.before ? s.pre : s.short
+  })
+  document.querySelectorAll('.payout-sched-short').forEach(el => { el.textContent = s.before ? '정식 오픈 후 지급' : s.short })
+}
+</script>
+<script src="/ko/ko-notice.js" defer></script>
+</body>
+</html>

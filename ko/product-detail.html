@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>제품 상세 — Vingly</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><rect width='28' height='28' rx='7' fill='%2300B37E'/><path d='M7 14L12 19L21 10' stroke='%230A0C10' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Toss Payments SDK -->
+<script src="https://js.tosspayments.com/v1"></script>
+<script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<style>
+:root{
+  --ink:#0A0C10;--ink-70:rgba(10,12,16,.7);--ink-40:rgba(10,12,16,.4);
+  --ink-14:rgba(10,12,16,.14);--ink-07:rgba(10,12,16,.07);
+  --canvas:#F4F3EF;--white:#fff;
+  --green:#00B37E;--green-bg:#E6FBF4;
+  --blue:#1D4ED8;--blue-bg:#EEF3FD;
+  --amber:#92400E;--amber-bg:#FFFBEB;
+  --red:#DC2626;--red-bg:#FEF2F2;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard',sans-serif;background:var(--canvas);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+
+/* 네비 */
+.nav{background:var(--white);border-bottom:1px solid var(--ink-14);padding:0 20px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.nav-gem{width:28px;height:28px;border-radius:7px;background:var(--green);display:flex;align-items:center;justify-content:center}
+.nav-name{font:800 17px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.3px}
+.nav-r{display:flex;align-items:center;gap:8px}
+.nav-btn{padding:7px 16px;border-radius:8px;font:700 13px/1 'Pretendard',sans-serif;cursor:pointer;border:none;transition:all .2s}
+.nav-login{background:var(--ink-07);color:var(--ink-70)}
+.nav-signup{background:var(--green);color:#fff}
+
+/* 로딩 */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:16px}
+.spinner{width:36px;height:36px;border:3px solid var(--ink-07);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 메인 레이아웃 */
+.container{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+.product-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+
+/* 이미지 */
+.img-area{}
+.img-main{width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--green-bg),#d0f5e8);position:relative;margin-bottom:10px}
+.img-main img{width:100%;height:100%;object-fit:contain;background:#f8f8f8}
+.img-main .img-prev,.img-main .img-next{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;border:none;cursor:pointer;font-size:18px;line-height:1;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.img-main .img-prev{left:10px}
+.img-main .img-next{right:10px}
+.img-main .img-prev:hover,.img-main .img-next:hover{background:rgba(0,0,0,.6)}
+.img-dots{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.img-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-14);cursor:pointer;transition:all .2s}
+.img-dot.on{background:var(--green);width:20px;border-radius:4px}
+.img-thumbs{display:flex;gap:8px}
+.img-thumb{width:64px;height:64px;border-radius:10px;overflow:hidden;border:2px solid var(--ink-14);cursor:pointer;flex-shrink:0;transition:all .2s;background:#f8f8f8}
+.img-thumb img{width:100%;height:100%;object-fit:contain}
+.img-thumb.on{border-color:var(--green)}
+
+/* 제품 정보 */
+.info-area{}
+.info-brand{font:400 12px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:6px}
+.info-name{font:800 26px/1.2 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.8px;margin-bottom:14px}
+.info-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;font:700 12px/1 'Pretendard',sans-serif;padding:6px 12px;border-radius:7px}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.info-price{font:800 32px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-1px;margin-bottom:6px}
+.info-price-sub{font:400 13px/1 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:20px}
+.info-desc{font:400 14px/1.75 'Pretendard',sans-serif;color:var(--ink-70);margin-bottom:20px;padding:14px;background:var(--ink-07);border-radius:10px}
+
+/* 핵심 포인트 */
+.kp-box{background:var(--green-bg);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.kp-title{font:700 12px/1 'Pretendard',sans-serif;color:var(--green);margin-bottom:10px;letter-spacing:.04em}
+.kp-item{display:flex;gap:8px;margin-bottom:7px}
+.kp-item:last-child{margin-bottom:0}
+.kp-check{color:var(--green);font-weight:700;flex-shrink:0}
+.kp-text{font:400 13px/1.5 'Pretendard',sans-serif;color:var(--ink-70)}
+
+/* 구매 영역 */
+.buy-box{background:var(--white);border:1.5px solid var(--ink-14);border-radius:14px;padding:18px;margin-bottom:14px}
+.buy-qty{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.buy-qty-label{font:600 13px/1 'Pretendard',sans-serif;color:var(--ink-70)}
+.qty-ctrl{display:flex;align-items:center;gap:0;border:1.5px solid var(--ink-14);border-radius:9px;overflow:hidden}
+.qty-btn{width:36px;height:36px;border:none;background:var(--ink-07);font:700 18px/1 'Pretendard',sans-serif;cursor:pointer;color:var(--ink);transition:all .15s}
+.qty-btn:hover{background:var(--ink-14)}
+.qty-num{width:44px;text-align:center;font:700 14px/1 'Pretendard',sans-serif;color:var(--ink);border:none;background:var(--white);pointer-events:none}
+.buy-total{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--ink-07)}
+.buy-total-label{font:500 13px/1 'Pretendard',sans-serif;color:var(--ink-40)}
+.buy-total-price{font:800 22px/1 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.5px}
+
+.buy-btn{width:100%;padding:16px;border-radius:12px;background:var(--green);color:#fff;border:none;font:800 16px/1 'Pretendard',sans-serif;cursor:pointer;transition:all .22s;margin-bottom:10px;min-height:54px}
+.buy-btn:hover{background:#009e6e;transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,179,126,.3)}
+.buy-btn:active{transform:scale(.97)}
+.buy-btn.disabled{background:var(--ink-14);color:var(--ink-40);cursor:not-allowed;transform:none;box-shadow:none}
+.buy-btn-sub{width:100%;padding:12px;border-radius:10px;background:var(--ink-07);color:var(--ink-70);border:1.5px solid var(--ink-14);font:700 14px/1 'Pretendard',sans-serif;cursor:pointer;transition:all .2s}
+.buy-btn-sub:hover{border-color:var(--ink-40)}
+
+/* 모바일 하단 고정 구매바 내부 */
+.mobile-buy{display:none}
+.mb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.mb-info{min-width:0}
+.mb-name{font:600 12.5px/1.3 'Pretendard',sans-serif;color:var(--ink-40);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.mb-price{font:800 19px/1.2 'Pretendard',sans-serif;color:var(--ink);letter-spacing:-.4px;margin-top:2px}
+.mb-qty{flex-shrink:0}
+
+/* 크리에이터 배지 */
+.creator-badge{background:linear-gradient(135deg,var(--ink) 0%,#1a1d24 100%);border-radius:12px;padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.cb-ico{width:36px;height:36px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font:700 14px/1 'Pretendard',sans-serif;color:var(--ink);flex-shrink:0}
+.cb-info{flex:1}
+.cb-label{font:400 11px/1 'Pretendard',sans-serif;color:rgba(255,255,255,.4);margin-bottom:3px}
+.cb-name{font:700 13px/1 'Pretendard',sans-serif;color:#fff}
+.cb-comm{font:700 12px/1 'Pretendard',sans-serif;color:#00E5A0;background:rgba(0,229,160,.1);padding:4px 10px;border-radius:100px;flex-shrink:0}
+
+/* 안전 결제 */
+.safe-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.safe-badge{display:flex;align-items:center;gap:5px;font:500 11px/1 'Pretendard',sans-serif;color:var(--ink-40);background:var(--ink-07);padding:5px 10px;border-radius:6px}
+
+/* 상세 섹션 */
+.detail-section{margin-top:32px}
+.ds-title{font:700 16px/1 'Pretendard',sans-serif;color:var(--ink);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--ink-14)}
+
+/* 404 */
+.not-found{text-align:center;padding:80px 20px}
+.nf-ico{font-size:52px;margin-bottom:16px}
+.nf-title{font:800 22px/1 'Pretendard',sans-serif;margin-bottom:8px}
+.nf-sub{font:400 14px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:24px}
+
+/* 푸터 */
+.footer{background:var(--white);border-top:1px solid var(--ink-14);padding:20px;text-align:center;font:400 12px/1.6 'Pretendard',sans-serif;color:var(--ink-40);margin-top:40px}
+.footer a{color:var(--ink-40);text-decoration:none}
+
+/* 구매자 정보 모달 */
+.buyer-modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.48);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+.buyer-modal-overlay.open{display:flex}
+.buyer-modal{background:#fff;border-radius:18px;width:100%;max-width:440px;padding:26px;position:relative;max-height:90vh;overflow-y:auto}
+.buyer-modal-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--ink-07);border:none;cursor:pointer;font-size:14px}
+.buyer-modal-title{font:800 18px/1 'Pretendard',sans-serif;margin-bottom:18px}
+.buyer-field{margin-bottom:14px}
+.buyer-field label{font:700 13px/1 'Pretendard',sans-serif;color:var(--ink);display:block;margin-bottom:6px}
+.buyer-field input,.buyer-field textarea{width:100%;padding:12px 13px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--ink-07);font:400 16px/1.3 'Pretendard',sans-serif;font-family:inherit;outline:none}
+.buyer-field input:focus,.buyer-field textarea:focus{border-color:var(--green);background:var(--white)}
+.buyer-field textarea{resize:vertical;font-family:inherit}
+.buyer-err{font:600 13px/1.5 'Pretendard',sans-serif;color:var(--red);display:none;margin-bottom:12px}
+.buyer-summary{background:var(--ink-07);border-radius:10px;padding:12px 14px;margin-bottom:16px;font:500 14px/1.6 'Pretendard',sans-serif;color:var(--ink-70)}
+.buyer-summary b{color:var(--ink)}
+
+@media(max-width:768px){
+  .container{padding:16px 16px 96px}
+  .product-grid{grid-template-columns:1fr;gap:20px}
+  .info-price{font-size:28px}
+  .info-name{font-size:22px}
+  .info-brand{font-size:13.5px}
+  .badge{font-size:12.5px;padding:6px 11px}
+  .info-price-sub{font-size:13.5px}
+  .info-desc{font-size:14.5px;line-height:1.7}
+  .kp-title{font-size:12.5px}
+  .kp-text{font-size:14px;line-height:1.6}
+  .cb-label{font-size:12px}
+  .cb-name{font-size:14.5px}
+  .cb-comm{font-size:12.5px}
+  .safe-badge{font-size:12.5px;padding:6px 11px}
+  .buy-qty-label{font-size:14px}
+  .qty-btn{width:40px;height:40px;font-size:19px}
+  .qty-num{width:46px;font-size:15px}
+  .buy-total-label{font-size:13.5px}
+  .buy-total-price{font-size:23px}
+  .buy-btn-sub{font-size:14.5px}
+  .ds-title{font-size:15.5px}
+
+  /* 모바일 하단 고정 구매 바 */
+  .mobile-buy.ready{display:block;position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--white);border-top:1px solid var(--ink-14);z-index:40;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+  .buy-box{display:none}
+
+  /* 본문에 박힌 10~13px 인라인 텍스트 전반 상향 */
+  [style*="11px/1 'Pretendard'"]{font-size:12.5px!important}
+  [style*="12px/1 'Pretendard'"],
+  [style*="12px/1.5 'Pretendard'"],
+  [style*="12px/1.6 'Pretendard'"]{font-size:13.5px!important}
+  [style*="13px/1 'Pretendard'"],
+  [style*="13px/1.5 'Pretendard'"]{font-size:14.5px!important}
+}
+
+/* ===== 모바일 보정 (2026-11-15) =====
+   1) iOS 사파리는 입력창 글씨가 16px보다 작으면 포커스할 때 화면을 확대한다.
+      확대되면 사용자가 손으로 다시 줄여야 해서 가입 도중에 이탈한다.
+   2) 손가락으로 누르는 버튼은 최소 40px은 돼야 안 빗나간다. */
+@media (max-width:640px){
+  input,select,textarea{font-size:16px !important}
+  .nav-btn,.nav-signup,.nav-login{min-height:40px}
+  .hb{width:42px;height:42px;align-items:center;justify-content:center;padding:0}
+  .nav-cta,.nav-login,.hd-btn,.header button,.hd a.btn{min-height:38px}
+}
+</style>
+</head>
+<body>
+<!-- 공지 배너 (관리자 시스템설정에서 등록·노출기간 관리) -->
+<div id="vingly-notice-bar" style="display:none"></div>
+<script>
+(function () {
+  // 노출 대상: all / brand / creator / buyer
+  const NOTICE_TARGET = 'buyer'
+  const SB_URL = 'https://hzrhpdqrrzhnhnaelaie.supabase.co'
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI'
+
+  // 유형별로 시각적 무게를 다르게 준다.
+  // 모두 같은 톤이면 긴급 공지도 그냥 스쳐 지나가므로, 긴급은 반전(진한 배경+흰 글씨)으로 처리.
+  const STYLE = {
+    info:    { bg:'#EEF3FD', fg:'#1D4ED8', bar:'#1D4ED8', icon:'ℹ️', label:'안내', bold:false },
+    warning: { bg:'#FFF7E6', fg:'#92400E', bar:'#D97706', icon:'⚠️', label:'주의', bold:false },
+    urgent:  { bg:'#B91C1C', fg:'#FFFFFF', bar:'#7F1D1D', icon:'🚨', label:'긴급', bold:true },
+  }
+
+  async function load() {
+    try {
+      // RLS가 노출기간·활성여부를 이미 걸러주므로 대상 필터만 추가로 적용
+      const res = await fetch(
+        `${SB_URL}/rest/v1/announcements?select=id,title,content,type,target&order=created_at.desc`,
+        { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } }
+      )
+      if (!res.ok) return
+      const rows = await res.json()
+      const list = (rows || []).filter(a => a.target === 'all' || a.target === NOTICE_TARGET)
+      if (!list.length) return
+
+      const bar = document.getElementById('vingly-notice-bar')
+      if (!bar) return
+
+      bar.innerHTML = list.map(a => {
+        const s = STYLE[a.type] || STYLE.info
+        // 긴급 공지(장애·점검)는 닫아도 새로고침 시 다시 보여준다.
+        // 중요한 안내를 놓친 채 결제·정산이 진행되는 것을 막기 위함.
+        const dismissed = a.type !== 'urgent' && localStorage.getItem('vingly_notice_' + a.id) === '1'
+        if (dismissed) return ''
+        return `
+        <div style="background:${s.bg};color:${s.fg};padding:${s.bold ? '14px 16px' : '12px 16px'};font:600 13.5px/1.5 'Pretendard',sans-serif;display:flex;align-items:center;gap:11px;border-left:5px solid ${s.bar};border-bottom:1px solid rgba(0,0,0,.06);${s.bold ? 'box-shadow:0 2px 8px rgba(185,28,28,.25)' : ''}">
+          <span style="flex-shrink:0;font-size:${s.bold ? '17px' : '15px'}">${s.icon}</span>
+          <div style="flex:1;min-width:0">
+            <span style="display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:4px;margin-right:7px;background:${s.bold ? 'rgba(255,255,255,.22)' : s.bar};color:${s.bold ? '#fff' : '#fff'};vertical-align:middle">${s.label}</span>
+            <span style="font-weight:${s.bold ? '800' : '700'};font-size:${s.bold ? '14px' : '13.5px'}">${a.title}</span>
+            ${a.content ? `<div style="font-weight:400;font-size:12.5px;margin-top:4px;opacity:${s.bold ? '.92' : '.8'}">${a.content}</div>` : ''}
+          </div>
+          <button onclick="this.parentElement.remove();localStorage.setItem('vingly_notice_${a.id}','1');if(!document.getElementById('vingly-notice-bar').children.length)document.getElementById('vingly-notice-bar').style.display='none'"
+            style="flex-shrink:0;background:transparent;border:none;color:inherit;cursor:pointer;font-size:15px;opacity:.5;padding:0 2px" title="이 공지 닫기">✕</button>
+        </div>`
+      }).join('')
+
+      if (bar.children.length) bar.style.display = 'block'
+    } catch (e) { /* 공지는 부가 기능이므로 실패해도 페이지에 영향 없음 */ }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load)
+  else load()
+})()
+</script>
+
+
+<nav class="nav">
+  <a class="nav-logo" href="index.html">
+    <div class="nav-gem">
+      <svg viewBox="0 0 28 28" fill="none" width="28" height="28">
+        <rect width="28" height="28" rx="7" fill="#00B37E"/>
+        <path d="M7 14 L12 19 L21 10" stroke="#0A0C10" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="nav-name">Vingly</span>
+  </a>
+  <div class="nav-r">
+    <a href="products.html" style="font:600 13px/1 'Pretendard',sans-serif;color:var(--ink-70);text-decoration:none;padding:9px 6px;margin-right:4px">전체 상품</a>
+    <button class="nav-btn nav-login" onclick="location.href='login.html'">로그인</button>
+    <button class="nav-btn nav-signup" onclick="location.href='signup.html'">무료 가입</button>
+  </div>
+</nav>
+
+<div id="app">
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div style="font:500 14px/1 'Pretendard',sans-serif;color:var(--ink-40)">제품 정보를 불러오는 중...</div>
+  </div>
+</div>
+
+<!-- 모바일 하단 고정 구매 버튼 -->
+<div class="mobile-buy" id="mobile-buy">
+  <div class="mb-row">
+    <div class="mb-info">
+      <div class="mb-name" id="mb-name"></div>
+      <div class="mb-price" id="mb-price"></div>
+      <div style="font:600 11px/1.3 'Pretendard',sans-serif;color:var(--green);margin-top:2px">배송비 포함 · 추가 비용 없음</div>
+    </div>
+    <div class="qty-ctrl mb-qty">
+      <button class="qty-btn" onclick="changeQty(-1)">−</button>
+      <span class="qty-num" id="qty-num-mobile">1</span>
+      <button class="qty-btn" onclick="changeQty(1)">+</button>
+    </div>
+  </div>
+  <button class="buy-btn disabled" id="mobile-buy-btn">🛒 구매하기</button>
+</div>
+
+<!-- 구매자 정보 입력 모달 -->
+<div class="buyer-modal-overlay" id="buyerModalOverlay" onclick="if(event.target===this)closeBuyerModal()">
+  <div class="buyer-modal">
+    <button class="buyer-modal-close" onclick="closeBuyerModal()">✕</button>
+    <div class="buyer-modal-title">배송 정보 입력</div>
+
+    <div class="buyer-summary" id="buyer-summary"></div>
+
+    <div class="buyer-field">
+      <label>받는 분 성함 *</label>
+      <input type="text" id="buyer_name" placeholder="홍길동">
+    </div>
+    <div class="buyer-field">
+      <label>연락처 *</label>
+      <input type="tel" id="buyer_phone" placeholder="010-0000-0000">
+    </div>
+    <div class="buyer-field">
+      <label>이메일 *</label>
+      <input type="email" id="buyer_email" placeholder="example@email.com">
+      <div style="font:400 11.5px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-top:5px">주문번호를 이 주소로 보내드려요. 배송 조회·주문 취소에 꼭 필요합니다.</div>
+    </div>
+    <div class="buyer-field">
+      <label>배송지 주소 *</label>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input type="text" id="buyer_zonecode" placeholder="우편번호" readonly style="flex:0 0 100px;background:var(--ink-07);color:var(--ink-70)">
+        <button type="button" onclick="execDaumPostcode()" style="flex-shrink:0;padding:0 16px;border-radius:9px;border:1.5px solid var(--ink-14);background:var(--white);font:700 14px/1 'Pretendard',sans-serif;cursor:pointer;white-space:nowrap">🔍 주소 검색</button>
+      </div>
+      <input type="text" id="buyer_address" placeholder="주소 검색을 눌러주세요" readonly style="margin-bottom:8px;background:var(--ink-07);color:var(--ink-70)">
+      <input type="text" id="buyer_address_detail" placeholder="상세주소 (동/호수 등)">
+    </div>
+    <div class="buyer-field">
+      <label>배송 메모</label>
+      <textarea id="buyer_memo" rows="2" placeholder="예: 부재 시 경비실에 맡겨주세요"></textarea>
+    </div>
+
+    <div class="buyer-err" id="buyer_err"></div>
+    <button class="buy-btn" id="buyer-submit-btn" onclick="submitBuyerInfoAndPay()">결제하기</button>
+  </div>
+</div>
+
+<div style="text-align:center;padding:24px 20px;border-top:1px solid var(--ink-14)">
+  <span style="font:400 13px/1.6 'Pretendard',sans-serif;color:var(--ink-40)">이 제품이 마음에 드셨다면? <a href="signup.html?role=creator" style="color:var(--green);font-weight:700;text-decoration:none">크리에이터로 직접 공유하고 수익 만들기 →</a></span>
+</div>
+
+<footer class="footer">
+  <div style="margin-bottom:6px">
+    <a href="products.html">전체 상품</a> · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="support.html">고객지원</a> · <a href="order-lookup.html">주문 조회</a>
+  </div>
+  <div style="margin-bottom:6px;font-weight:600;color:var(--ink-70)">
+    Vingly는 통신판매중개자로서 통신판매의 당사자가 아니며,<br>
+    상품의 주문·배송·환불에 대한 책임은 판매자에게 있습니다.
+  </div>
+  <div style="font-size:11px;line-height:1.8">
+    상호: 빙글리(Vingly) · 대표자: 박희경 · 사업자등록번호: 416-75-00580 (<a href="https://www.ftc.go.kr/bizCommPop.do?wrkr_no=4167500580" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">사업자정보확인</a>) · 통신판매업신고번호: 2026-서울강남-06210 (강남구청)<br>
+    사업장 주소: 서울특별시 강남구 봉은사로57길 57 · 이메일: vingly.official@gmail.com
+  </div>
+  <div style="margin-top:4px">© 2026 Vingly. All rights reserved.</div>
+</footer>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+  const supabase = createClient(
+    'https://hzrhpdqrrzhnhnaelaie.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh6cmhwZHFycnpobmhuYWVsYWllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NjE5NTgsImV4cCI6MjA5ODQzNzk1OH0.iEhPtyWD09rEp6OIJf7eN5gC0yqtj-0xlGHvS3bZZHI'
+  )
+
+  // ⚠️ TODO: Toss Payments 개발자센터에서 테스트 클라이언트 키 발급받아서 교체
+  // (사업자 등록 없이도 테스트 키는 즉시 발급 가능. 라이브 키는 사업자 등록 완료 후 교체)
+  const TOSS_CLIENT_KEY = 'test_ck_P9BRQmyarY5zBDxebkqLrJ07KzLN'
+
+  // 관리자 설정에서 "결제 활성화"를 명시적으로 끈 경우에만 결제를 막음
+  // (아직 한 번도 설정 안 했으면 안전하게 결제 허용 상태로 둠 — 기존 테스트 결제 흐름 보호)
+  let paymentDisabled = false
+  try {
+    const { data } = await supabase.from('app_settings').select('key,value').eq('key', 'toggle_payment')
+    const row = (data || [])[0]
+    if (row && row.value === 'false') paymentDisabled = true
+  } catch (e) { /* 조회 실패 시 안전하게 결제 허용 유지 */ }
+  window._paymentDisabled = paymentDisabled
+
+  // URL 파라미터에서 제품 ID와 크리에이터 ref 추출
+  const params = new URLSearchParams(location.search)
+  const productId = params.get('id')
+  const creatorRef = params.get('ref') || getCookie('vingly_ref')
+
+  // ref 쿠키 저장 (30일)
+  if (params.get('ref')) setCookie('vingly_ref', params.get('ref'), 30)
+
+  let qty = 1
+  let product = null
+  let currentImgIdx = 0
+  let linkData = null // 크리에이터 링크 전체 데이터 (creator id 포함)
+
+  if (!productId) {
+    showNotFound()
+  } else {
+    loadProduct(productId)
+  }
+
+  async function loadProduct(id) {
+    // users 테이블을 조인하면 비로그인(anon) 상태에서 RLS에 막혀 쿼리 전체가 실패한다.
+    // (users는 "본인만 조회" 정책이라 조인이 불가) → 제품만 조회하고,
+    // 브랜드명은 개인정보를 노출하지 않는 전용 함수(get_brand_name)로 따로 가져온다.
+    const { data, error } = await supabase
+      .from('products')
+      .select('*')
+      .eq('id', id)
+      .eq('status', 'active')
+      .single()
+
+    document.getElementById('loading').style.display = 'none'
+
+    if (error || !data) { showNotFound(); return }
+
+    // 브랜드 상호는 전자상거래법상 공개 의무 사항이라 노출해도 무방
+    let brandName = '브랜드'
+    try {
+      const { data: bn } = await supabase.rpc('get_brand_name', { p_brand_user: data.brand_user })
+      if (bn) brandName = bn
+    } catch (e) { console.error('브랜드명 조회 실패:', e) }
+
+    // 판매자 신원정보 (전자상거래법 제20조 제2항)
+    // 통신판매중개자는 중개의뢰자의 상호·대표자·사업자등록번호·주소·연락처를
+    // "청약이 이루어지기 전까지" 소비자에게 제공해야 한다.
+    // users는 "본인만 조회" RLS라 비로그인 구매자가 직접 못 읽으므로
+    // 공개 의무 항목만 돌려주는 전용 함수로 가져온다.
+    let brandInfo = null
+    try {
+      const { data: bi } = await supabase.rpc('get_brand_info', { p_brand_user: data.brand_user })
+      if (bi && bi.length > 0) {
+        brandInfo = bi[0]
+        if (brandInfo.company_name) brandName = brandInfo.company_name
+      }
+    } catch (e) { console.error('판매자 정보 조회 실패:', e) }
+
+    product = data
+    const images = data.images && data.images.length > 0 ? data.images : (data.image_url ? [data.image_url] : [])
+    const brand = brandName
+    const kps = data.key_points || []
+
+    // 상품정보제공고시 (전자상거래 등에서의 상품 등의 정보제공에 관한 고시)
+    // 입력된 항목만 노출한다. 하나도 없으면 블록 자체를 숨겨 빈 표가 보이지 않게 한다.
+    const noticeRows = [
+      ['제조사 / 수입자', data.manufacturer],
+      ['원산지', data.origin],
+      ['제조연월 / 유통기한', data.manufacture_info],
+      ['품질보증기준', data.warranty],
+      ['A/S 책임자 및 연락처', data.as_contact],
+    ].filter(([, v]) => v && String(v).trim())
+
+    const noticeHtml = noticeRows.length ? `
+      <div style="background:var(--white);border:1px solid var(--ink-14);border-radius:10px;padding:14px 16px;margin-bottom:16px">
+        <div style="font:700 12.5px/1 'Pretendard',sans-serif;margin-bottom:10px">📋 상품정보제공고시</div>
+        ${noticeRows.map(([k, v]) => `
+          <div style="display:flex;gap:10px;padding:5px 0;font:400 12.5px/1.6 'Pretendard',sans-serif">
+            <span style="color:var(--ink-40);flex:0 0 118px">${k}</span>
+            <span style="color:var(--ink-70);flex:1;word-break:break-word">${v}</span>
+          </div>`).join('')}
+      </div>` : ''
+
+    // 판매자 정보 — 실제 계약 당사자가 누구인지 구매 전에 알 수 있어야 한다.
+    const sellerRows = brandInfo ? [
+      ['상호', brandInfo.company_name],
+      ['대표자', brandInfo.representative_name],
+      ['사업자등록번호', brandInfo.business_number],
+      ['사업장 주소', brandInfo.business_address],
+      ['연락처', brandInfo.phone],
+      ['이메일', brandInfo.email],
+    ].filter(([, v]) => v && String(v).trim()) : []
+
+    const sellerHtml = sellerRows.length ? `
+      <div style="background:var(--white);border:1px solid var(--ink-14);border-radius:10px;padding:14px 16px;margin-bottom:16px">
+        <div style="font:700 12.5px/1 'Pretendard',sans-serif;margin-bottom:4px">🏢 판매자 정보</div>
+        <div style="font:400 11.5px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-bottom:10px">
+          이 상품의 판매 당사자입니다. Vingly는 통신판매중개자로서 거래 당사자가 아닙니다.
+        </div>
+        ${sellerRows.map(([k, v]) => `
+          <div style="display:flex;gap:10px;padding:5px 0;font:400 12.5px/1.6 'Pretendard',sans-serif">
+            <span style="color:var(--ink-40);flex:0 0 118px">${k}</span>
+            <span style="color:var(--ink-70);flex:1;word-break:break-word">${v}</span>
+          </div>`).join('')}
+      </div>` : ''
+
+    // 크리에이터 정보 (ref로 조회)
+    // 여기도 users 조인은 비로그인 상태에서 RLS에 막히므로 링크만 조회하고 활동명은 따로 가져온다
+    let creatorName = null
+    if (creatorRef) {
+      const { data: ld } = await supabase
+        .from('links')
+        .select('*')
+        .eq('id', creatorRef)
+        .single()
+      if (ld) {
+        linkData = ld
+        creatorName = '크리에이터'
+        try {
+          const { data: cn } = await supabase.rpc('get_creator_name', { p_creator: ld.creator })
+          if (cn) creatorName = cn
+        } catch (e) { console.error('크리에이터명 조회 실패:', e) }
+      }
+    }
+
+    // 페이지 타이틀
+    document.title = `${data.name} — Vingly`
+
+    const app = document.getElementById('app')
+    app.innerHTML = `
+      <div class="container">
+        <div class="product-grid">
+          <!-- 이미지 영역 -->
+          <div class="img-area">
+            <div class="img-main" id="img-main-wrap">
+              ${images.length > 0
+                ? `<img id="img-main" src="${images[0]}" alt="${data.name}">`
+                : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:72px">📦</div>`}
+              ${images.length > 1 ? `
+                <button class="img-prev" onclick="changeImg(-1)">‹</button>
+                <button class="img-next" onclick="changeImg(1)">›</button>` : ''}
+            </div>
+            ${images.length > 1 ? `
+              <div class="img-dots" id="img-dots">
+                ${images.map((_, i) => `<div class="img-dot ${i===0?'on':''}" onclick="setImg(${i})"></div>`).join('')}
+              </div>
+              <div class="img-thumbs">
+                ${images.map((src, i) => `<div class="img-thumb ${i===0?'on':''}" onclick="setImg(${i})"><img src="${src}" alt="이미지 ${i+1}"></div>`).join('')}
+              </div>` : ''}
+          </div>
+
+          <!-- 정보 영역 -->
+          <div class="info-area">
+            <div class="info-brand">${brand}</div>
+            <div class="info-name">${data.name}</div>
+            <div class="info-badges">
+              <span class="badge badge-blue">${data.category || '기타'}</span>
+            </div>
+            <div class="info-price">₩${Number(data.price).toLocaleString()}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px">
+              <span style="display:inline-flex;align-items:center;gap:4px;background:var(--green-bg);color:var(--green);font:700 12.5px/1 'Pretendard',sans-serif;padding:7px 11px;border-radius:7px">🚚 배송비 포함</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;background:var(--ink-07);color:var(--ink-70);font:700 12.5px/1 'Pretendard',sans-serif;padding:7px 11px;border-radius:7px">부가세 포함</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;background:var(--ink-07);color:var(--ink-70);font:700 12.5px/1 'Pretendard',sans-serif;padding:7px 11px;border-radius:7px">추가 비용 없음</span>
+            </div>
+
+            ${data.description ? `<div class="info-desc">${data.description}</div>` : ''}
+
+            ${kps.length > 0 ? `
+              <div class="kp-box">
+                <div class="kp-title">✨ 핵심 포인트</div>
+                ${kps.map(kp => `<div class="kp-item"><span class="kp-check">✓</span><span class="kp-text">${kp}</span></div>`).join('')}
+              </div>` : ''}
+
+            ${data.target_audience ? `
+              <div style="display:flex;gap:10px;background:var(--blue-bg);border-radius:9px;padding:11px 14px;margin-bottom:14px;align-items:flex-start">
+                <span style="font-size:15px;flex-shrink:0">🎯</span>
+                <div><div style="font:700 11px/1 'Pretendard',sans-serif;color:var(--blue);margin-bottom:4px">추천 대상</div><div style="font:400 13px/1.5 'Pretendard',sans-serif;color:var(--ink-70)">${data.target_audience}</div></div>
+              </div>` : ''}
+
+            ${creatorName ? `
+              <div class="creator-badge">
+                <div class="cb-ico">${creatorName[0]}</div>
+                <div class="cb-info">
+                  <div class="cb-label">이 링크를 공유한 크리에이터</div>
+                  <div class="cb-name">${creatorName}</div>
+                </div>
+              </div>` : ''}
+
+            <!-- 구매 박스 (PC) -->
+            <div class="buy-box">
+              <div class="buy-qty">
+                <span class="buy-qty-label">수량</span>
+                <div class="qty-ctrl">
+                  <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                  <span class="qty-num" id="qty-num">1</span>
+                  <button class="qty-btn" onclick="changeQty(1)">+</button>
+                </div>
+              </div>
+              <div id="qty-notice" style="display:none;font:600 12px/1.5 'Pretendard',sans-serif;color:#92400E;background:var(--amber-bg);border-radius:8px;padding:8px 10px;margin-bottom:10px"></div>
+              <div class="buy-total">
+                <span class="buy-total-label">총 결제금액</span>
+                <span class="buy-total-price" id="total-price">₩${Number(data.price).toLocaleString()}</span>
+              </div>
+              <div style="font:500 12px/1.5 'Pretendard',sans-serif;color:var(--ink-40);margin-top:7px;text-align:right">
+                배송비·부가세가 모두 포함된 금액이에요
+              </div>
+            </div>
+
+            ${creatorName ? `
+              <button class="buy-btn" id="buy-btn" onclick="openBuyerModal()">
+                🛒 구매하기
+              </button>
+              <button class="buy-btn-sub" onclick="shareLink()">🔗 이 제품 공유하기</button>
+            ` : `
+              <!-- 추천 링크 없이 들어온 경우.
+                   누르면 경고창만 뜨는 버튼은 고장난 것처럼 보인다.
+                   왜 못 사는지 먼저 설명하고, 할 수 있는 행동을 바로 옆에 둔다. -->
+              <div style="border:1.5px dashed var(--ink-14);border-radius:12px;padding:16px;margin-bottom:12px;text-align:center">
+                <div style="font:700 13.5px/1.5 'Pretendard',sans-serif;color:var(--ink-70);margin-bottom:6px">
+                  🔗 크리에이터 추천 링크로만 구매할 수 있어요
+                </div>
+                <div style="font:400 12.5px/1.7 'Pretendard',sans-serif;color:var(--ink-40)">
+                  Vingly는 크리에이터가 추천한 상품을 사는 곳이에요.<br>
+                  이 상품을 소개한 크리에이터의 링크로 들어오시면 바로 구매하실 수 있어요.
+                </div>
+              </div>
+              <a href="signup.html?role=creator" class="buy-btn" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.3;font-size:15px">
+                크리에이터로 가입하고 내 링크 만들기
+              </a>
+              <button class="buy-btn-sub" onclick="location.href='products.html'">🛍️ 다른 상품 둘러보기</button>
+            `}
+
+            <div class="safe-badges">
+              <span class="safe-badge">🔒 안전 결제</span>
+              <span class="safe-badge">📦 판매자 직접 배송</span>
+            </div>
+
+            <div style="background:var(--ink-07);border-radius:10px;padding:14px 16px;margin-bottom:16px">
+              <div style="font:700 12.5px/1 'Pretendard',sans-serif;margin-bottom:8px">↩️ 반품 · 교환 안내</div>
+              <div style="font:400 12.5px/1.7 'Pretendard',sans-serif;color:var(--ink-70)">
+                전자상거래법에 따라 상품 수령 후 <strong>7일 이내 단순변심 반품</strong>(왕복 배송비 구매자 부담), <strong>상품 하자·오배송은 수령일로부터 3개월 이내(하자를 안 날로부터는 30일 이내)</strong> 무료 반품이 가능합니다.
+                ${data.return_policy ? `<br><br><strong>판매자 추가 안내:</strong> ${data.return_policy}` : ''}
+              </div>
+            </div>
+
+            ${noticeHtml}
+            ${sellerHtml}
+          </div>
+        </div>
+      </div>`
+
+    // 모바일 하단 버튼 표시
+    // 모바일 하단 버튼 — 추천 링크가 없으면 경고창 대신 가입 화면으로 보낸다
+    const mobileBtn = document.getElementById('mobile-buy-btn')
+    mobileBtn.classList.remove('disabled')
+    if (creatorName) {
+      mobileBtn.textContent = '구매하기'
+      mobileBtn.onclick = () => openBuyerModal()
+    } else {
+      mobileBtn.textContent = '크리에이터로 가입하기'
+      mobileBtn.onclick = () => { location.href = 'signup.html?role=creator' }
+    }
+    document.getElementById('mb-name').textContent = data.name
+    document.getElementById('mb-price').textContent = '₩' + Number(data.price).toLocaleString()
+    document.getElementById('mobile-buy').classList.add('ready')
+
+    // 이미지 배열 저장
+    window._productImages = images
+  }
+
+  window.changeImg = function(dir) {
+    const imgs = window._productImages || []
+    if (imgs.length <= 1) return
+    currentImgIdx = (currentImgIdx + dir + imgs.length) % imgs.length
+    setImg(currentImgIdx)
+  }
+
+  window.setImg = function(idx) {
+    currentImgIdx = idx
+    const imgs = window._productImages || []
+    const mainImg = document.getElementById('img-main')
+    if (mainImg) mainImg.src = imgs[idx]
+    document.querySelectorAll('.img-dot').forEach((d, i) => d.classList.toggle('on', i === idx))
+    document.querySelectorAll('.img-thumb').forEach((t, i) => t.classList.toggle('on', i === idx))
+  }
+
+  window.changeQty = function(dir) {
+    // 재고보다 많이 담을 수 없게 막는다.
+    // 결제까지 통과시킨 뒤 "재고가 없다"고 알리는 건 가장 나쁜 경험이다.
+    const stockLimit = (product && Number.isFinite(Number(product.stock)))
+      ? Math.max(1, Number(product.stock)) : 99
+    const maxQty = Math.min(99, stockLimit)
+    const next = Math.max(1, Math.min(maxQty, qty + dir))
+    if (dir > 0 && next === qty && qty >= maxQty) {
+      const notice = document.getElementById('qty-notice')
+      if (notice) {
+        notice.textContent = `남은 재고가 ${maxQty}개예요.`
+        notice.style.display = 'block'
+      }
+    }
+    qty = next
+    document.getElementById('qty-num').textContent = qty
+    const mobileQtyEl = document.getElementById('qty-num-mobile')
+    if (mobileQtyEl) mobileQtyEl.textContent = qty
+    if (product) {
+      document.getElementById('total-price').textContent = '₩' + (product.price * qty).toLocaleString()
+      const mbPrice = document.getElementById('mb-price')
+      if (mbPrice) mbPrice.textContent = '₩' + (product.price * qty).toLocaleString()
+    }
+  }
+
+  window.shareLink = function() {
+    const url = location.href
+    if (navigator.share) {
+      navigator.share({ title: product?.name, url })
+    } else {
+      navigator.clipboard.writeText(url).then(() => alert('링크가 복사됐습니다!'))
+    }
+  }
+
+  /* ===== 구매자 정보 모달 + Toss 결제 ===== */
+  window.openBuyerModal = function() {
+    if (!product) return
+    if (window._paymentDisabled) {
+      alert('현재 결제 준비 중입니다. 잠시 후 다시 시도해주세요.')
+      return
+    }
+    if (!linkData) {
+      alert('이 상품은 크리에이터 링크를 통해서만 구매할 수 있습니다.')
+      return
+    }
+    const total = product.price * qty
+    document.getElementById('buyer-summary').innerHTML =
+      `<b>${product.name}</b> · 수량 ${qty}개 · 총 <b>₩${total.toLocaleString()}</b>` +
+      `<div style="font:500 12.5px/1.5 'Pretendard',sans-serif;color:var(--green);margin-top:6px">배송비·부가세 포함 금액이며, 추가로 청구되는 비용은 없습니다.</div>`
+    document.getElementById('buyer_err').style.display = 'none'
+    document.getElementById('buyerModalOverlay').classList.add('open')
+  }
+
+  window.execDaumPostcode = function() {
+    new daum.Postcode({
+      oncomplete: function(data) {
+        document.getElementById('buyer_zonecode').value = data.zonecode
+        document.getElementById('buyer_address').value = data.roadAddress || data.jibunAddress
+        document.getElementById('buyer_address_detail').focus()
+      }
+    }).open()
+  }
+
+  window.closeBuyerModal = function() {
+    document.getElementById('buyerModalOverlay').classList.remove('open')
+  }
+
+  window.submitBuyerInfoAndPay = async function() {
+    const name = document.getElementById('buyer_name').value.trim()
+    const phone = document.getElementById('buyer_phone').value.trim()
+    const email = document.getElementById('buyer_email').value.trim()
+    const zonecode = document.getElementById('buyer_zonecode').value.trim()
+    const roadAddress = document.getElementById('buyer_address').value.trim()
+    const addressDetail = document.getElementById('buyer_address_detail').value.trim()
+    const address = roadAddress ? `[${zonecode}] ${roadAddress} ${addressDetail}`.trim() : ''
+    const memo = document.getElementById('buyer_memo').value.trim()
+    const errEl = document.getElementById('buyer_err')
+
+    if (!name || !phone || !roadAddress || !email) {
+      errEl.textContent = '이름, 연락처, 이메일, 배송지 주소(검색)는 필수입니다.'
+      errEl.style.display = 'block'
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errEl.textContent = '이메일 형식을 확인해주세요. 주문번호를 받을 주소입니다.'
+      errEl.style.display = 'block'
+      return
+    }
+    if (!addressDetail) {
+      errEl.textContent = '상세주소(동/호수 등)를 입력해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+    if (!linkData || !product) {
+      errEl.textContent = '주문 정보를 확인할 수 없습니다. 새로고침 후 다시 시도해주세요.'
+      errEl.style.display = 'block'
+      return
+    }
+
+    const btn = document.getElementById('buyer-submit-btn')
+    btn.textContent = '주문 생성 중...'
+    btn.style.opacity = '.7'
+    btn.style.pointerEvents = 'none'
+
+    const amount = product.price * qty
+    // 크리에이터 등급 가산이 반영된 실제 수수료율로 계산 (New/Active/Pro/Elite 가산율 포함)
+    // RPC 실패 시(네트워크 오류 등) 기본 수수료율로 안전하게 폴백
+    let effectiveRate = product.commission_rate || 0
+    try {
+      const { data: rateData, error: rateErr } = await supabase.rpc('get_effective_commission_rate', {
+        p_creator_id: linkData.creator,
+        p_base_rate: product.commission_rate || 0
+      })
+      if (!rateErr && rateData != null) effectiveRate = rateData
+    } catch (e) {
+      console.error('등급 수수료율 조회 실패, 기본 수수료율로 진행:', e)
+    }
+    const commissionAmount = Math.round(amount * effectiveRate / 100)
+
+    // Vingly 거래 수수료 계산 (파일럿 중엔 0%, 정식 전환 후 얼리버드 1.5% / 신규 1.8%)
+    let vingluFeeRate = 0
+    try {
+      const { data: feeRateData, error: feeRateErr } = await supabase.rpc('get_vingly_fee_rate', {
+        p_brand_id: product.brand_user
+      })
+      if (!feeRateErr && feeRateData != null) vingluFeeRate = feeRateData
+    } catch (e) {
+      console.error('Vingly 거래 수수료율 조회 실패, 0%로 진행:', e)
+    }
+    const vinglyFeeAmount = Math.round(amount * vingluFeeRate / 100)
+
+    const tossOrderId = `vingly_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+
+    // 결제 전, orders 테이블에 pending 상태로 미리 기록
+    // (Toss 결제승인 웹훅/success.html에서 이 toss_order_id로 찾아 status를 paid로 업데이트)
+    const { error: insertErr } = await supabase.from('orders').insert({
+      toss_order_id: tossOrderId,
+      product: product.id,
+      brand: product.brand_user,
+      creator: linkData.creator,
+      link: linkData.id,
+      quantity: qty,
+      amount,
+      creator_fee: commissionAmount,
+      vingly_fee_amount: vinglyFeeAmount,
+      status: 'pending',
+      buyer_name: name,
+      buyer_phone: phone,
+      buyer_email: email,
+      shipping_address: address,
+      shipping_memo: memo || null
+    })
+
+    if (insertErr) {
+      errEl.textContent = '주문 생성 실패: ' + insertErr.message
+      errEl.style.display = 'block'
+      btn.textContent = '결제하기'
+      btn.style.opacity = '1'
+      btn.style.pointerEvents = 'auto'
+      return
+    }
+
+    // Toss Payments 결제창 호출
+    try {
+      const tossPayments = TossPayments(TOSS_CLIENT_KEY)
+      await tossPayments.requestPayment('카드', {
+        amount,
+        orderId: tossOrderId,
+        orderName: qty > 1 ? `${product.name} 외 ${qty - 1}건` : product.name,
+        customerName: name,
+        customerEmail: email || undefined,
+        successUrl: `${location.origin}/success.html`,
+        failUrl: `${location.origin}/fail.html`
+      })
+      // 성공 시 Toss가 successUrl로 리다이렉트하므로 이 아래 코드는 실행되지 않음
+    } catch (e) {
+      // 사용자가 결제창을 닫거나 실패한 경우
+      btn.textContent = '결제하기'
+      btn.style.opacity = '1'
+      btn.style.pointerEvents = 'auto'
+    }
+  }
+
+  function showNotFound() {
+    document.getElementById('loading').style.display = 'none'
+    document.getElementById('app').innerHTML = `
+      <div class="not-found">
+        <div class="nf-ico">😕</div>
+        <div class="nf-title">제품을 찾을 수 없습니다</div>
+        <div class="nf-sub">링크가 만료됐거나 제품이 삭제됐을 수 있습니다.</div>
+        <button onclick="location.href='index.html'" style="padding:12px 28px;border-radius:10px;background:var(--green);color:#fff;border:none;font:700 14px/1 'Pretendard',sans-serif;cursor:pointer">메인으로 이동</button>
+      </div>`
+  }
+
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
+    return match ? decodeURIComponent(match[2]) : null
+  }
+
+  function setCookie(name, value, days) {
+    const expires = new Date(Date.now() + days * 864e5).toUTCString()
+    document.cookie = `${name}=${encodeURIComponent(value)};expires=${expires};path=/`
+  }
+</script>
+<script src="/ko/ko-notice.js" defer></script>
+</body>
+</html>

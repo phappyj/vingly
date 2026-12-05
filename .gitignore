@@ -1,0 +1,15 @@
+# 내부 문서: 저장소가 public이라 절대 커밋하지 않음 (내 컴퓨터에만 보관)
+PIVOT-PLAN.md
+BRAND-LIST.md
+outreach-drafts.md
+pilot-emails-ready.md
+growth-and-sales-plan.md
+*-internal.md
+downloads/
+handoffs/
+tmp/
+.env
+.env.*
+*.sql
+supabase/functions/**/.env
+.DS_Store
