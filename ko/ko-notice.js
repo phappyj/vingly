@@ -1,6 +1,7 @@
-/* 국내 서비스 보류 안내 (2026-12-05)
+/* 국내 서비스 준비 중 안내 (2026-12-05 적용, 2026-12-07 문구 통일)
  * - 모든 /ko/ 페이지: 하단 고정 안내 바 (닫기 가능, 닫으면 이 브라우저에서 7일간 숨김)
  * - signup.html: 신규 가입 중단 안내 화면으로 덮음 (기존 회원 로그인은 그대로 가능)
+ * - 내부 사정은 쓰지 않고 "국내 서비스 오픈 준비 중"으로만 안내한다.
  */
 (function () {
   var HUB = 'https://vingly.kr/'
@@ -43,8 +44,8 @@
       'text-align:center;box-shadow:0 -2px 12px rgba(0,0,0,.18);word-break:keep-all')
     b.setAttribute('role', 'status')
     b.innerHTML =
-      '국내 서비스(결제·정산)는 결제대행사 심사 문제로 <b>오픈이 보류</b>되었습니다. ' +
-      '현재 빙글리는 해외 크리에이터 매칭 허브로 운영 중입니다. ' +
+      '국내 서비스는 <b>오픈 준비 중</b>입니다. ' +
+      '현재 빙글리는 해외 크리에이터 매칭 허브(vingly.kr)를 운영 중입니다. ' +
       '<a href="' + HUB + '" style="color:#FFD54F;font-weight:700;text-decoration:underline">vingly.kr 보기</a>'
     var x = css(document.createElement('button'),
       'position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;' +
@@ -82,8 +83,8 @@
     o.innerHTML =
       '<div style="max-width:420px;width:100%;background:#fff;border:1px solid #D6D3CC;border-radius:16px;' +
       'padding:28px 24px;text-align:center;font:400 14px/1.65 Pretendard,-apple-system,sans-serif;color:#1F1F1F;word-break:keep-all">' +
-      '<div style="font:700 18px/1.4 Pretendard,sans-serif;margin-bottom:10px">국내 신규 가입을 잠시 중단했습니다</div>' +
-      '<p style="margin:0 0 18px;color:#5F5F5F">국내 결제·정산 서비스는 결제대행사 심사 문제로 오픈이 보류되었습니다. ' +
+      '<div style="font:700 18px/1.4 Pretendard,sans-serif;margin-bottom:10px">국내 신규 가입은 오픈 준비 중입니다</div>' +
+      '<p style="margin:0 0 18px;color:#5F5F5F">국내 서비스는 오픈 준비 중입니다. ' +
       '이미 가입하신 분은 로그인해서 계정을 그대로 이용하실 수 있습니다.</p>' +
       '<a href="/ko/login.html" style="display:block;padding:12px;border-radius:10px;background:#1F1F1F;color:#fff;text-decoration:none;font-weight:700;margin-bottom:8px">기존 회원 로그인</a>' +
       '<a href="' + HUB + '" style="display:block;padding:12px;border-radius:10px;border:1px solid #D6D3CC;color:#1F1F1F;text-decoration:none;font-weight:600">해외 크리에이터 허브 보기</a>' +
